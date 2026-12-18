@@ -3,3 +3,6 @@ import PalindromicSubsequences
 #print axioms PalindromicSubsequences.main_bound
 #print axioms PalindromicSubsequences.M_eq
 #print axioms PalindromicSubsequences.attain_iff
+#print axioms PalindromicSubsequences.C_sum_eq_SP
+#print axioms PalindromicSubsequences.C_le_triangle
+#print axioms PalindromicSubsequences.C_eq_triangle_iff

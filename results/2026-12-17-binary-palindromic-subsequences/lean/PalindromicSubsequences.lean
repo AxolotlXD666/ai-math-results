@@ -1,1 +1,2 @@
 import PalindromicSubsequences.Main
+import PalindromicSubsequences.Pointwise

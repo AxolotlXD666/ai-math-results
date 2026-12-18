@@ -1,23 +1,8 @@
 #!/usr/bin/env python3
-"""Independent finite checks for the binary palindromic-subsequence theorem.
-
-  SP(w)   = number of distinct non-empty palindromic subsequences of w
-  M(n)    = max_{|w|=n} SP(w)
-  A(K)    = sum_{k=0..K} F_{floor(k/2)+2}   (F_1 = F_2 = 1)
-  ALT(w)  = w is alternating          CD(w) = w = h + rev(h), h alternating non-empty
-
-Checks, for n = 1..MAXN:
-  * M(n) = A(n-1)
-  * the number of words attaining M(n) is 2 (n odd) / 4 (n even)
-  * a word attains M(n) iff it is ALT or CD
-Also validates the SP dynamic program against brute-force enumeration for n <= 12.
-
-Usage: python3 verify.py [MAXN]      (default 16; pass 20 for the full run, 1,048,576 words at n = 20)
-"""
 import sys
+from functools import lru_cache
 
 def sp(w: str) -> int:
-    """Distinct non-empty palindromic subsequences, O(n^2)."""
     n = len(w)
     if n == 0:
         return 0
@@ -37,12 +22,12 @@ def sp(w: str) -> int:
         for j in range(i + 1, n):
             if bits[i] == bits[j]:
                 c = bits[i]
-                k = nxt[i + 1][c]          # first c at or after i+1 (could be j itself)
+                k = nxt[i + 1][c]
                 inner = dp[i + 1][j - 1] if i + 1 <= j - 1 else 0
-                if k == j:                   # no c strictly inside (i, j)
+                if k == j:
                     dp[i][j] = 2 * inner + 2
                 else:
-                    p = prv[j - 1][c]        # last c strictly inside
+                    p = prv[j - 1][c]
                     if k == p:
                         dp[i][j] = 2 * inner + 1
                     else:
@@ -76,13 +61,36 @@ def CD(w: str) -> bool:
     return (n % 2 == 0 and w == w[::-1]
             and [i for i in range(n - 1) if w[i] == w[i + 1]] == [n // 2 - 1])
 
+@lru_cache(maxsize=None)
+def cvec(w: str) -> tuple:
+    n = len(w)
+    if n == 0:
+        return ()
+    out = [0] * n
+    for c in "01":
+        f = w.find(c)
+        if f < 0:
+            continue
+        l = w.rfind(c)
+        out[f] += 1
+        if f < l:
+            out[l] += 1
+            inner = w[f + 1:l]
+            if inner:
+                cv = cvec(inner)
+                for j, v in enumerate(cv):
+                    out[f + 1 + j] += v
+    return tuple(out)
+
 def main() -> None:
     maxn = int(sys.argv[1]) if len(sys.argv) > 1 else 16
     for n in range(1, 13):
         for x in range(1 << n):
             w = bin(x)[2:].zfill(n)
-            assert sp(w) == sp_bruteforce(w), (n, w)
-    print("DP vs brute force: OK for n <= 12")
+            brute = sp_bruteforce(w)
+            assert sp(w) == brute, (n, w)
+            assert sum(cvec(w)) == brute, ("sum C_k = SP", n, w)
+    print("DP vs brute force and sum_k C_k = SP: OK for n <= 12")
     for n in range(1, maxn + 1):
         best, cnt, ok = 0, 0, True
         for x in range(1 << n):
@@ -97,9 +105,16 @@ def main() -> None:
             if (sp(w) == best) != (ALT(w) or CD(w)):
                 ok = False
                 break
+            cv = cvec(w)
+            for k in range(n):
+                b = fib(min(k, n - 1 - k) + 2)
+                assert cv[k] <= b, ("anchor bound", n, w, k, cv[k], b)
+            full = all(cv[k] == fib(min(k, n - 1 - k) + 2) for k in range(n))
+            assert full == (ALT(w) or CD(w)), ("saturation classification", n, w, full)
         exp_cnt = 2 if n % 2 else 4
         print(f"n={n:2d}  M(n)={best:4d}  A(n-1)={A(n - 1):4d}  #max={cnt:2d} (expected {exp_cnt})  maximizer=ALT or CD: {ok}")
         assert best == A(n - 1) and cnt == exp_cnt and ok
+    print("Anchor bound and saturation classification: OK for n <= %d" % maxn)
 
 if __name__ == "__main__":
     main()

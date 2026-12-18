@@ -1,7 +1,3 @@
-/-
-Maximum number of distinct palindromic subsequences of a binary word.
-Main results: `main_bound`, `M_eq`, and `attain_iff`.
--/
 
 import Mathlib
 
@@ -9,7 +5,6 @@ namespace PalindromicSubsequences
 
 open List
 
-/-! ## Fibonacci sums and the sequence A -/
 
 abbrev F (k : Nat) : Nat := Nat.fib k
 
@@ -120,7 +115,6 @@ theorem isPalPred_iff (p : List Bool) :
     isPalPred p = true ↔ p.reverse = p ∧ p ≠ [] := by
   simp [isPalPred, isPal_iff, Bool.and_eq_true]
 
-/-! ## Palindromic subsequences -/
 
 def PS (w : List Bool) : Finset (List Bool) :=
   (w.sublists.filter isPalPred).toFinset
@@ -290,7 +284,6 @@ def wordOf (n c : Nat) : List Bool := (List.range n).map (fun i => (c / 2 ^ i) %
 
 def allWords (n : Nat) : List (List Bool) := (List.range (2 ^ n)).map (wordOf n)
 
-/-! ## First and last occurrences -/
 
 theorem exists_first_split {α : Type*} [DecidableEq α] :
     ∀ (c : α) (w : List α), c ∈ w → ∃ X Y, w = X ++ c :: Y ∧ c ∉ X
@@ -665,7 +658,6 @@ theorem Cl_mid {w : List Bool} {c : Bool} {n : Nat} (hw : w.length = n) (hn : 5 
   · have h1 : (Cl w c).card ≤ 1 := Cl_card_le_one (by omega)
     omega
 
-/-! ## Theorem 1: upper bound and maximum -/
 
 theorem main_bound (w : List Bool) : SP w ≤ A (w.length - 1) := by
   suffices H : ∀ n, ∀ w : List Bool, w.length = n → SP w ≤ A (n - 1) from H _ w rfl
@@ -963,7 +955,6 @@ theorem M_eq (n : Nat) (h : 1 ≤ n) : M n = A (n - 1) := by
   have h2 := M_ge n h
   omega
 
-/-! ## Theorem 2: extremal words -/
 
 def Alt : List Bool → Prop
   | [] => True
@@ -1763,7 +1754,6 @@ theorem attain_iff (w : List Bool) (hne : w ≠ []) : SP w = A (w.length - 1) �
   · intro h; exact attain_imp w h
   · intro h; exact attain_of_alt_or_cd w hne h
 
-/-! ## Enumeration completeness -/
 
 theorem wordOf_succ (n c : Nat) :
     wordOf (n + 1) c = ((c % 2 == 1) :: wordOf n (c / 2)) := by

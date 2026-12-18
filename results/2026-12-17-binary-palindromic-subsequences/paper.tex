@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\PS}{\operatorname{PS}}
+\newcommand{\SP}{\operatorname{SP}}
+\newcommand{\Fib}{F}
+\author{Fangyu Kong\\[2pt]\small Produced with DeepSeek V4.1 Flash 1214 and Gemini 4 Carbon}
+\title{Pointwise Fibonacci bounds and extremal words\\ for palindromic subsequences of binary words}
+\date{December 2026}
+\emergencystretch=3em
+\begin{document}
+\maketitle
+\begin{abstract}
+For a binary word $w$ let $\SP(w)$ be its number of distinct non-empty palindromic subsequences and $M(n)=\max_{|w|=n}\SP(w)$. We determine $M(n)=A(n-1)$, where $A(K)=\sum_{t=0}^{K}F_{\lfloor t/2\rfloor+2}$ is the $K$-th row sum of OEIS triangle A204026, and classify all extremal words. The proof is a pointwise refinement: every palindromic subsequence has a canonical \emph{anchor} (an index in $w$), and the number $C_k(w)$ of palindromic subsequences anchored at $k$ satisfies $C_k(w)\le \Fib_{\min(k,n-1-k)+2}$, the $(n-1,k)$-entry of A204026. Summing over $k$ yields the maximum; equality for every $k$ holds exactly for the alternating and CD words. A Lean 4 formalization and a Python enumeration check accompany the paper in this repository.
+\end{abstract}
+
+\section{Setting and results}
+
+A \emph{subsequence} of a word is obtained by deleting zero or more letters (not necessarily consecutive). A \emph{palindrome} is a word equal to its reversal. For a binary word $w$ of length $n\ge1$ let $\PS(w)$ be its set of distinct non-empty palindromic subsequences, $\SP(w)=|\PS(w)|$, and
+\[
+  M(n)=\max_{w\in\{0,1\}^n}\SP(w).
+\]
+Let $F_1=F_2=1$, $F_{k+2}=F_{k+1}+F_k$, and
+\[
+  N(k)=F_{\lfloor k/2\rfloor+2}\quad(k\ge0),\qquad
+  A(K)=\sum_{t=0}^{K}N(t)\quad(K\ge0),\qquad A(K)=0\ (K<0).
+\]
+Then $A(K)$ is OEIS A238374, the row sums of the Fibonacci-min triangle A204026 whose row $r$ has entries
+\[
+  T(r,k)=F_{\min(k,r-k)+2}\qquad(0\le k\le r).
+\]
+Recall that $A(2m)=F_{m+5}-4$ and $A(2m+1)=2F_{m+4}-4$. The closed form was also noted in the AI-assisted note \href{https://isitsolved.com/journal/2611.00422/alternating-binary-words-maximize-the-number-of-distinct}{iis:2611.00422} (2026).
+
+\begin{theorem}\label{thm:max}
+For every $n\ge1$,
+\[
+  M(n)=A(n-1)=\mathrm{A238374}(n-1),
+\]
+equivalently $M(2m+1)=F_{m+5}-4$ and $M(2m)=2F_{m+3}-4$.
+\end{theorem}
+
+\begin{theorem}\label{thm:extremal}
+A non-empty binary word $w$ satisfies $\SP(w)=M(|w|)$ if and only if either
+\begin{itemize}
+\item $w$ is alternating ($w_i\ne w_{i+1}$ for all $i$), or
+\item $|w|$ is even and $w$ is a palindrome with exactly one index $i$ such that $w_i=w_{i+1}$ (necessarily the central index $i=|w|/2-1$); equivalently $w=hh^{R}$ with $h$ a non-empty alternating word.
+\end{itemize}
+The number of extremal words of length $n$ is $2$ for odd $n$ and $4$ for even $n$.
+\end{theorem}
+
+Our main refinement is the following pointwise version. Positions are $0$-indexed. For a word $w$ of length $n\ge1$ and $c\in\{0,1\}$, let $f_c$ and $l_c$ be the first and last positions of $c$ in $w$, when $c$ occurs.
+
+\begin{definition}\label{def:anchor}
+For $w$ of length $n$ and $p\in\PS(w)$, define its \emph{anchor} $\alpha_w(p)\in\{0,\dots,n-1\}$ recursively as follows. We apply the definition to a current window of $w$ which contains $p$ as a subsequence; all positions are absolute positions in $w$.
+\begin{itemize}
+\item if $p=c$ has length $1$: $\alpha_w(p)$ is the first position of $c$ in the window;
+\item if $p=cc$ has length $2$: $\alpha_w(p)$ is the last position of $c$ in the window;
+\item if $|p|\ge3$, write $p=cqc$ and let $f_c<l_c$ be the first and last positions of $c$ in the window; then $\alpha_w(p)$ is the value, computed in the subwindow $w[f_c+1..l_c-1]$, of the anchor of $q$, converted to its absolute position in $w$.
+\end{itemize}
+Set $C_k(w)=|\{p\in\PS(w):\alpha_w(p)=k\}|$ for $0\le k\le n-1$.
+\end{definition}
+
+\begin{theorem}\label{thm:pointwise}
+For every binary word $w$ of length $n\ge1$ and every $0\le k\le n-1$,
+\[
+  C_k(w)\le T(n-1,k)=F_{\min(k,n-1-k)+2}.
+\]
+Moreover, equality holds for every $k$ if and only if $w$ is alternating or $w$ is CD (as in Theorem~\ref{thm:extremal}). In particular $\sum_k C_k(w)=\SP(w)\le A(n-1)$, and this recovers Theorem~\ref{thm:max}.
+\end{theorem}
+
+For $n=5$, $w=01010$, the nine palindromic subsequences split by anchor $k=0,\dots,4$ as
+$\{0\}$, $\{1,010\}$, $\{000,101,01010\}$, $\{11,0110\}$, $\{00\}$, so
+$(C_0,\dots,C_4)=(1,2,3,2,1)$, row $4$ of A204026. For $n=6$ the alternating word $010101$ and the CD word $010010$ both give $(C_0,\dots,C_5)=(1,2,3,3,2,1)$, row $5$ of A204026.
+
+\section{Anchors and the first-character decomposition}
+
+\begin{lemma}\label{lem:first}
+Let $c\in\{0,1\}$ and let $w$ be a non-empty word. If $c$ occurs at least twice in $w$, put $\mathrm{inner}_c=w[f_c+1..l_c-1]$. The palindromic subsequences in $\PS(w)$ that start with $c$ are
+\[
+  \{c\}\ \sqcup\ \{cqc: q\in \PS(\mathrm{inner}_c)\cup\{\emptyset\}\}.
+\]
+Hence the number of them is $0,1$, or $2+\SP(\mathrm{inner}_c)$ according as $c$ occurs $0,1$, or at least $2$ times. In particular
+\[
+  \SP(w)=s_0(w)+s_1(w),
+\]
+where $s_c(w)$ is the number of palindromes starting with $c$.
+\end{lemma}
+\begin{proof}
+A palindrome starting with $c$ also ends with $c$; its first and last letters are therefore $c$. The only length-one one is $c$. Any other one is $cqc$ with $q$ a palindrome (possibly empty). Such $cqc$ is a subsequence of $w$ if and only if $q$ is a subsequence of the window between some two occurrences of $c$; using the first and the last occurrence of $c$ (or, conversely, noting that any two occurrences lie between them) this is equivalent to $q\sqsubseteq \mathrm{inner}_c$. The map $q\mapsto cqc$ is injective and $c$ is not in its image.
+\end{proof}
+
+\begin{lemma}[coordinate recurrence]\label{lem:recurrence}
+Let $w$ be a word of length $n$. For $c$ occurring in $w$ let $f_c$ be its first and $l_c$ its last occurrence; set $\mathrm{inner}_c=w[f_c+1..l_c-1]$ when $f_c<l_c$. Then for every $k$,
+\[
+ C_k(w)=\sum_{c\in\{0,1\}}
+ \Bigl(\mathbf 1_{k=f_c}+\mathbf 1_{f_c<l_c\ \wedge\ k=l_c}
+  +\mathbf 1_{f_c<k<l_c}\, C_{k-f_c-1}(\mathrm{inner}_c)\Bigr),
+\]
+where terms with an index outside $0\le j<|\mathrm{inner}_c|$ are $0$.
+\end{lemma}
+\begin{proof}
+The three terms count, for each starting letter $c$: the single letter $c$, the double letter $cc$, and the palindromes $cqc$ of length at least $3$. In the last case the anchor of $cqc$ is $f_c+1+\alpha_{\mathrm{inner}_c}(q)$; the condition that this equals $k$ is $f_c<k<l_c$, and the number of such $q$ is $C_{k-f_c-1}(\mathrm{inner}_c)$.
+\end{proof}
+
+In particular, the anchor is a map $\PS(w)\to\{0,\dots,n-1\}$ and
+\begin{equation}\label{eq:sum}
+  \SP(w)=\sum_{k=0}^{n-1} C_k(w).
+\end{equation}
+
+\begin{lemma}[reversal symmetry]\label{lem:reversal}
+For every word $w$ of length $n$ and every $0\le k\le n-1$,
+\[
+  C_k(w^R)=C_{n-1-k}(w).
+\]
+\end{lemma}
+\begin{proof}
+By induction on $n$, using the recurrence of Lemma~\ref{lem:recurrence}. Under reversal, a letter $c$ has first and last positions $n-1-l_c$ and $n-1-f_c$ in $w^R$, and the inner window is the reverse of the old one. If $f_c=l_c$, the single contribution $\mathbf 1_{k=f_c}$ maps to $\mathbf 1_{n-1-k=n-1-f_c}$. If $f_c<l_c$, the pair of terms for $c$ and $cc$ is $\mathbf 1_{k=f_c}+\mathbf 1_{k=l_c}$, which is invariant under swapping the endpoints; the inner term follows from the induction hypothesis applied to the reversed inner word.
+\end{proof}
+
+\section{The one-sided Fibonacci bound}
+
+\begin{lemma}[left-boundary bound]\label{lem:left}
+For every non-empty binary word $w$ and every $0\le k<|w|$,
+\[
+  C_k(w)\le F_{k+2}.
+\]
+\end{lemma}
+\begin{proof}
+Strong induction on $k$, simultaneously for all non-empty words $w$. Write $c=w_0$, $z=1-c$; if $z$ occurs in $w$, then $f_z\ge1$.
+
+\emph{$k=0$.} An anchor at $0$ forces the palindrome to be the single letter $c$: the letter $cc$ has anchor $l_c\ge1$ (if $c$ occurs twice), and longer palindromes have anchors inside their outer window, hence at least $1$. So $C_0(w)=1=F_2$.
+
+\emph{$k=1$} (for $|w|\ge2$). The contribution of $c$ is at most $1$: if $l_c=0$ it is $0$; if $l_c=1$ the palindrome $cc$ has anchor $1$; if $l_c\ge2$ then the palindromes anchored at $1$ starting with $c$ are in bijection with palindromes of the inner window anchored at $0$, of which there is exactly one. The contribution of $z$ is at most $1$: if $f_z=1$ it is the single letter $z$; if $f_z\ge2$ or $z$ is absent it is $0$. Hence $C_1(w)\le 2=F_3$.
+
+\emph{$k\ge2$.} Let $c=w_0$ and $z=1-c$.
+\begin{itemize}
+\item Palindromes starting with $c$: if $l_c<k$ there are none; if $l_c=k$ only $cc$ contributes, at most $1\le F_{k+1}$; if $l_c>k$ the palindromes of length at least $3$ anchored at $k$ (those with first letter $c$) correspond to palindromes of $w[1..l_c-1]$ anchored at $k-1$, so by induction their number is at most $F_{k+1}$.
+\item Palindromes starting with $z$: if $f_z>k$ or $l_z<k$ there are none; if $f_z=k$ or $l_z=k$, at most one of $z$ and $zz$ contributes, hence at most $1\le F_k$; if $f_z<k<l_z$ the palindromes of length at least $3$ anchored at $k$ correspond to palindromes of $w[f_z+1..l_z-1]$ anchored at $k-f_z-1\le k-2$, whose number is at most $F_{k-f_z-1+2}=F_{k-f_z+1}\le F_k$.
+\end{itemize}
+The two contributions add up to at most $F_{k+1}+F_k=F_{k+2}$.
+\end{proof}
+
+Applying Lemma~\ref{lem:left} to $w$ and, by Lemma~\ref{lem:reversal}, to $w^R$ gives $C_k(w)\le F_{k+2}$ and $C_k(w)=C_{n-1-k}(w^R)\le F_{n-1-k+2}$, hence
+\[
+  C_k(w)\le F_{\min(k,n-1-k)+2}=T(n-1,k),
+\]
+proving the inequality of Theorem~\ref{thm:pointwise}.
+
+\section{Theorem 1 and the equality analysis}
+
+\begin{proof}[Proof of Theorem~\ref{thm:max}]
+Summing the pointwise bound, using~\eqref{eq:sum} and $\sum_k T(n-1,k)=\mathrm{A238374}(n-1)=A(n-1)$,
+\[
+  \SP(w)=\sum_{k=0}^{n-1}C_k(w)\le \sum_{k=0}^{n-1}T(n-1,k)=A(n-1).
+\]
+The alternating word $w=0101\ldots$ of length $n$ attains this bound. Indeed, with $c=w_0$ and $z=1-c$, Lemma~\ref{lem:first} gives for the alternating word $a_n$ the recurrence $S(n)=4+2S(n-3)$ for even $n\ge4$ and $S(n)=4+S(n-2)+S(n-4)$ for odd $n\ge5$, with $S(1)=1,S(2)=2,S(3)=4$; and $A(n-1)$ satisfies the same recurrences and initial values. Hence $M(n)=A(n-1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extremal}]
+Since every $C_k(w)$ is bounded by $T(n-1,k)$ and the sum of the bounds is $A(n-1)$, we have $\SP(w)=A(n-1)$ if and only if
+\begin{equation}\label{eq:all-bin}
+  C_k(w)=T(n-1,k)\qquad(0\le k\le n-1).
+\end{equation}
+We prove by induction on $n$ that \eqref{eq:all-bin} holds if and only if $w$ is alternating or CD. The cases $n\le3$ are immediate ($n=3$: $T(2,\cdot)=(1,2,1)$ and $C_1(w)=2$ forces $w\in\{010,101\}$).
+
+Assume $n\ge4$ and \eqref{eq:all-bin}. The equality condition in the proof of Lemma~\ref{lem:left} for $k=1$ gives $w_1\ne w_0$ and $w_0$ occurs at least twice; applying the same to $w^R$ gives $w_{n-2}\ne w_{n-1}$ and $w_{n-1}$ occurs at least twice. Write $c=w_0$, $z=1-c$; then $w_1=z$.
+\begin{itemize}
+\item \emph{Case A: $w_{n-1}=c$.} Then $w_{n-2}=z$, so $f_c=0$, $l_c=n-1$, $f_z=1$, $l_z=n-2$. Let $u=w[1..n-2]$ and $v=w[2..n-3]$. For $2\le k\le n-3$, Lemma~\ref{lem:recurrence} gives
+  $C_k(w)=C_{k-1}(u)+C_{k-2}(v)$.
+  The row identity $T(n-1,k)=T(n-3,k-1)+T(n-5,k-2)$ then forces, by Theorem~\ref{thm:pointwise} applied to $u$ and $v$, equality in both terms. Hence $C_j(u)=T(n-3,j)$ for all $j$: for $1\le j\le n-4$ directly, and for $j=0$ and $j=n-3$ because $C_0(\cdot)=1=C_{|\cdot|-1}(\cdot)$ always. Thus $u$ is alternating or CD by induction. Since $u$ starts and ends with $z$, if $u$ is alternating then $n-2$ is odd and $w=cuc$ is alternating; if $u$ is CD then $n-2$ is even and $w=cuc$ is a CD word.
+\item \emph{Case B: $w_{n-1}=z$.} Then $w_{n-2}=c$, and for $2\le k\le n-3$,
+  $C_k(w)=C_{k-1}(U)+C_{k-2}(V)$ where $U=w[1..n-3]$, $V=w[2..n-2]$.
+  If $n=2m+1$ is odd and $k=m$, then $C_{m-1}(U)+C_{m-2}(V)\le 2F_m<F_{m+2}=T(n-1,m)$ (for $m\ge2$), contradiction to \eqref{eq:all-bin}. Hence $n$ is even. For $n=4$ we have $w_0=c$, $w_1=z$, $w_2=c$, $w_3=z$, so $w=czcz$ is alternating. For even $n\ge6$ the row identity $T(n-1,k)=T(n-4,k-1)+T(n-4,k-2)$ for $2\le k\le n-3$, together with \eqref{eq:all-bin}, forces equality term by term; the same argument as in Case A then shows that $U$ and $V$ are extremal of odd length $n-3$, hence alternating, and their overlap shows that $w$ is alternating.
+\end{itemize}
+Conversely, if $w$ is alternating or CD then $w$ attains the maximum: alternating words by the proof of Theorem~\ref{thm:max}, and a CD word $w=hh^{R}$ ($h$ alternating of length $m$, $n=2m$) by the recurrence $T_0=0$, $T_1=2$, $T_2=6$, $T_m=4+T_{m-1}+T_{m-2}$ ($m\ge2$) for $T_m=\SP(hh^{R})$, which matches the initial values and recurrence of $A(2m-1)$. Then the sum of the $C_k(w)$ equals the sum of the bounds, so every inequality is an equality, i.e.\ \eqref{eq:all-bin} holds.
+The count of extremal words (two alternating words; two CD words for even $n$) follows from the classification.
+\end{proof}
+
+\section{Verification}
+
+The repository contains a Python script \texttt{verify.py} which checks the pointwise bound and its equality cases exhaustively for every $n\le16$ by default (passing $20$ runs a longer check), and a Lean~4/Mathlib formalization in \texttt{lean/}. The Lean development contains no \texttt{sorry} and no use of \texttt{native\_decide}; the main theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The pointwise Theorem~\ref{thm:pointwise} is also formalized in Lean~4: the anchor map and the counts $C_k(w)$ satisfy the coordinate recurrence, reversal symmetry, $C_0(w)=1$, $C_k(w)\le F_{k+2}$, the triangle bound, and the equality characterization of Theorem~\ref{thm:extremal} (as $C_k(w)=T(n-1,k)$ for all $k$). These results are named \texttt{C\_sum\_eq\_SP}, \texttt{C\_reverse}, \texttt{C\_zero}, \texttt{C\_le\_fib}, \texttt{C\_le\_triangle} and \texttt{C\_eq\_triangle\_iff}.
+
+\section*{References}
+\begin{itemize}\itemsep0pt
+\item K. Mahalingam, P. Pandoh, \emph{Counting scattered palindromes in a finite word}, arXiv:2108.02729 (2021).
+\item OEIS A204026 (symmetric Fibonacci-min triangle; the $r$-th row is $T(r,k)=F_{\min(k,r-k)+2}$).
+\item OEIS A238374, OEIS A306473.
+\end{itemize}
+\end{document}
