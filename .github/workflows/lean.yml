@@ -1,0 +1,49 @@
+name: lean
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      results: ${{ steps.list.outputs.results }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import glob, json
+          print("results=" + json.dumps(sorted(glob.glob("results/*/lean"))))
+          PY
+
+  build:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        lean_dir: ${{ fromJson(needs.discover.outputs.results) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/lib/android
+          df -h /
+      - name: Build Lean formalization
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.lean_dir }}
+          build: true
+          use-mathlib-cache: true
+      - name: Axiom audit
+        run: bash scripts/check_axioms.sh "${{ matrix.lean_dir }}"
+      - name: Verification script
+        run: |
+          result_dir=$(dirname "${{ matrix.lean_dir }}")
+          if [ -f "$result_dir/verify.py" ]; then
+            python3 "$result_dir/verify.py"
+          fi
