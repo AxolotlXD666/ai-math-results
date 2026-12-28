@@ -1,0 +1,976 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}{Claim}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Maj}{\mathrm{MAJ}_3}
+\newcommand{\Xor}{\mathrm{XOR}_2}
+\newcommand{\AndTwo}{\mathrm{AND}_2}
+\newcommand{\OrTwo}{\mathrm{OR}_2}
+\newcommand{\IP}{\mathrm{IP}_4}
+\newcommand{\Adv}{\operatorname{Adv}^{\pm}}
+\newcommand{\DKW}{D^{\mathrm{KW}}}
+\newcommand{\Pos}{\mathrm{Pos}}
+\newcommand{\Leaves}{\mathcal{L}}
+\newcommand{\Surv}{\operatorname{Surv}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\restr}{\operatorname{restr}}
+\newcommand{\sib}{\operatorname{sib}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\comp}{\diamond}
+\newcommand{\Fset}{\mathcal{F}}
+\newcommand{\bit}{\{0,1\}}
+
+\numberwithin{equation}{section}
+
+\title{\textbf{Exact De Morgan Formula Sizes of Composed Three-Variable Majority Functions and Multiplicative Super-Spectral Amplification}}
+\author{Fangyu Kong}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $L(f)$ denote the minimum leaf count of a De Morgan formula over the basis $\{\wedge_2,\vee_2,\neg\}$ computing a nonconstant Boolean function $f$, and let $\Adv(f)$ denote the general (negative-weight) quantum adversary bound. It is a classical fact that $L(f) \ge \Adv(f)^2$, while the three-variable majority function satisfies $L(\Maj) = 5 > 4 = \Adv(\Maj)^2$, exhibiting a $5/4$ super-spectral gap. Because $\Adv$ is strictly multiplicative under disjoint block composition ($f \comp g$), a natural question is whether optimal classical De Morgan formulas can amortize this overhead under composition or whether the $5/4$ gap persists and amplifies multiplicatively.
+
+We determine the exact De Morgan formula sizes of the composed functions $\Maj \comp \Xor$, $\Maj \comp \IP$, and $\Maj \comp \Maj$, together with their infinite families obtained by right-composition with arbitrary read-once functions $h_m$:
+\[
+  L\bigl((\Maj \comp \Xor) \comp h_m\bigr) = 20m, \qquad
+  L\bigl((\Maj \comp \Maj) \comp h_m\bigr) = 25m,
+\]
+and in particular $L(\Maj \comp \IP) = 40$ with exact binary-gate depth and deterministic Karchmer--Wigderson communication depth $d(\Maj \comp \IP) = \DKW(\Maj \comp \IP) = 6$. Since $\Adv(\Maj \comp \Xor)^2 = \Adv(\Maj \comp \Maj)^2 = 16$, these exact values establish that the $5/4$ super-spectral ratio is preserved across $\Maj \comp \Xor \comp h_m$ and amplifies multiplicatively to $(5/4)^2 = 25/16$ across $(\Maj \comp \Maj) \comp h_m$. All formula-size and formula-depth lower-bound proofs are entirely combinatorial, avoid computer-assisted case enumeration, and are formalized and machine-checked in standalone Lean~4 with zero external dependencies and no unproven axioms.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Understanding the exact behavior of De Morgan formula size $L(f)$ under function composition is a central theme in Boolean function complexity. For any nonconstant Boolean function $f : \bit^n \to \bit$, the general (negative-weight) quantum adversary bound $\Adv(f)$ introduced by H{\o}yer, Lee, and {\v{S}}palek~\cite{HoyerLeeSpalek2007} (extending the non-negative adversary framework of Laplante, Lee, and Szegedy~\cite{LaplanteLeeSzegedy2006} and Khrapchenko's classical method~\cite{Khrapchenko1971}) provides the spectral lower bound
+\begin{equation}
+\label{eq:adv-lower}
+  L(f) \ge \Adv(f)^2.
+\end{equation}
+Moreover, by the span-program characterization of Reichardt~\cite{Reichardt2009,Reichardt2011}, the adversary bound is strictly multiplicative under disjoint block composition:
+\begin{equation}
+\label{eq:adv-mult}
+  \Adv(f \comp g) = \Adv(f)\,\Adv(g),
+\end{equation}
+where $(f \comp g)(X^{(1)},\dots,X^{(n)}) := f\bigl(g(X^{(1)}),\dots,g(X^{(n)})\bigr)$ acts on $n$ pairwise disjoint blocks of inputs.
+
+For elementary functions such as $\AndTwo$, $\OrTwo$, $\Xor$, and indeed every read-once De Morgan function $h_m$ depending essentially on all $m$ inputs, the spectral lower bound~\eqref{eq:adv-lower} is tight: $L(h_m) = \Adv(h_m)^2 = m$ and $L(\Xor) = \Adv(\Xor)^2 = 4$. The smallest explicit separation occurs at the three-variable majority function $\Maj(x_1,x_2,x_3)$, for which Reichardt and {\v{S}}palek~\cite[Table~1]{ReichardtSpalek2012} computed $\Adv(\Maj) = 2$ (alongside $\Adv(\Xor) = 2$), whereas $L(\Maj) = 5$. Thus $\Maj$ achieves a super-spectral ratio of
+\[
+  \frac{L(\Maj)}{\Adv(\Maj)^2} = \frac{5}{4}.
+\]
+Because naive substitution of optimal formulas only yields the submultiplicative upper bound $L(f \comp g) \le L(f)L(g)$, while $\Adv(f \comp g)^2 = \Adv(f)^2\Adv(g)^2$, it is not a priori clear whether optimal De Morgan formulas for compositions involving $\Maj$ can share sub-computations across blocks to reduce the ratio below $5/4$, or whether the exact formula size stays strictly multiplicative and amplifies the gap. Indeed, exact multiplicativity fails in general: even for parity, $L(\mathrm{PARITY}_3) = 10$ whereas the recursive construction of Yablonskii~\cite{Yablonskii1954} gives $L(\mathrm{PARITY}_3 \comp \mathrm{PARITY}_3) = L(\mathrm{PARITY}_9) \le 88 < 100 = L(\mathrm{PARITY}_3)^2$. For balanced iterated ternary majority $\Maj^{\comp k}$ (denoted $\mathrm{BRecMAJ}_3^k$ in~\cite{Ueno2012}), Laplante, Lee, and Szegedy~\cite{LaplanteLeeSzegedy2006} established the adversary lower bound $L(\Maj^{\comp k}) \ge 4^k$ against the naive upper bound $5^k$. Motivated by Reichardt and {\v{S}}palek's $O(2^k)$-query quantum algorithm~\cite{ReichardtSpalek2012}, Ueno~\cite{Ueno2012} strengthened the Karchmer--Kushilevitz--Nisan linear-programming bound with clique and rank constraints, obtaining the exact size $4h + 1$ for unbalanced (single-branch) recursive ternary majorities and proving the \emph{monotone} lower bounds $L_m(\Maj \comp \Maj) \ge 20$ and $L_m(\Maj^{\comp k}) \ge 4^k + \frac{13}{36}(8/3)^k$ for balanced compositions, while explicitly leaving the non-monotone De Morgan case open.
+
+\subsection{Main Results}
+
+We resolve this question completely for $\Maj \comp \Xor$, $\Maj \comp \IP$ (where $\IP(x_1,x_2,x_3,x_4) := (x_1 \wedge x_2) \oplus (x_3 \wedge x_4) = \Xor \comp \AndTwo$), and the two-level iterated majority $\Maj \comp \Maj$, as well as the infinite families obtained by composing on the right with any read-once function.
+
+\begin{theorem}[Exact Size of $\Maj \comp \Xor$ and $5/4$ Super-Spectral Preservation]
+\label{thm:maj-xor}
+Let $M_\oplus := \Maj \comp \Xor$ on $6$ variables. Then
+\[
+  L(M_\oplus) = 20 = L(\Maj)\,L(\Xor) > 16 = \Adv(M_\oplus)^2.
+\]
+More generally, for every integer $m \ge 1$ and every read-once De Morgan function $h_m : \bit^m \to \bit$ that depends essentially on all $m$ inputs, let $G_m := \Xor \comp h_m$ and $H_{6m} := \Maj \comp G_m = M_\oplus \comp h_m$. Then $L(G_m) = 4m$ and
+\[
+  L(H_{6m}) = 20m = L(\Maj)\,L(G_m), \qquad
+  \Adv(H_{6m})^2 = 16m, \qquad
+  \frac{L(H_{6m})}{\Adv(H_{6m})^2} = \frac{5}{4}.
+\]
+\end{theorem}
+
+Specializing Theorem~\ref{thm:maj-xor} to $m = 2$ and $h_2 = \AndTwo$ gives $G_2 = \IP$ and yields an exact size and depth determination for $\Maj \comp \IP$.
+
+\begin{corollary}[Exact Size and Depth of $\Maj \comp \IP$]
+\label{cor:maj-ip4}
+For $H_{12} := \Maj \comp \IP$ on $12$ variables, the exact De Morgan formula size is $L(H_{12}) = 40 > 32 = \Adv(H_{12})^2$, and the exact binary-gate formula depth and deterministic Karchmer--Wigderson communication depth satisfy
+\[
+  d(H_{12}) = \DKW(H_{12}) = 6.
+\]
+\end{corollary}
+
+Our second main theorem establishes that composing $\Maj$ with itself preserves exact multiplicativity of formula size and squares the super-spectral gap.
+
+\begin{theorem}[Exact Size of $\Maj \comp \Maj$ and $25/16$ Super-Spectral Amplification]
+\label{thm:maj-maj}
+Let $R := \Maj \comp \Maj$ on $9$ variables. Then
+\[
+  L(R) = 25 = L(\Maj)^2 > 16 = \Adv(R)^2.
+\]
+More generally, for every integer $m \ge 1$ and every read-once De Morgan function $h_m : \bit^m \to \bit$ that depends essentially on all $m$ inputs, let $\widetilde{H}_{9m} := R \comp h_m$. Then
+\begin{align*}
+  L(\widetilde{H}_{9m}) &= 25m = L(\Maj)^2 L(h_m), \qquad
+  \Adv(\widetilde{H}_{9m})^2 = 16m, \\
+  \frac{L(\widetilde{H}_{9m})}{\Adv(\widetilde{H}_{9m})^2} &= \left(\frac{5}{4}\right)^2 = \frac{25}{16}.
+\end{align*}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the exact complexities established in this paper alongside the corresponding $(\Adv)^2$ spectral benchmarks.
+
+\begin{table}[t]
+\centering
+\caption{Exact De Morgan formula sizes, $(\Adv)^2$ benchmarks, and super-spectral ratios proved in this paper. Here $h_m$ denotes any $m$-variable read-once De Morgan function depending essentially on all $m$ variables.}
+\label{tab:summary}
+\vspace{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Function $f$ & Variables & $L(f)$ & $\Adv(f)^2$ & $L(f)/\Adv(f)^2$ \\
+\midrule
+$\Maj$ & $3$ & $5$ & $4$ & $5/4$ \\
+$M_5 = \Maj(a, u\oplus v, y\oplus z)$ & $5$ & $14$ & --- & --- \\
+$M_\oplus = \Maj \comp \Xor$ & $6$ & $20$ & $16$ & $5/4$ \\
+$H_{6m} = \Maj \comp \Xor \comp h_m$ & $6m$ & $20m$ & $16m$ & $5/4$ \\
+$H_{12} = \Maj \comp \IP$ (depth $6$) & $12$ & $40$ & $32$ & $5/4$ \\
+$K_7 = \Maj(a, \Maj(y), \Maj(z))$ & $7$ & $17$ & --- & --- \\
+$F_8 = \Maj(x_2\wedge x_3, \Maj(y), \Maj(z))$ & $8$ & $19$ & --- & --- \\
+$R = \Maj \comp \Maj$ & $9$ & $25$ & $16$ & $25/16$ \\
+$\widetilde{H}_{9m} = \Maj \comp \Maj \comp h_m$ & $9m$ & $25m$ & $16m$ & $25/16$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof Architecture and Formal Verification}
+
+Both Theorem~\ref{thm:maj-xor} and Theorem~\ref{thm:maj-maj} are proved by a unified, completely combinatorial method requiring no computer enumeration or SAT/MIP solvers. The technical engine rests on four ingredients developed in Sections~\ref{sec:prelim}--\ref{sec:general}:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item \emph{Origin-map calculus for purely syntactic restrictions} (Lemmas~\ref{lem:origin} and~\ref{lem:exposed}): tracking surviving leaf identities, preserved and newly created sibling pairs (\emph{cherries}), and an upper bound on the number of \emph{exposed} surviving leaves under a single-variable restriction.
+  \item \emph{Subbotovskaya sibling elimination and single-occurrence ancestor-chain decomposition} (Lemmas~\ref{lem:subbotovskaya} and~\ref{lem:ancestor-chain}), which force high occurrence lower bounds for isolated or low-multiplicity variables.
+  \item \emph{Exact rigidity theorems for optimal intermediate formulas}:
+    \begin{itemize}[leftmargin=1.5em]
+      \item the $8$-leaf cherry-and-polarity rigidity of $Q(a,b,y,z) = \Maj(a,b,y\oplus z)$ (Lemma~\ref{lem:q4-rigidity}), yielding a pure combinatorial proof of $L(M_5) = 14$ via a single disjoint leaf-counting contradiction $8 + 4 + 2 = 14 \le 13$ (Proposition~\ref{prop:m5});
+      \item the $11$-leaf three-leaf-subtree rigidity of $J_6 = \Maj(a, p\wedge q, \Maj(Z))$ (Lemma~\ref{lem:j6-triples}), ruling out all candidate occurrence profiles for $L(K_7) \le 16$ via the exposed-leaf bound (Proposition~\ref{prop:k7});
+      \item the $19$-leaf uniform-absorption rigidity of $F_8 = \Maj(x_2\wedge x_3, \Maj(Y), \Maj(Z))$ (Proposition~\ref{prop:f8}), forcing every $(3,3,3)$ block in a hypothetical $24$-leaf formula for $\Maj \comp \Maj$ to split into three disjoint $3$-leaf subtrees and contradicting absorption rigidity on the remaining $(2,2,2)$ block (Section~\ref{sec:maj-maj}).
+    \end{itemize}
+  \item \emph{Projection restriction} (Lemma~\ref{lem:projection}), lifting exact base sizes to all read-once right-compositions $f \comp h_m$.
+\end{enumerate}
+
+All main formula-size theorems, the exact binary-gate depth theorem for $\Maj \comp \IP$, and the Lean versions of the required combinatorial lemmas---including all base values, Propositions~\ref{prop:m5}, \ref{prop:k7}, and~\ref{prop:f8}, Theorems~\ref{thm:maj-xor} and~\ref{thm:maj-maj}, and the formula-size and formula-depth parts of Corollary~\ref{cor:maj-ip4}---have been independently formalized and verified in standalone Lean~4 (\texttt{v4.37.0-rc1}, zero external dependencies, zero \texttt{sorry}, depending solely on standard kernel axioms); see Section~\ref{sec:concluding} for the module correspondence. External complexity theorems cited for comparison---namely the adversary lower bound~\eqref{eq:adv-lower}~\cite[Theorem~7]{HoyerLeeSpalek2007}, the values $\Adv(\Maj) = \Adv(\Xor) = 2$~\cite[Table~1]{ReichardtSpalek2012}, composition multiplicativity~\eqref{eq:adv-mult} and read-once evaluation~\cite[Theorem~7.2]{Reichardt2009}~\cite{Reichardt2011}, and the Karchmer--Wigderson depth equivalence $\DKW(f) = d(f)$~\cite{KarchmerWigderson1990}---are not formalized in Lean and are never invoked inside any formula-size or formula-depth proof.
+
+\section{Preliminaries and the Syntactic Restriction Calculus}
+\label{sec:prelim}
+
+\subsection{Standard De Morgan Formulas, Size, Depth, and Symmetries}
+
+Let $V$ be a finite nonempty set of Boolean variables (typically $V = \{x_1,\dots,x_n\}$ with $n \ge 1$).
+
+\begin{definition}[Standard De Morgan Formula]
+The class $\Fset(V)$ of \emph{standard (constant-free) De Morgan formulas} over $V$ is defined inductively:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item For each $v \in V$ and polarity $\sigma \in \bit$, the literal $\ell = (v,\sigma)$ belongs to $\Fset(V)$, representing $v$ when $\sigma = 1$ (written $v$) and $\neg v$ when $\sigma = 0$ (written $\neg v$).
+  \item If $L, R \in \Fset(V)$ and $\star \in \{\wedge, \vee\}$, then $(L \star R) \in \Fset(V)$.
+\end{enumerate}
+\end{definition}
+
+For an assignment $\alpha : V \to \bit$, the evaluation $[T](\alpha) \in \bit$ is defined inductively by $[(v,1)](\alpha) = \alpha(v)$, $[(v,0)](\alpha) = 1 - \alpha(v)$, and $[L \star R](\alpha) = [L](\alpha) \star [R](\alpha)$. The \emph{size} $|T|$ of $T \in \Fset(V)$ is its total number of leaves: $|(v,\sigma)| = 1$ and $|L \star R| = |L| + |R|$. The \emph{binary-gate depth} $d(T)$ is the maximum number of internal gates on a root-to-leaf path: $d(v,\sigma) = 0$ and $d(L \star R) = 1 + \max\{d(L), d(R)\}$. By induction on $T$, every $T \in \Fset(V)$ satisfies $|T| \ge 1$ and $|T| \le 2^{d(T)}$.
+
+Note that in the basis $\{\wedge_2,\vee_2,\neg\}$ where unary $\neg$ gates do not contribute to depth, pushing all negations down to the leaves via De Morgan's laws and canceling double negations preserves both the leaf multiplicity of every variable and the binary-gate depth of every path. Thus restricting attention to $\Fset(V)$ is without loss of generality for both size and depth.
+
+For $v \in V$, let $c_T(v)$ denote the number of leaves of $T$ labeled by $v$ or $\neg v$; clearly $\sum_{v \in V} c_T(v) = |T|$. A Boolean function $f : \bit^V \to \bit$ \emph{depends essentially on} $v \in V$ if there exist two assignments differing only at $v$ on which $f$ takes distinct values; if $[T] = f$ and $f$ depends essentially on $v$, then $c_T(v) \ge 1$. Moreover, if there exist assignments $\alpha, \beta$ with $\alpha(v) = \beta(v) = 0$ such that
+\[
+  f(\alpha) = 0 < 1 = f(\alpha[v\mapsto 1]) \quad\text{and}\quad f(\beta) = 1 > 0 = f(\beta[v\mapsto 1]),
+\]
+then $T$ must contain at least one positive literal $v$ and at least one negative literal $\neg v$ (since all internal gates are monotone), whence $c_T(v) \ge 2$.
+
+\begin{definition}[Formula Complexity Measures]
+For a Boolean function $f : \bit^V \to \bit$ ($|V| \ge 1$):
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item The \emph{De Morgan formula size} is $L(f) := \min\{ |T| : T \in \Fset(V),\ [T] = f \}$. (For constant functions, $x_1 \wedge \neg x_1 \equiv 0$ and $x_1 \vee \neg x_1 \equiv 1$ yield $L(0) = L(1) = 2$.)
+  \item The \emph{auxiliary size} $L^*(f)$ is defined by $L^*(f) := L(f)$ if $f$ is nonconstant, and $L^*(f) := 0$ if $f$ is constant. It is subadditive under binary gates: for any $u,v : \bit^V \to \bit$ and $\star \in \{\wedge,\vee\}$,
+  \[
+    L^*(u \star v) \le L^*(u) + L^*(v),
+  \]
+  since if both $u,v$ are nonconstant one joins optimal formulas for $u$ and $v$, while if either is constant then $u \star v$ is either constant or equal to the other operand.
+  \item For nonconstant $f$, the \emph{minimum binary-gate depth} is $d(f) := \min\{ d(T) : T \in \Fset(V),\ [T] = f \}$. Since $|T| \le 2^{d(T)}$, we have $d(f) \ge \lceil \log_2 L(f) \rceil$. By the Karchmer--Wigderson theorem~\cite{KarchmerWigderson1990}, $d(f) = \DKW(f)$, the deterministic communication depth of the Karchmer--Wigderson search game for $f$.
+\end{enumerate}
+\end{definition}
+
+Two syntactic symmetries leave formula size, depth, and variable multiplicities strictly invariant:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{Variable permutation and input negation (NPN symmetry)}: permuting variables or flipping the polarity of all occurrences of a variable $v$ preserves $|T|$, $d(T)$, and the corresponding counts $c_T$. Replacing every gate $\wedge \leftrightarrow \vee$ and flipping all leaf polarities produces a formula $\neg T$ computing $\neg [T]$ with $|\neg T| = |T|$ and $d(\neg T) = d(T)$.
+  \item \emph{Boolean duality}: for $f : \bit^V \to \bit$, its dual is $f^d(\alpha) := 1 - f(\bar{\alpha})$, where $\bar{\alpha}(v) = 1 - \alpha(v)$. Swapping $\wedge \leftrightarrow \vee$ at every internal node of $T$ while keeping all leaf literals unchanged yields a formula $T^d$ computing $[T]^d$, with $|T^d| = |T|$, $d(T^d) = d(T)$, and $c_{T^d}(v) = c_T(v)$ for all $v \in V$. Note that $\Maj^d = \Maj$ and $\AndTwo^d = \OrTwo$.
+\end{enumerate}
+
+For \emph{disjoint block composition}, given $f : \bit^n \to \bit$ and $g : \bit^m \to \bit$, we define $(f \comp g)(X^{(1)},\dots,X^{(n)}) := f(g(X^{(1)}),\dots,g(X^{(n)}))$ on $nm$ distinct variables. Substituting optimal formulas for $g$ (at positive leaves) and $\neg g$ (at negative leaves) into an optimal formula for $f$ yields the submultiplicative size upper bound $L(f \comp g) \le L(f)L(g)$ and the subadditive depth upper bound $d(f \comp g) \le d(f) + d(g)$.
+
+For a partial assignment $\rho : V \rightharpoonup \bit$, write $\operatorname{dom}(\rho) \subseteq V$ for its domain and $f|_\rho$ for the restricted function on the unassigned variables $V \setminus \operatorname{dom}(\rho)$.
+
+\begin{lemma}[Disjoint Projection Additivity]
+\label{lem:disjoint-proj}
+Let $T \in \Fset(V)$ compute $F$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item For any subset $U \subseteq V$ and any partial assignment $\rho$ with exact domain $\operatorname{dom}(\rho) = V \setminus U$ such that $F|_\rho$ is nonconstant,
+  \[
+    \sum_{x \in U} c_T(x) \ge L(F|_\rho).
+  \]
+  \item In particular, if $U_1, \dots, U_k \subseteq V$ are pairwise disjoint subsets and $\rho_1, \dots, \rho_k$ are partial assignments with $\operatorname{dom}(\rho_i) = V \setminus U_i$ such that each $F|_{\rho_i}$ is nonconstant, then
+  \[
+    |T| \ge \sum_{i=1}^k \sum_{x \in U_i} c_T(x) \ge \sum_{i=1}^k L(F|_{\rho_i}).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), since $\operatorname{dom}(\rho) = V \setminus U$, applying syntactic constant propagation (defined formally in Section~\ref{sec:origin-calculus}) under $\rho$ assigns every variable outside $U$ and eliminates all leaves outside $U$ while never increasing the leaf count of any variable in $U$ (Lemma~\ref{lem:origin}(ii)). Because $F|_\rho$ is nonconstant, the resulting formula computes $F|_\rho$ using only variables in $U$, so $L(F|_\rho) \le |\restr(T,\rho)| \le \sum_{x \in U} c_T(x)$. Part~(ii) follows immediately by summing~(i) over the pairwise disjoint sets $U_1, \dots, U_k$.
+\end{proof}
+
+\subsection{Tree Geometry and the Origin-Map Calculus}
+\label{sec:origin-calculus}
+
+To make all arguments about surviving leaves, sibling subtrees, and gate collapses completely rigorous, we index every node of a formula tree $T \in \Fset(V)$ by its root-to-node binary path $p \in \bit^*$ ($0$ for left child, $1$ for right child).
+
+\begin{definition}[Positions, Subtrees, Siblings, and Absorption Values]
+Let $T \in \Fset(V)$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item The set of \emph{positions} $\Pos(T) \subset \bit^*$ and the \emph{subtree} $T|_p$ rooted at $p \in \Pos(T)$ are defined by $\varepsilon \in \Pos(T)$ with $T|_\varepsilon = T$, and if $T|_p = (L \star R)$ then $p0, p1 \in \Pos(T)$ with $T|_{p0} = L$ and $T|_{p1} = R$.
+  \item We write $p \preceq q$ if $p$ is a prefix of $q$ (i.e., $p$ is an ancestor of $q$), $p \prec q$ if $p \preceq q$ and $p \neq q$, and $p \perp q$ (\emph{incomparable}) if neither $p \preceq q$ nor $q \preceq p$. Two subtrees $T|_p$ and $T|_q$ are vertex-disjoint (equivalently, leaf-disjoint) if and only if $p \perp q$. If $p$ and $q$ share a common descendant $r$ ($p \preceq r$ and $q \preceq r$), then $p$ and $q$ are comparable ($p \preceq q$ or $q \preceq p$).
+  \item The \emph{leaf set} of $T$ is $\Leaves(T) := \{ p \in \Pos(T) : T|_p \text{ is a literal} \}$, so $|\Leaves(T)| = |T|$. For $u \in \Pos(T)$, we write $\Leaves(T|_u) := \{ p \in \Leaves(T) : u \preceq p \}$ (viewed as a subset of $\Leaves(T)$), so $|\Leaves(T|_u)| = |T|_u|$. For $v \in V$ and $W \subseteq V$, we set
+  \[
+    \Leaves_T(v) := \{ p \in \Leaves(T) : T|_p = (v,\sigma) \text{ for some }\sigma \in \bit \}, \qquad
+    \Leaves_T(W) := \bigcup_{v \in W} \Leaves_T(v).
+  \]
+  \item Every non-root position $p \in \Pos(T) \setminus \{\varepsilon\}$ decomposes uniquely as $p = \pi d$ with $\pi \in \Pos(T)$ and $d \in \bit$. Its \emph{parent gate operator} is $\op_T(p) \in \{\wedge,\vee\}$ (the root gate of $T|_\pi$), its \emph{sibling position} is $\sib(p) := \pi \bar{d}$ (where $\bar{d} = 1 - d$), and its \emph{sibling subtree} is $S_T(p) := T|_{\sib(p)}$. Clearly $\sib$ is an involution on $\Pos(T) \setminus \{\varepsilon\}$ and $p \perp \sib(p)$. A pair of distinct leaves $\{p, q\} \subseteq \Leaves(T)$ with $q = \sib(p)$ is called a \emph{cherry} (a two-leaf gate).
+  \item For a gate $\star \in \{\wedge,\vee\}$, define its \emph{absorbing constant} $g(\wedge) := 0$, $g(\vee) := 1$ and its \emph{neutral constant} $\bar{g}(\star) := 1 - g(\star)$. For any non-root leaf $p \in \Leaves(T)$ with $T|_p = (v,\sigma)$ and parent gate $\star = \op_T(p)$, there is a unique value
+  \[
+    \varepsilon_T(p) := \begin{cases} g(\star) & \text{if }\sigma = 1, \\ 1 - g(\star) & \text{if }\sigma = 0, \end{cases}
+  \]
+  such that evaluating $v := \varepsilon_T(p)$ makes $T|_p$ evaluate to $g(\star)$ and short-circuits the parent gate $T|_\pi$ to the constant $g(\star)$. We call $\varepsilon_T(p)$ the \emph{absorption value} of $p$ and $\overline{\varepsilon_T(p)} := 1 - \varepsilon_T(p)$ its \emph{neutral value}. Under Boolean duality $T \mapsto T^d$, every leaf keeps its position and literal while $\op_{T^d}(p)$ flips, so $\varepsilon_{T^d}(p) = 1 - \varepsilon_T(p)$.
+\end{enumerate}
+\end{definition}
+
+We now formalize purely syntactic constant propagation without any semantic simplifications (such as $x \vee \neg x \to 1$).
+
+\begin{definition}[Purely Syntactic Restriction and the Origin Map]
+Let $\rho : V \rightharpoonup \bit$ be a partial assignment. Define $\restr(T, \rho) \in \bit \cup \Fset(V)$ recursively on $T \in \Fset(V)$:
+\begin{itemize}[leftmargin=2em]
+  \item If $T = (v, \sigma)$: if $\rho(v) = b \in \bit$ is defined, then $\restr(T,\rho) := [(v,\sigma)](v\mapsto b) \in \bit$; otherwise $\restr(T,\rho) := (v,\sigma) \in \Fset(V)$.
+  \item If $T = (L \star R)$ with $\star \in \{\wedge,\vee\}$: let $\tilde{L} = \restr(L,\rho)$ and $\tilde{R} = \restr(R,\rho)$.
+  \begin{enumerate}[label=(\alph*), leftmargin=1.8em]
+    \item If $\tilde{L} = g(\star)$ or $\tilde{R} = g(\star)$, then $\restr(T,\rho) := g(\star)$.
+    \item Else if $\tilde{L} = \bar{g}(\star)$, then $\restr(T,\rho) := \tilde{R}$.
+    \item Else if $\tilde{R} = \bar{g}(\star)$, then $\restr(T,\rho) := \tilde{L}$.
+    \item Else both $\tilde{L}, \tilde{R} \in \Fset(V)$, and $\restr(T,\rho) := (\tilde{L} \star \tilde{R})$.
+  \end{enumerate}
+\end{itemize}
+Clearly $[\restr(T,\rho)] = [T]|_\rho$ (where a constant $b \in \bit$ denotes the constant function $b$). Whenever $\restr(T,\rho) = T' \in \Fset(V)$ is nonconstant, define the \emph{origin map} $\phi_\rho : \Pos(T') \to \Pos(T)$ recursively alongside $\restr$:
+\begin{itemize}[leftmargin=2em]
+  \item If $T = (v,\sigma)$ and $\rho(v)$ is undefined, then $T' = T$ and $\phi_\rho(\varepsilon) := \varepsilon$.
+  \item If $T = (L \star R)$ with $\restr(L,\rho) = \bar{g}(\star)$ and $\restr(R,\rho) = T'$, then $\phi_\rho(q) := 1\,\phi_{\rho,R}(q)$ for all $q \in \Pos(T')$.
+  \item Symmetrically, if $\restr(R,\rho) = \bar{g}(\star)$ and $\restr(L,\rho) = T'$, then $\phi_\rho(q) := 0\,\phi_{\rho,L}(q)$.
+  \item If $\restr(L,\rho) = L'$ and $\restr(R,\rho) = R'$ are both formulas so $T' = (L' \star R')$, then $\phi_\rho(\varepsilon) := \varepsilon$, $\phi_\rho(0q) := 0\,\phi_{\rho,L}(q)$, and $\phi_\rho(1q) := 1\,\phi_{\rho,R}(q)$.
+\end{itemize}
+The set of \emph{surviving original leaves} is $\Surv_\rho(T) := \phi_\rho(\Leaves(T')) \subseteq \Leaves(T)$. When $|T| \ge 2$, a surviving leaf $p = \pi d \in \Surv_\rho(T)$ is called \emph{exposed under $\rho$} if its original sibling subtree $S_T(p) = T|_{\pi\bar{d}}$ collapses to a constant ($\restr(S_T(p),\rho) \in \bit$); otherwise $p$ is \emph{unexposed under $\rho$}. Write $\Exp_\rho(T)$ for the set of exposed surviving leaves.
+\end{definition}
+
+For a single-variable restriction assigning $v$ to $\varepsilon \in \bit$, we write $\rho = [v \mapsto \varepsilon]$.
+
+\begin{lemma}[Origin-Map Calculus]
+\label{lem:origin}
+Suppose $T \in \Fset(V)$ and $\restr(T,\rho) = T' \in \Fset(V)$. Then the origin map $\phi_\rho : \Pos(T') \to \Pos(T)$ satisfies the following properties:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item \emph{Order-embedding and subtree correspondence:} $\phi_\rho$ is injective, preserves and reflects prefixes ($q_1 \preceq q_2 \iff \phi_\rho(q_1) \preceq \phi_\rho(q_2)$), hence preserves and reflects incomparability ($q_1 \perp q_2 \iff \phi_\rho(q_1) \perp \phi_\rho(q_2)$). For every $q \in \Pos(T')$, $\restr(T|_{\phi_\rho(q)}, \rho) = T'|_q$.
+  \item \emph{Surviving leaves:} For every $q \in \Leaves(T')$, $p := \phi_\rho(q)$ lies in $\Leaves(T)$, has the exact same variable and polarity as $T'|_q$, and is unassigned by $\rho$. In particular, $|\Surv_\rho(T)| = |T'|$ and $c_{T'}(x) \le c_T(x)$ for every $x \in V$.
+  \item \emph{Collapse exclusion and tight restrictions:} If $w \in \Pos(T)$ satisfies $\restr(T|_w, \rho) \in \bit$, then $\Leaves(T|_w) \cap \Surv_\rho(T) = \varnothing$. Consequently, for any subset $D \subseteq \Leaves(T) \setminus \Surv_\rho(T)$,
+  \[
+    |T'| + |D| \le |T|,
+  \]
+  with equality if and only if $\Surv_\rho(T) = \Leaves(T) \setminus D$ (in which case we say the restriction is \emph{tight} with respect to $D$).
+  \item \emph{Unexposed leaf preservation:} Suppose $|T| \ge 2$ and $p = \phi_\rho(q) = \pi d \in \Surv_\rho(T)$ is unexposed, so $\restr(S_T(p), \rho) = S' \in \Fset(V)$. Then $q$ is non-root, $q = \pi' d$ with $\phi_\rho(\pi') = \pi$, $S_{T'}(q) = S'$,
+  \[
+    \phi_\rho\bigl(\Leaves(S_{T'}(q))\bigr) \subseteq \Leaves(S_T(p)), \qquad
+    \op_{T'}(q) = \op_T(p), \qquad\text{and}\qquad
+    \varepsilon_{T'}(q) = \varepsilon_T(p).
+  \]
+  \item \emph{Cherry preservation and creation:} If $p_1 = \pi d$ and $p_2 = \pi\bar{d}$ form a cherry in $T$ and both survive in $\Surv_\rho(T)$ as $p_i = \phi_\rho(q_i)$, then $q_1, q_2$ form a cherry in $T'$ with the same parent gate operator and the exact same absorption values ($\varepsilon_{T'}(q_i) = \varepsilon_T(p_i)$ for $i=1,2$). Conversely, suppose $|T| \ge 2$ and $q_1, q_2 \in \Leaves(T')$ form a cherry in $T'$ whose origins $p_i = \phi_\rho(q_i)$ do not form a cherry in $T$ ($\sib(p_1) \neq p_2$). Then at least one of $p_1, p_2$ is exposed under $\rho$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts~(i) and~(ii) follow directly by structural induction on $T$ from the recursive definitions of $\restr$ and $\phi_\rho$: at every node $T = (L \star R)$ where both children survive, left-branch images begin with $0$ and right-branch images begin with $1$, maintaining injectivity and prefix equivalence; where one child collapses to $\bar{g}(\star)$, prepending a constant bit preserves injectivity, prefix equivalence, and subtree restriction. For~(ii), a leaf $T'|_q = (v,\sigma)$ cannot arise from an internal node $T|_{\phi_\rho(q)}$ because at a surviving internal node $\restr(T|_{\phi_\rho(q)}, \rho)$ is an internal node, while at a bypassed internal node $\phi_\rho$ descends strictly into the surviving child.
+
+For~(iii), observe by induction on $T$ that every ancestor $u \preceq \phi_\rho(q)$ of any image $\phi_\rho(q)$ satisfies $\restr(T|_u, \rho) \in \Fset(V)$ (if a subtree collapses to a constant, $\restr$ never descends into it to emit surviving positions). Hence if $\restr(T|_w,\rho) \in \bit$, no $p \in \Leaves(T|_w)$ can lie in $\Surv_\rho(T)$. Since $\Surv_\rho(T)$ and $D$ are disjoint subsets of $\Leaves(T)$, $|\Surv_\rho(T)| + |D| \le |\Leaves(T)| = |T|$, with equality iff $\Surv_\rho(T) \cup D = \Leaves(T)$.
+
+For~(iv), since $p = \pi d \in \Surv_\rho(T)$, the literal $T|_p$ is unassigned so $\restr(T|_p,\rho) = T|_p$, and by hypothesis $\restr(S_T(p),\rho) = S' \in \Fset(V)$. Thus at the parent node $\pi$ of $T$, both children survive, meaning $\pi$ is a surviving internal node in the image of $\phi_\rho$: there exists $\pi' \in \Pos(T')$ with $\phi_\rho(\pi') = \pi$ and $T'|_{\pi'}$ having the same gate operator $\op_T(p)$ and children $T|_p$ (at side $d$) and $S'$ (at side $\bar{d}$). By the definition of $\phi_\rho$ at a surviving internal node, $\phi_\rho(\pi' d) = \pi d = p = \phi_\rho(q)$ and $\phi_\rho(\pi'\bar{d}) = \pi\bar{d}\,\phi_{\rho, S_T(p)}(\varepsilon)$, so injectivity yields $q = \pi' d$, $S_{T'}(q) = T'|_{\pi'\bar{d}} = S'$, $\op_{T'}(q) = \op_T(p)$, and $\varepsilon_{T'}(q) = \varepsilon_T(p)$ (as the literal polarity is also preserved by~(ii)). Moreover, because neutral-constant gates at the top of $S_T(p)$ may be bypassed under $\rho$, $\phi_{\rho, S_T(p)}(\varepsilon)$ need not be empty, so $\pi\bar{d} \preceq \phi_\rho(\pi'\bar{d})$ (in general a prefix rather than an equality). Every leaf $q' \in \Leaves(S_{T'}(q))$ satisfies $\pi'\bar{d} \preceq q'$, so by~(i) and transitivity of $\preceq$,
+\[
+  \pi\bar{d} \preceq \phi_\rho(\pi'\bar{d}) \preceq \phi_\rho(q'),
+\]
+giving $\phi_\rho(q') \in \Leaves(S_T(p))$.
+
+For the first statement of~(v), since $p_2 = \pi\bar{d} \in \Surv_\rho(T)$, the single-leaf sibling $S_T(p_1) = T|_{p_2}$ does not collapse, so $p_1$ is unexposed; symmetrically $p_2$ is unexposed. Applying~(iv) to both yields $q_1 = \pi'_1 d$ and $q_2 = \pi'_2 \bar{d}$ with $\phi_\rho(\pi'_1) = \pi = \phi_\rho(\pi'_2)$. By injectivity $\pi'_1 = \pi'_2$, so $q_1$ and $q_2$ are siblings in $T'$ with unchanged parent gate and absorption values. For the converse, suppose both $p_1 = \pi_1 d_1$ and $p_2 = \pi_2 d_2$ are unexposed. By~(iv), $q_1 = \pi'_1 d_1$ with $\phi_\rho(\pi'_1) = \pi_1$ and $q_2 = \pi'_2 d_2$ with $\phi_\rho(\pi'_2) = \pi_2$. Because $q_1$ and $q_2$ are siblings in $T'$, they share the same parent $\pi'_1 = \pi'_2$ and have opposite last bits $d_2 = \bar{d}_1$. Hence $\pi_1 = \phi_\rho(\pi'_1) = \phi_\rho(\pi'_2) = \pi_2$, so $p_2 = \pi_1 \bar{d}_1 = \sib(p_1)$, contradicting $\sib(p_1) \neq p_2$.
+\end{proof}
+
+\begin{lemma}[Exposed-Leaf Bound]
+\label{lem:exposed}
+Let $T \in \Fset(V)$ have $|T| \ge 2$, and suppose a single-variable restriction $\rho = [v \mapsto \varepsilon]$ yields a nonconstant formula $T' = \restr(T,\rho) \in \Fset(V)$. Then the original sibling subtrees $\{ S_T(p) : p \in \Exp_\rho(T) \}$ are pairwise disjoint, and each contains at least one $v$-leaf. In particular,
+\[
+  |\Exp_\rho(T)| \le c_T(v).
+\]
+\end{lemma}
+
+\begin{proof}
+For each $p \in \Exp_\rho(T)$, its sibling subtree $S_T(p) = T|_{\sib(p)}$ is a constant-free formula that collapses to a constant under $\rho = [v \mapsto \varepsilon]$. An immediate induction on formulas shows that any constant-free formula collapsing under $[v \mapsto \varepsilon]$ must contain at least one $v$-leaf; hence $\Leaves(S_T(p)) \cap \Leaves_T(v) \neq \varnothing$.
+
+We claim that for any two distinct $p_1, p_2 \in \Exp_\rho(T)$, their sibling positions $s_1 = \sib(p_1)$ and $s_2 = \sib(p_2)$ are incomparable ($s_1 \perp s_2$). First, $s_1 \neq s_2$ because $\sib$ is an involution and $p_1 \neq p_2$. Second, suppose for contradiction that $s_1 \prec s_2$. Write $p_2 = \pi_2 d_2$, so $s_2 = \pi_2 \bar{d}_2$. Since $s_1$ is a strict prefix of $\pi_2 \bar{d}_2$, we have $s_1 \preceq \pi_2 \prec \pi_2 d_2 = p_2$, whence $p_2 \in \Leaves(T|_{s_1}) = \Leaves(S_T(p_1))$. However, $\restr(S_T(p_1),\rho) \in \bit$, so Lemma~\ref{lem:origin}(iii) implies $p_2 \notin \Surv_\rho(T)$, contradicting $p_2 \in \Exp_\rho(T) \subseteq \Surv_\rho(T)$. By symmetry $s_2 \not\prec s_1$, so $s_1 \perp s_2$. Thus $\{ \Leaves(S_T(p)) : p \in \Exp_\rho(T) \}$ are pairwise disjoint subsets of $\Leaves(T)$, each intersecting $\Leaves_T(v)$, which yields $|\Exp_\rho(T)| \le |\Leaves_T(v)| = c_T(v)$.
+\end{proof}
+
+\section{General Structural Lower-Bound Lemmas}
+\label{sec:general}
+
+We now assemble the five general structural tools used throughout Sections~\ref{sec:maj-xor}--\ref{sec:maj-maj}.
+
+\begin{lemma}[Subbotovskaya Sibling Elimination~\cite{Subbotovskaya1961}]
+\label{lem:subbotovskaya}
+Let $T \in \Fset(V)$ be a minimum-size standard formula computing a nonconstant function $f$ with $|T| = L(f) \ge 2$, and let $x \in V$ satisfy $c_T(x) \ge 1$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item For every $p \in \Leaves_T(x)$, its sibling subtree $S_T(p)$ contains no $x$-leaf.
+  \item The sibling subtrees $\{ S_T(p) : p \in \Leaves_T(x) \}$ are pairwise disjoint.
+  \item For every $\varepsilon \in \bit$, letting $A_\varepsilon := \{ p \in \Leaves_T(x) : \varepsilon_T(p) = \varepsilon \}$, we have
+  \[
+    L^*(f|_{x=\varepsilon}) + c_T(x) + \sum_{p \in A_\varepsilon} |S_T(p)| \le |T|.
+  \]
+  In particular, choosing $\varepsilon^* \in \bit$ with $|A_{\varepsilon^*}| \ge \lceil c_T(x)/2 \rceil$ gives
+  \[
+    L^*(f|_{x=\varepsilon^*}) \le |T| - c_T(x) - \lceil c_T(x)/2 \rceil.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Suppose some $p = \pi d \in \Leaves_T(x)$ has an $x$-leaf inside $S_T(p) = T|_{\pi\bar{d}}$. Let $\bar{\varepsilon} := 1 - \varepsilon_T(p)$ be the neutral value of $p$. Consider replacing $S_T(p)$ in $T$ by $\restr(S_T(p), [x \mapsto \bar{\varepsilon}])$ and then propagating any resulting constant upward in $T$. For any assignment $\alpha$: if $\alpha(x) = \varepsilon_T(p)$, then $T|_p$ evaluates to the absorbing constant $g(\op_T(p))$, so $T|_\pi$ outputs $g(\op_T(p))$ regardless of the sibling value; if $\alpha(x) = \bar{\varepsilon}$, then $\restr(S_T(p), [x\mapsto \bar{\varepsilon}])$ agrees with $S_T(p)$ on $\alpha$. Hence the modified expression computes the exact same function $f$. Since $f$ is nonconstant, propagation does not collapse the entire tree to a constant, so we obtain a standard formula $T^*$ computing $f$. Because $S_T(p)$ contained at least one $x$-leaf, the replacement strictly removes that leaf, so $|T^*| < |T|$, contradicting minimality of $T$.
+
+(ii) For each $p = \pi d \in \Leaves_T(x)$, by~(i) the parent subtree $T|_\pi$ contains $p$ as its unique $x$-leaf. Hence for distinct $p_1 = \pi_1 d_1, p_2 = \pi_2 d_2 \in \Leaves_T(x)$, neither $\pi_1 \preceq \pi_2$ nor $\pi_2 \preceq \pi_1$ can hold (otherwise the larger parent subtree would contain both $p_1$ and $p_2$). Thus $\pi_1 \perp \pi_2$, and consequently $\sib(p_1) \perp \sib(p_2)$ as $\pi_i \prec \sib(p_i)$.
+
+(iii) If $f|_{x=\varepsilon}$ is constant then $L^*(f|_{x=\varepsilon}) = 0$, and the inequality follows from the disjointness of $\Leaves_T(x)$ and $\bigsqcup_{p \in A_\varepsilon} \Leaves(S_T(p))$ inside $\Leaves(T)$. Otherwise $T' := \restr(T, [x \mapsto \varepsilon])$ is a nonconstant formula computing $f|_{x=\varepsilon}$, so $|T'| \ge L^*(f|_{x=\varepsilon})$. Every $p = \pi d \in A_\varepsilon$ satisfies $\restr(T|_\pi, [x \mapsto \varepsilon]) = g(\op_T(p))$, so by Lemma~\ref{lem:origin}(iii) no leaf of $S_T(p)$ survives in $\Surv_{[x\mapsto\varepsilon]}(T)$, nor does any leaf in $\Leaves_T(x)$. By~(i) and~(ii), the sets $\Leaves_T(x)$ and $\{ \Leaves(S_T(p)) : p \in A_\varepsilon \}$ are pairwise disjoint, so taking $D := \Leaves_T(x) \sqcup \bigsqcup_{p \in A_\varepsilon} \Leaves(S_T(p))$ in Lemma~\ref{lem:origin}(iii) gives $|T'| + c_T(x) + \sum_{p \in A_\varepsilon} |S_T(p)| \le |T|$. Since each $|S_T(p)| \ge 1$ and $|A_0| + |A_1| = c_T(x)$, picking $\varepsilon^*$ with $|A_{\varepsilon^*}| \ge \lceil c_T(x)/2 \rceil$ yields the final bound.
+\end{proof}
+
+\begin{lemma}[Projection Restriction and Read-Once Exact Composition]
+\label{lem:projection}
+Let $n, m \ge 1$. Suppose $f : \bit^n \to \bit$ is nonconstant and $g : \bit^m \to \bit$ depends essentially on all $m$ variables. Then
+\[
+  L(f \comp g) \ge m \cdot L(f).
+\]
+In particular, if $h_m : \bit^m \to \bit$ depends essentially on all $m$ variables and $L(h_m) = m$, then $L(f \comp h_m) = m \cdot L(f)$.
+\end{lemma}
+
+\begin{proof}
+Let $T$ be any standard formula computing $f \comp g$ on blocks $X^{(1)},\dots,X^{(n)}$, where $X^{(i)} = (x_{i,1},\dots,x_{i,m})$. In each block $i \in \{1,\dots,n\}$, pick an index $j_i \in \{1,\dots,m\}$ minimizing $c_T(x_{i,j_i})$; then
+\[
+  c_T(x_{i,j_i}) \le \frac{1}{m} \sum_{j=1}^m c_T(x_{i,j}).
+\]
+Because $g$ depends essentially on its $j_i$-th input, there exists a partial assignment $\rho_i$ to $X^{(i)} \setminus \{x_{i,j_i}\}$ such that $g|_{\rho_i}(x_{i,j_i}) = x_{i,j_i} \oplus \sigma_i$ for some $\sigma_i \in \bit$. Let $\rho = \bigcup_{i=1}^n \rho_i$. Then $(f \comp g)|_\rho$ is obtained from $f$ by flipping the $i$-th input whenever $\sigma_i = 1$, hence is nonconstant and has exact formula size $L(f)$ by NPN invariance. Applying $\restr(T,\rho)$ yields a formula $T'$ computing $(f \comp g)|_\rho$ with leaves only from $\{x_{1,j_1},\dots,x_{n,j_n}\}$. By Lemma~\ref{lem:origin}(ii),
+\[
+  L(f) \le |T'| \le \sum_{i=1}^n c_T(x_{i,j_i}) \le \frac{1}{m} \sum_{i=1}^n \sum_{j=1}^m c_T(x_{i,j}) = \frac{|T|}{m}.
+\]
+Taking the minimum over $T$ proves $L(f \comp g) \ge m \cdot L(f)$. When $L(h_m) = m$, the substitution upper bound $L(f \comp h_m) \le L(f) L(h_m) = m \cdot L(f)$ gives equality.
+\end{proof}
+
+\begin{lemma}[Single-Occurrence Ancestor-Chain Decomposition]
+\label{lem:ancestor-chain}
+Let $f(w, \mathbf{y})$ be a Boolean function on $\{w\} \sqcup Y$ for which there exists $\mathbf{y}^* \in \bit^Y$ satisfying $f(0,\mathbf{y}^*) = 0 < 1 = f(1,\mathbf{y}^*)$. Write $f_0(\mathbf{y}) := f(0,\mathbf{y})$, $f_1(\mathbf{y}) := f(1,\mathbf{y})$, and define
+\begin{align*}
+  D &:= \{ \mathbf{y} \in \bit^Y : f_0(\mathbf{y}) = 0 \text{ and } f_1(\mathbf{y}) = 1 \}, \\
+  Z_1 &:= \{ \mathbf{y} \in \bit^Y : f_1(\mathbf{y}) = 0 \}, \qquad
+  O_0 := \{ \mathbf{y} \in \bit^Y : f_0(\mathbf{y}) = 1 \}.
+\end{align*}
+Suppose a standard formula $T$ computes $f$ and satisfies $c_T(w) = 1$. Then along the unique root-to-leaf path ending at the sole $w$-leaf, the side subtrees partition by their parent gate into two disjoint families $\{G_k\}_{k \in I_\wedge}$ (attached to $\wedge$-gates) and $\{G_k\}_{k \in I_\vee}$ (attached to $\vee$-gates), all free of $w$, such that the functions $\alpha(\mathbf{y}) := \bigwedge_{k \in I_\wedge} [G_k](\mathbf{y})$ (empty conjunction $= 1$) and $\beta(\mathbf{y}) := \bigvee_{k \in I_\vee} [G_k](\mathbf{y})$ (empty disjunction $= 0$) satisfy:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item $\alpha(\mathbf{y}) = 1$ and $\beta(\mathbf{y}) = 0$ for all $\mathbf{y} \in D$;
+  \item $\alpha(\mathbf{y}) = 0$ for all $\mathbf{y} \in Z_1$, and $\beta(\mathbf{y}) = 1$ for all $\mathbf{y} \in O_0$;
+  \item the leaf sets $\bigsqcup_{k \in I_\wedge} \Leaves(G_k)$ and $\bigsqcup_{k \in I_\vee} \Leaves(G_k)$ are disjoint, and
+  \[
+    |T| = 1 + \sum_{k \in I_\wedge} |G_k| + \sum_{k \in I_\vee} |G_k| \ge 1 + L^*(\alpha) + L^*(\beta).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since all internal gates are monotone and $c_T(w) = 1$, if the unique $w$-leaf were negative ($\neg w$) then $f_0(\mathbf{y}) \ge f_1(\mathbf{y})$ for all $\mathbf{y}$, contradicting $f_0(\mathbf{y}^*) = 0 < 1 = f_1(\mathbf{y}^*)$. Hence the unique $w$-leaf is positive ($w$). Tracing the path from this leaf up to the root decomposes $T$ into the leaf $w$ together with pairwise disjoint side subtrees $G_1,\dots,G_r$ containing no $w$-leaves, so $|T| = 1 + \sum_{k=1}^r |G_k|$. Splitting $\{1,\dots,r\}$ into $I_\wedge$ and $I_\vee$ according to the parent gate on the path gives the identity in~(iii), and the inequality follows from the subadditivity of $L^*$.
+
+For~(i), let $\mathbf{y} \in D$. If $[G_k](\mathbf{y}) = 0$ for some $k \in I_\wedge$, then that $\wedge$-gate outputs $0$ independently of $w$, forcing $f_0(\mathbf{y}) = f_1(\mathbf{y})$, contradiction. Thus $[G_k](\mathbf{y}) = 1$ for all $k \in I_\wedge$, i.e., $\alpha(\mathbf{y}) = 1$. Dually, if $[G_k](\mathbf{y}) = 1$ for some $k \in I_\vee$, that $\vee$-gate outputs $1$ independently of $w$, again forcing $f_0(\mathbf{y}) = f_1(\mathbf{y})$; hence $\beta(\mathbf{y}) = 0$.
+
+For~(ii), let $\mathbf{y} \in Z_1$ and set $w = 1$. If $[G_k](\mathbf{y}) = 1$ for all $k \in I_\wedge$, then an easy induction upward along the path shows that every ancestor gate outputs $1$ (each $\wedge$-gate gets $1 \wedge 1 = 1$, each $\vee$-gate gets $1 \vee \text{anything} = 1$), giving $f_1(\mathbf{y}) = 1$, contradiction. Hence $\alpha(\mathbf{y}) = 0$. Dually, on $\mathbf{y} \in O_0$ setting $w = 0$ forces $[G_k](\mathbf{y}) = 1$ for some $k \in I_\vee$, so $\beta(\mathbf{y}) = 1$.
+\end{proof}
+
+\begin{corollary}[Independent-Slot Single-Occurrence Bound for $\Maj$]
+\label{cor:maj3-single}
+Let $U : \bit^{V_1} \to \bit$ and $V : \bit^{V_2} \to \bit$ be nonconstant Boolean functions on pairwise disjoint variable sets $\{t\}, V_1, V_2$. If a standard formula $T$ computes $\Maj(t, U, V)$ or $\Maj(\neg t, U, V)$ and satisfies $c_T(t) = 1$, then
+\[
+  |T| \ge 1 + 2\bigl(L(U) + L(V)\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+In the $\neg t$ case, flip the polarity of $t$ globally. Since $U$ and $V$ are nonconstant, there exist inputs $\mathbf{u}_0, \mathbf{u}_1 \in \bit^{V_1}$ and $\mathbf{v}_0, \mathbf{v}_1 \in \bit^{V_2}$ with $U(\mathbf{u}_b) = b$ and $V(\mathbf{v}_b) = b$ for $b \in \bit$. In particular, $(\mathbf{u}_1, \mathbf{v}_0)$ witnesses $f(0,\cdot) = 0 < 1 = f(1,\cdot)$, so Lemma~\ref{lem:ancestor-chain} applies and yields $\alpha, \beta$ with $|T| \ge 1 + L^*(\alpha) + L^*(\beta)$.
+
+For $\alpha$, observe that fixing $\mathbf{u} := \mathbf{u}_0$ gives $U = 0$: whenever $V(\mathbf{v}) = 1$ we have $(\mathbf{u}_0, \mathbf{v}) \in D$ so $\alpha(\mathbf{u}_0,\mathbf{v}) = 1$, whereas whenever $V(\mathbf{v}) = 0$ we have $(\mathbf{u}_0,\mathbf{v}) \in Z_1$ so $\alpha(\mathbf{u}_0,\mathbf{v}) = 0$. Hence $\alpha(\mathbf{u}_0, \cdot) = V$. Symmetrically, $\alpha(\cdot, \mathbf{v}_0) = U$. Since both restrictions are nonconstant, $\alpha$ is nonconstant and Lemma~\ref{lem:disjoint-proj} yields $L^*(\alpha) = L(\alpha) \ge L(U) + L(V)$. Dually, fixing $\mathbf{u} := \mathbf{u}_1$ gives $\beta(\mathbf{u}_1,\cdot) = V$ (using $D$ when $V=0$ and $O_0$ when $V=1$) and $\beta(\cdot,\mathbf{v}_1) = U$, so $L^*(\beta) \ge L(U) + L(V)$. Thus $|T| \ge 1 + 2(L(U) + L(V))$.
+\end{proof}
+
+\begin{lemma}[Block-Level Sibling Disjointness]
+\label{lem:block-disjoint}
+Let $T \in \Fset(V)$ satisfy $|T| \ge 2$, and let $W \subseteq V$ be a variable subset. If every leaf $p \in \Leaves_T(W)$ satisfies $\Leaves(S_T(p)) \cap \Leaves_T(W) = \varnothing$, then the sibling subtrees $\{ S_T(p) : p \in \Leaves_T(W) \}$ are pairwise disjoint.
+\end{lemma}
+
+\begin{proof}
+For each $p = \pi d \in \Leaves_T(W)$, the hypothesis $\Leaves(S_T(p)) \cap \Leaves_T(W) = \varnothing$ implies that $p$ is the unique leaf of $T|_\pi$ belonging to $\Leaves_T(W)$. Therefore, for any two distinct $p_1 = \pi_1 d_1, p_2 = \pi_2 d_2 \in \Leaves_T(W)$, the parent positions $\pi_1$ and $\pi_2$ are incomparable (otherwise the ancestor's subtree would contain both $p_1$ and $p_2$). Hence $\sib(p_1) \perp \sib(p_2)$.
+\end{proof}
+
+We record the elementary base formula sizes needed as starting rungs.
+
+\begin{proposition}[Base Exact Formula Sizes]
+\label{prop:base-sizes}
+The following exact De Morgan formula sizes hold:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item $L(\AndTwo) = L(\OrTwo) = 2$ and $L(\Xor) = 4$.
+  \item $L(\Maj) = 5$.
+  \item For disjoint variable blocks $Y = (y_1,y_2,y_3)$, $Z = (z_1,z_2,z_3)$, and a single variable $q \notin Z$,
+  \begin{align*}
+    L\bigl(\Maj(Y) \wedge \Maj(Z)\bigr) &= L\bigl(\Maj(Y) \vee \Maj(Z)\bigr) = 10, \\
+    L\bigl(q \wedge \Maj(Z)\bigr) &= L\bigl(q \vee \Maj(Z)\bigr) = 6.
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Both $\AndTwo$ and $\OrTwo$ depend essentially on $2$ variables, so $L \ge 2$, and the single-gate formulas match. For $\Xor(y,z) = y \oplus z$, each variable has both a strictly increasing and a strictly decreasing $1$-dimensional section, so $c_T(y) \ge 2$ and $c_T(z) \ge 2$, giving $L(\Xor) \ge 4$; the formula $(y \vee z) \wedge (\neg y \vee \neg z)$ achieves size $4$.
+
+(ii) The formula $(x_1 \wedge x_2) \vee (x_3 \wedge (x_1 \vee x_2))$ shows $L(\Maj) \le 5$. Let $T$ be a minimum formula for $\Maj$, and suppose $|T| \le 4$. Since $\Maj$ depends essentially on all $3$ variables, $|T| \in \{3,4\}$. Fixing any variable $x_i$ to $0$ or $1$ yields $\AndTwo$ or $\OrTwo$ of size $2$. If $|T| = 3$, then $c_T(x_1) = 1$, and Lemma~\ref{lem:subbotovskaya}(iii) gives $2 \le 3 - 1 - 1 = 1$, contradiction. If $|T| = 4$, some variable has $c_T(x_i) \ge 2$, and Lemma~\ref{lem:subbotovskaya}(iii) gives $2 \le 4 - 2 - 1 = 1$, contradiction. Thus $L(\Maj) = 5$.
+
+(iii) Upper bounds follow directly from $L(\Maj) = 5$ and $L(q) = 1$. Lower bounds follow immediately from Lemma~\ref{lem:disjoint-proj} by setting one block to an all-$1$ (for $\wedge$) or all-$0$ (for $\vee$) constant assignment.
+\end{proof}
+
+\section{Exact Size of \texorpdfstring{$\Maj \comp \Xor$}{MAJ3 o XOR2} and \texorpdfstring{$\Maj \comp \IP$}{MAJ3 o IP4}}
+\label{sec:maj-xor}
+
+In this section we prove Theorem~\ref{thm:maj-xor} and Corollary~\ref{cor:maj-ip4}. The centerpiece is a purely combinatorial proof of $L(M_5) = 14$ (Proposition~\ref{prop:m5}), built upon an exact $8$-leaf rigidity lemma for the $4$-variable function $Q$.
+
+\subsection{Eight-Leaf Rigidity of \texorpdfstring{$Q$}{Q}}
+
+For $\tau \in \bit$, define the $4$-variable function
+\[
+  Q_\tau(a, b, y, z) := \Maj\bigl(a,\ (b,\tau),\ y \oplus z\bigr),
+\]
+so $Q_1(a,b,y,z) = \Maj(a, b, y \oplus z)$ and $Q_0(a,b,y,z) = \Maj(a, \neg b, y \oplus z)$.
+
+\begin{lemma}[Eight-Leaf Rigidity of $Q_\tau$]
+\label{lem:q4-rigidity}
+For each $\tau \in \bit$, $L(Q_\tau) = 8$. Furthermore, every $8$-leaf standard formula $T$ computing $Q_\tau$ satisfies:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item $c_T(a) = c_T(b) = c_T(y) = c_T(z) = 2$;
+  \item the four leaves of $\{a, b\}$ form two cherries, each pairing one $a$-leaf with one $b$-leaf;
+  \item both $a$-leaves have positive polarity ($a$), and both $b$-leaves have polarity $\tau$ (both $b$ if $\tau = 1$, both $\neg b$ if $\tau = 0$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By flipping the polarity of $b$ globally (NPN symmetry), it suffices to prove the case $\tau = 1$, writing $Q := Q_1$.
+
+The formula $(a \wedge b) \vee \bigl((a \vee b) \wedge (y \vee z) \wedge (\neg y \vee \neg z)\bigr)$ computes $Q$ with $2 + 2 + 4 = 8$ leaves, so $L(Q) \le 8$. Now let $T$ be any formula computing $Q$. Each of $y$ and $z$ has both strictly increasing and strictly decreasing sections (take $a=1, b=0$), so $c_T(y) \ge 2$ and $c_T(z) \ge 2$. Since $Q$ depends essentially on $a$ and $b$, $c_T(a) \ge 1$ and $c_T(b) \ge 1$. If $c_T(a) = 1$ or $c_T(b) = 1$, Corollary~\ref{cor:maj3-single} gives $|T| \ge 1 + 2(L(b) + L(\Xor)) = 1 + 2(1 + 4) = 11$. Hence if $|T| \le 8$ then $c_T(a) \ge 2$ and $c_T(b) \ge 2$, which forces $|T| \ge 2 + 2 + 2 + 2 = 8$. Thus $L(Q) = 8$, and every $8$-leaf formula $T$ for $Q$ is minimum and satisfies~(i).
+
+Now assume $|T| = 8$. Restricting $a := 0$ yields $b \wedge (y \oplus z)$ and restricting $a := 1$ yields $b \vee (y \oplus z)$; by Lemma~\ref{lem:disjoint-proj}, both restricted functions have formula size at least $1 + 4 = 5$, and any formula computing either must contain at least $1$ leaf of $b$ and $4$ leaves of $\{y,z\}$. By Lemma~\ref{lem:subbotovskaya}, the two $a$-leaves $p_1, p_2$ have disjoint sibling subtrees $S_T(p_1), S_T(p_2)$ free of $a$. If $\varepsilon_T(p_1) = \varepsilon_T(p_2) = \varepsilon$, then Lemma~\ref{lem:subbotovskaya}(iii) gives $5 \le 8 - 2 - 2 = 4$, contradiction. Thus $\varepsilon_T(p_1) \neq \varepsilon_T(p_2)$; without loss of generality $\varepsilon_T(p_1) = 0$ and $\varepsilon_T(p_2) = 1$.
+
+Applying Lemma~\ref{lem:subbotovskaya}(iii) with $\varepsilon = 0$ gives $5 + 2 + |S_T(p_1)| \le 8$, so $|S_T(p_1)| = 1$ and the restriction $T'_0 := \restr(T, [a \mapsto 0])$ is tight with $|T'_0| = 5$, eliminating precisely $\{p_1, p_2, \sib(p_1)\}$. Since $T'_0$ must retain all $4$ leaves of $\{y,z\}$, the single leaf $\sib(p_1)$ cannot belong to $\{y,z\}$ and cannot belong to $\{a\}$ (by Lemma~\ref{lem:subbotovskaya}(i)), so $\sib(p_1) \in \Leaves_T(b)$. Symmetrically, restricting $a := 1$ shows $|S_T(p_2)| = 1$ and $\sib(p_2) \in \Leaves_T(b)$. Because $S_T(p_1)$ and $S_T(p_2)$ are disjoint, $\sib(p_1)$ and $\sib(p_2)$ are the two distinct $b$-leaves, proving~(ii).
+
+Finally, in $T'_0 = \restr(T, [a \mapsto 0])$, the unique surviving $b$-leaf is $\sib(p_2)$ (by Lemma~\ref{lem:origin}(ii), with unchanged polarity). Since $b \wedge (y \oplus z)$ is strictly increasing in $b$ at $(y,z) = (1,0)$ and all internal gates are monotone, this sole $b$-leaf $\sib(p_2)$ must be positive. Symmetrically, restricting $a := 1$ forces the sole surviving $b$-leaf $\sib(p_1)$ to be positive. Interchanging the symmetric roles of $a$ and $b$ shows that $p_1$ and $p_2$ are both positive as well, establishing~(iii).
+\end{proof}
+
+\subsection{Pure Combinatorial Proof of \texorpdfstring{$L(M_5) = 14$}{L(M5) = 14}}
+
+Define the $5$-variable Boolean function
+\[
+  M_5(a, u, v, y, z) := \Maj(a,\ u \oplus v,\ y \oplus z).
+\]
+
+\begin{proposition}
+\label{prop:m5}
+$L(M_5) = 14$.
+\end{proposition}
+
+\begin{proof}
+The explicit formula
+\[
+  \bigl((u \oplus v) \wedge (a \vee (y \oplus z))\bigr) \vee \bigl(a \wedge (y \oplus z)\bigr),
+\]
+with each $\Xor$ realized in $4$ leaves, computes $M_5$ in $4 + (1 + 4) + (1 + 4) = 14$ leaves, so $L(M_5) \le 14$.
+
+Suppose for contradiction that $L(M_5) \le 13$, and let $T \in \Fset(\{a,u,v,y,z\})$ be a minimum standard formula computing $M_5$, so $s := |T| \le 13$. We proceed in four steps.
+
+\medskip
+\noindent\textbf{Step 1: Determining the exact size and multiplicity profile.}
+Each of the four $\Xor$ variables $x \in \{u,v,y,z\}$ has both strictly increasing and strictly decreasing sections in $M_5$, so $c_T(x) \ge 2$. Since $M_5$ depends essentially on $a$, $c_T(a) \ge 1$; if $c_T(a) = 1$, then Corollary~\ref{cor:maj3-single} yields $s \ge 1 + 2(L(\Xor) + L(\Xor)) = 17 > 13$, contradiction. Hence $c_T(a) \ge 2$.
+
+Restricting $a := \varepsilon \in \bit$ yields $(u \oplus v) \wedge (y \oplus z)$ or $(u \oplus v) \vee (y \oplus z)$, each having formula size at least $4 + 4 = 8$ by Lemma~\ref{lem:disjoint-proj} (and Proposition~\ref{prop:base-sizes}(i)). Restricting any $x \in \{u,v,y,z\}$ to $\varepsilon \in \bit$ turns its $\Xor$ block into either its partner $x'$ or $\neg x'$, yielding $Q_\tau$ (up to variable renaming) of exact formula size $8$ by Lemma~\ref{lem:q4-rigidity}. Therefore, by Lemma~\ref{lem:subbotovskaya}(iii), every $x \in \{u,v,y,z\}$ satisfies $c_T(x) \le 3$ (otherwise $8 \le s - 4 - 2 \le 7$, contradiction).
+
+Next, we claim that at least one $x \in \{u,v,y,z\}$ satisfies $c_T(x) = 3$. Indeed, if $c_T(u) = c_T(v) = c_T(y) = c_T(z) = 2$, then choosing a majority absorption value $\varepsilon_a$ for $a$ in Lemma~\ref{lem:subbotovskaya}(iii) gives $8 + c_T(a) + \lceil c_T(a)/2 \rceil \le |T| = c_T(a) + 8$, impossible since $c_T(a) \ge 2$.
+
+Now let $x \in \{u,v,y,z\}$ be any $\Xor$ variable with $c_T(x) = 3$, and let $x'$ be its partner in the same $\Xor$ block. Choosing a majority absorption value $\varepsilon_x$ for $x$, Lemma~\ref{lem:subbotovskaya}(iii) yields
+\[
+  8 \le L^*(M_5|_{x=\varepsilon_x}) \le s - c_T(x) - |A_{\varepsilon_x}| \le 13 - 3 - 2 = 8.
+\]
+Hence every inequality is tight: $s = 13$, $|A_{\varepsilon_x}| = 2$, the two majority-absorption $x$-leaves $p_{x,1}, p_{x,2}$ have single-leaf siblings $s_{x,1} = \sib(p_{x,1})$ and $s_{x,2} = \sib(p_{x,2})$, and $T'_x := \restr(T, [x \mapsto \varepsilon_x])$ is an $8$-leaf optimal formula for $Q_\tau$ (with $\tau = 1 - \varepsilon_x$ on the partner $x'$) that is tight with respect to the $5$-leaf deleted set
+\[
+  E_x := \Leaves_T(x) \cup \{s_{x,1}, s_{x,2}\}.
+\]
+In particular, $\Surv_{[x\mapsto\varepsilon_x]}(T) = \Leaves(T) \setminus E_x$. By Lemma~\ref{lem:q4-rigidity}(iii), the two $x'$-leaves surviving in $T'_x$ must have the \emph{same} polarity $\tau$. However, in $T$ the variable $x'$ occurs with both polarities. If $c_T(x') = 2$, then $T$ has one positive and one negative $x'$-leaf, and since $T'_x$ retains $2$ leaves of $x'$, both original $x'$-leaves would survive with opposite polarities, contradiction! Consequently $c_T(x') = 3$ as well.
+
+If both $\Xor$ blocks had multiplicities $(3,3)$, then $s = c_T(a) + 12 \ge 14 > 13$, contradiction. By symmetry between the two $\Xor$ blocks, the unique multiplicity distribution is
+\[
+  \bigl(c_T(a),\, c_T(u),\, c_T(v),\, c_T(y),\, c_T(z)\bigr) = (3, 3, 3, 2, 2), \qquad s = 13.
+\]
+
+Let $\varepsilon_u, \varepsilon_v \in \bit$ be the majority absorption values of $u$ and $v$, with tight $8$-leaf restricted formulas $T'_u := \restr(T,[u\mapsto\varepsilon_u])$ and $T'_v := \restr(T,[v\mapsto\varepsilon_v])$. By Lemma~\ref{lem:q4-rigidity}(i), $T'_u$ has multiplicities $(2,2,2,2)$ on $(a,v,y,z)$. Comparing with $(3,3,2,2)$ in $T$, the deleted set $E_u = \Leaves_T(u) \cup \{s_{u,1}, s_{u,2}\}$ must contain exactly one $a$-leaf and one $v$-leaf (besides the $3$ leaves of $u$), and \emph{no} leaf of $\{y,z\}$. Let $u_{\min} \in \Leaves_T(u)$ denote the unique minority-absorption $u$-leaf ($\varepsilon_T(u_{\min}) = 1 - \varepsilon_u$), and denote the two majority $u$-leaves by $u_a, u_v$ so that $s_{u,a} := \sib(u_a) \in \Leaves_T(a)$ and $s_{u,v} := \sib(u_v) \in \Leaves_T(v)$. Symmetrically, let $v_{\min} \in \Leaves_T(v)$ be the unique minority-absorption $v$-leaf, and let $v_a, v_u$ be the two majority $v$-leaves with $s_{v,a} := \sib(v_a) \in \Leaves_T(a)$ and $s_{v,u} := \sib(v_u) \in \Leaves_T(u)$. Notice that every leaf of $L_{yz} := \Leaves_T(\{y,z\})$ survives in both $T'_u$ and $T'_v$.
+
+\medskip
+\noindent\textbf{Step 2: Sibling subtrees of $L_{yz}$ are pairwise disjoint and have exact size $2$.}
+Consider any leaf $p \in L_{yz}$; by symmetry between $y$ and $z$, assume $p \in \Leaves_T(y)$, and write $S := S_T(p)$ and $\varepsilon := \varepsilon_T(p)$.
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{$\Leaves(S) \cap L_{yz} = \varnothing$:} By Lemma~\ref{lem:subbotovskaya}(i), $S$ contains no $y$-leaf. Suppose $S$ contains a $z$-leaf. Restricting $y := \varepsilon$ eliminates both $y$-leaves and all of $S$ (at least one $z$-leaf), yielding a formula for $Q_{1-\varepsilon}(a,z,u,v)$ of size at most $13 - 2 - 1 = 10$ in which $z$ occurs at most $2 - 1 = 1$ time (hence exactly $1$ time, by essential dependence). By Corollary~\ref{cor:maj3-single}, any formula for $Q_{1-\varepsilon}$ with $c(z) = 1$ has size at least $1 + 2(1 + 4) = 11$, contradiction. Thus $\Leaves(S) \cap L_{yz} = \varnothing$. By Lemma~\ref{lem:block-disjoint}, the four sibling subtrees $\{S_T(p) : p \in L_{yz}\}$ are pairwise disjoint.
+
+  \item \emph{$|S| \le 2$:} Suppose $|S| \ge 3$. Restricting $y := \varepsilon$ eliminates both $y$-leaves and all of $S$, yielding a formula $T'_y$ for $Q_{1-\varepsilon}(a,z,u,v)$ of size at most $13 - 2 - 3 = 8$, hence $|T'_y| = 8$ by Lemma~\ref{lem:q4-rigidity}. Since $\Leaves(S) \cap \Leaves_T(z) = \varnothing$ and $T'_y$ has $c_{T'_y}(z) = 2$, both original $z$-leaves survive in $T'_y$ with unchanged polarities. Because $z$ occurs with both polarities in $T$, the two $z$-leaves in $T'_y$ have opposite polarities, contradicting Lemma~\ref{lem:q4-rigidity}(iii). Thus $|S| \le 2$.
+
+  \item \emph{$|S| \neq 1$:} Suppose $S$ is a single leaf $r = \sib(p)$, so $\{p, r\}$ is a cherry in $T$ and $r \notin L_{yz}$. We claim $r \in \Leaves_T(u)$. Indeed, if $r \notin \Leaves_T(u)$, then $r \neq s_{u,a}$ and $r \neq s_{u,v}$ (for if $r = s_{u,a}$, then $\sib(r) = u_a \in \Leaves_T(u)$, contradicting $\sib(r) = p \in L_{yz}$, and similarly for $s_{u,v}$). Therefore $r \notin E_u$, so both $p$ and $r$ survive in $T'_u$. By Lemma~\ref{lem:origin}(v), their images $q_p, q_r$ form a cherry in the $8$-leaf optimal formula $T'_u$ for $Q_{1-\varepsilon_u}(a,v,y,z)$. Since $r \notin L_{yz} \cup \Leaves_T(u)$, $q_r$ belongs to $\Leaves_{T'_u}(\{a,v\})$. However, Lemma~\ref{lem:q4-rigidity}(ii) requires every $\{a,v\}$-leaf of $T'_u$ to have its sibling in $\{a,v\}$, contradicting $q_p \in \Leaves_{T'_u}(\{y,z\})$. Thus $r \in \Leaves_T(u)$. By the exact same argument with $T'_v$, $r \in \Leaves_T(v)$, impossible since $u \neq v$.
+\end{enumerate}
+Combining (a)--(c) with $|S| \ge 1$ shows that $|S_T(p)| = 2$ for every $p \in L_{yz}$.
+
+\medskip
+\noindent\textbf{Step 3: Neither $u_{\min}$ nor $v_{\min}$ lies in any $S_T(p)$ ($p \in L_{yz}$).}
+Suppose for contradiction that $u_{\min} \in \Leaves(S_T(p))$ for some $p \in L_{yz}$. Since $|S_T(p)| = 2$, the subtree $S_T(p)$ is a cherry consisting of $u_{\min}$ and one other leaf $r' = \sib(u_{\min})$. By Lemma~\ref{lem:subbotovskaya}(i) applied to $u_{\min}$, $r' \notin \Leaves_T(u)$; by Step~2(a), $r' \notin L_{yz}$. Thus $r' \in \Leaves_T(\{a,v\})$. Moreover, $r' \neq s_{u,a}$ and $r' \neq s_{u,v}$ because $\sib(r') = u_{\min} \notin \{u_a, u_v\}$. Hence $r' \notin E_u$, so $r' \in \Surv_{[u\mapsto\varepsilon_u]}(T)$.
+
+Consider now $\restr(S_T(p), [u \mapsto \varepsilon_u])$. Since the leaf $r' \in \Leaves(S_T(p))$ survives, Lemma~\ref{lem:origin}(iii) implies that $S_T(p)$ cannot collapse to a constant, so $\restr(S_T(p), [u \mapsto \varepsilon_u]) = S' \in \Fset$ is a formula. Because $S_T(p)$ has size $2$ and contains the assigned leaf $u_{\min}$, the restricted subtree $S'$ has size $1$: it is a single leaf carrying the same variable as $r'$ (namely in $\{a,v\}$). Since $p \in \Surv_{[u\mapsto\varepsilon_u]}(T)$ is unexposed, Lemma~\ref{lem:origin}(iv) implies that in $T'_u$, the image $q_p$ of $p$ has sibling subtree $S_{T'_u}(q_p) = S'$, a single leaf in $\{a,v\}$. Thus $q_p \in \Leaves_{T'_u}(\{y,z\})$ forms a cherry with an $\{a,v\}$-leaf in the $8$-leaf formula $T'_u$, contradicting Lemma~\ref{lem:q4-rigidity}(ii). Hence $u_{\min} \notin \Leaves(S_T(p))$ for all $p \in L_{yz}$. By symmetry, $v_{\min} \notin \Leaves(S_T(p))$ for all $p \in L_{yz}$.
+
+\medskip
+\noindent\textbf{Step 4: Disjoint leaf-counting contradiction.}
+By Steps~2 and~3, the three leaf sets
+\[
+  \bigsqcup_{p \in L_{yz}} \Leaves(S_T(p)), \qquad L_{yz}, \qquad \{u_{\min}, v_{\min}\}
+\]
+are pairwise disjoint subsets of $\Leaves(T)$ of cardinalities $4 \times 2 = 8$, $4$, and $2$, respectively. Therefore
+\[
+  13 = |T| = |\Leaves(T)| \ge 8 + 4 + 2 = 14,
+\]
+a contradiction. This completes the proof that $L(M_5) = 14$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:maj-xor} and Corollary~\ref{cor:maj-ip4}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:maj-xor}]
+The upper bound $L(M_\oplus) \le L(\Maj)\,L(\Xor) = 5 \times 4 = 20$ follows from direct composition. Let $T$ be a minimum standard formula for $M_\oplus$ of size $s := L(M_\oplus)$. Restricting any of the $6$ input variables of $M_\oplus$ to $0$ or $1$ turns its $\Xor$ block into a single literal, producing a function NPN-equivalent to $M_5$ of exact size $14$ by Proposition~\ref{prop:m5}. In particular $s \ge 14$. Choose a variable $x$ maximizing $c_T(x)$; by averaging, $c_T(x) \ge \lceil s/6 \rceil$. Applying Lemma~\ref{lem:subbotovskaya}(iii) to $x$ gives
+\[
+  14 \le s - c_T(x) - \lceil c_T(x)/2 \rceil.
+\]
+If $s \le 18$, then $c_T(x) \ge 3$, so $14 \le 18 - 3 - 2 = 13$, contradiction. If $s = 19$, then $c_T(x) \ge \lceil 19/6 \rceil = 4$, so $14 \le 19 - 4 - 2 = 13$, contradiction. Hence $L(M_\oplus) = 20$.
+
+For any $m \ge 1$ and any read-once function $h_m$ depending essentially on all $m$ variables (so $L(h_m) = m$), Lemma~\ref{lem:projection} gives $L(G_m) = L(\Xor \comp h_m) = 4m$ and $L(H_{6m}) = L(M_\oplus \comp h_m) = 20m = L(\Maj)\,L(G_m)$. By~\cite{ReichardtSpalek2012,Reichardt2009,Reichardt2011}, $\Adv(\Maj)^2 = 4$, $\Adv(\Xor)^2 = 4$, and $\Adv(h_m)^2 = m$, so~\eqref{eq:adv-mult} gives $\Adv(H_{6m})^2 = 16m$ and $L(H_{6m})/\Adv(H_{6m})^2 = 5/4$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:maj-ip4}]
+Take $m = 2$ and $h_2 = \AndTwo$ in Theorem~\ref{thm:maj-xor}. Since $\IP(x_1,x_2,x_3,x_4) = (x_1 \wedge x_2) \oplus (x_3 \wedge x_4) = (\Xor \comp \AndTwo)(x_1,x_2,x_3,x_4)$, we have $H_{12} = \Maj \comp \IP = M_\oplus \comp \AndTwo$, so $L(H_{12}) = 20 \cdot 2 = 40 > 32 = \Adv(H_{12})^2$.
+
+For the depth, since $L(H_{12}) = 40$, every standard formula computing $H_{12}$ satisfies $2^{d(T)} \ge |T| \ge 40 > 32 = 2^5$, whence $d(H_{12}) \ge 6$. Conversely, the explicit formulas $(x_1 \wedge x_2) \vee (x_3 \wedge (x_1 \vee x_2))$ for $\Maj$, $(y \vee z) \wedge (\neg y \vee \neg z)$ for $\Xor$, and $u \wedge v$ for $\AndTwo$ have depths $3$, $2$, and $1$, respectively, so composition yields $d(H_{12}) \le 3 + 2 + 1 = 6$. Therefore $d(H_{12}) = 6$, and by~\cite{KarchmerWigderson1990}, $\DKW(H_{12}) = d(H_{12}) = 6$.
+\end{proof}
+
+\section{The Majority Ladder and Three-Leaf Rigidity of \texorpdfstring{$J_6$}{J6}}
+\label{sec:ladder}
+
+We now turn to the proof of Theorem~\ref{thm:maj-maj}. Throughout Sections~\ref{sec:ladder}--\ref{sec:maj-maj}, let $X = (x_1,x_2,x_3)$, $Y = (y_1,y_2,y_3)$, and $Z = (z_1,z_2,z_3)$ denote pairwise disjoint triples of Boolean variables, and let $a, b, p, q$ denote fresh single variables disjoint from $Y$ and $Z$.
+
+\subsection{Exact Sizes and Single-Occurrence Bounds on the Ladder}
+
+Define the intermediate ladder functions:
+\begin{align*}
+  J_4(a, b, z_2, z_3) &:= \Maj(a,\ b,\ z_2 \wedge z_3), \\
+  J_5(a, b, Z) &:= \Maj(a,\ b,\ \Maj(Z)), \\
+  J_6(a, p, q, Z) &:= \Maj(a,\ p \wedge q,\ \Maj(Z)), \\
+  J_6^d(a, p, q, Z) &:= \Maj(a,\ p \vee q,\ \Maj(Z)), \\
+  J_7^{\wedge\wedge}(x_2, x_3, y_2, y_3, Z) &:= \Maj(x_2 \wedge x_3,\ y_2 \wedge y_3,\ \Maj(Z)), \\
+  J_7^{\wedge\vee}(x_2, x_3, y_2, y_3, Z) &:= \Maj(x_2 \wedge x_3,\ y_2 \vee y_3,\ \Maj(Z)).
+\end{align*}
+Observe that $J_6^d$ is indeed the Boolean dual of $J_6$, since $\Maj^d = \Maj$ and $\AndTwo^d = \OrTwo$.
+
+\begin{lemma}[Majority Ladder]
+\label{lem:ladder}
+The following exact sizes and structural lower bounds hold:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item $L(J_4) = L(J_4^d) = 6$.
+  \item $L(J_5) = 9$. Moreover, if $T$ computes $J_5$ with $c_T(a) = 1$ or $c_T(b) = 1$, then $|T| \ge 13$.
+  \item For $J_6$ and its dual $J_6^d$:
+  \begin{enumerate}[label=(\alph*), leftmargin=1.8em]
+    \item if $T$ computes $J_6$ or $J_6^d$ with $c_T(a) = 1$, then $|T| \ge 15$;
+    \item if $T$ computes $J_6$ or $J_6^d$ with $|T| \le 13$, then $c_T(p) \ge 2$ and $c_T(q) \ge 2$;
+    \item $L(J_6) = L(J_6^d) = 11$, and every $11$-leaf formula $T$ for $J_6$ or $J_6^d$ satisfies $c_T(a) = c_T(p) = c_T(q) = 2$ and $\sum_{k=1}^3 c_T(z_k) = 5$.
+  \end{enumerate}
+  \item $L(J_7^{\wedge\wedge}) = L(J_7^{\wedge\vee}) = 13$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The formula $((z_2 \wedge z_3) \wedge (a \vee b)) \vee (a \wedge b)$ gives $L(J_4) \le 6$. Any formula $T$ for $J_4$ has $c_T(z_2) \ge 1$ by essential dependence; setting $z_2 := 1$ eliminates all $z_2$-leaves and yields $\Maj(a,b,z_3)$ of size $5$, so $|T| \ge 1 + 5 = 6$. Duality gives $L(J_4^d) = 6$.
+
+(ii) Using the $5$-leaf formula for $\Maj(Z)$, the formula $((a \vee b) \wedge \Maj(Z)) \vee (a \wedge b)$ computes $J_5$ in $9$ leaves, so $L(J_5) \le 9$. The single-occurrence bound $|T| \ge 1 + 2(1 + 5) = 13$ for $c_T(a) = 1$ or $c_T(b) = 1$ is immediate from Corollary~\ref{cor:maj3-single}. For the lower bound $L(J_5) \ge 9$, let $T$ be a minimum formula for $J_5$ and suppose $|T| \le 8$. Restricting any $z_k$ to $0$ or $1$ produces $J_4$ or $J_4^d$ of size $6$. If $c_T(z_k) \ge 2$ for some $k$, Lemma~\ref{lem:subbotovskaya}(iii) gives $6 \le 8 - 2 - 1 = 5$, contradiction. Thus $c_T(z_1) = c_T(z_2) = c_T(z_3) = 1$; but setting $a := 1, b := 0$ projects $J_5$ to $\Maj(Z)$, so Lemma~\ref{lem:disjoint-proj} requires $\sum_{k=1}^3 c_T(z_k) \ge 5$, contradiction. Hence $L(J_5) = 9$.
+
+(iii) By Boolean duality it suffices to prove all three parts for $J_6$. Part~(a) follows from Corollary~\ref{cor:maj3-single}: $c_T(a) = 1$ implies $|T| \ge 1 + 2(L(p \wedge q) + L(\Maj(Z))) = 1 + 2(2 + 5) = 15$. For~(b), suppose $|T| \le 13$ and $c_T(q) \le 1$; by essential dependence $c_T(q) = 1$ and $c_T(p) \ge 1$. Restricting $p := 1$ eliminates all $p$-leaves and yields a formula $T'$ computing $J_5(a,q,Z)$ with $|T'| \le 13 - 1 = 12$ and $c_{T'}(q) = 1$, contradicting~(ii). By symmetry $c_T(p) \ge 2$ as well.
+
+For~(c), $((a \vee (p \wedge q)) \wedge \Maj(Z)) \vee (a \wedge (p \wedge q))$ achieves $2 + 1 + 5 + 1 + 2 = 11$ leaves, so $L(J_6) \le 11$. If some formula $T$ for $J_6$ had $|T| \le 10$, then~(b) gives $c_T(p) \ge 2$, and restricting $p := 1$ yields a formula for $J_5(a,q,Z)$ of size at most $10 - 2 = 8 < 9$, contradicting~(ii). Thus $L(J_6) = 11$. For any $11$-leaf formula $T$, parts~(a) and~(b) give $c_T(a), c_T(p), c_T(q) \ge 2$, while projecting via the full complement assignment $a := 1, p := 0, q := 0$ to $\Maj(Z)$ gives $\sum_{k=1}^3 c_T(z_k) \ge 5$ by Lemma~\ref{lem:disjoint-proj}(i). Since $2 + 2 + 2 + 5 = 11 = |T|$, every inequality must be an equality.
+
+(iv) For each $\star \in \{\wedge,\vee\}$, the explicit formula
+\[
+  \bigl(((x_2 \wedge x_3) \vee (y_2 \star y_3)) \wedge \Maj(Z)\bigr) \vee \bigl((x_2 \wedge x_3) \wedge (y_2 \star y_3)\bigr)
+\]
+uses $(2 + 2) + 5 + (2 + 2) = 13$ leaves, showing $L(J_7^{\wedge\wedge}) \le 13$ and $L(J_7^{\wedge\vee}) \le 13$. Conversely, suppose $|T| \le 12$ computes $J_7^{\wedge\wedge}$ or $J_7^{\wedge\vee}$. If $\max\{c_T(x_2), c_T(x_3)\} \ge 2$, setting that variable to $1$ eliminates at least $2$ leaves and produces $J_6$ or $J_6^d$ of size at most $10 < 11$, contradicting~(iii)(c). Otherwise $c_T(x_2) = c_T(x_3) = 1$; setting $x_2 := 1$ yields a formula for $J_6(x_3, y_2, y_3, Z)$ or $J_6^d(x_3, y_2, y_3, Z)$ of size at most $11$ with $c'(x_3) = 1$, contradicting~(iii)(a).
+\end{proof}
+
+\subsection{Three-Leaf Subtree Rigidity of Optimal \texorpdfstring{$J_6$}{J6} Formulas}
+
+\begin{lemma}[Three-Leaf Subtree Rigidity of $J_6$ and $J_6^d$]
+\label{lem:j6-triples}
+Let $T$ be any $11$-leaf standard formula computing $J_6(a, p, q, Z)$ or $J_6^d(a, p, q, Z)$. Then there exist two incomparable positions $w_1, w_2 \in \Pos(T)$ such that $\Leaves(T|_{w_1})$ and $\Leaves(T|_{w_2})$ partition $\Leaves_T(\{a,p,q\})$ into two disjoint $3$-leaf subtrees, each containing exactly one leaf of $a$, one leaf of $p$, and one leaf of $q$ (and no $Z$-leaves).
+\end{lemma}
+
+\begin{proof}
+By Boolean duality we assume $T$ computes $J_6$. By Lemma~\ref{lem:ladder}(iii)(c), $c_T(a) = c_T(p) = c_T(q) = 2$ and $|\Leaves_T(Z)| = 5$.
+
+Consider the restriction $\rho_p := [p \mapsto 1]$ and let $T_q := \restr(T, \rho_p)$. Since $J_6|_{p=1} = J_5(a, q, Z)$, Lemma~\ref{lem:ladder}(ii) and Lemma~\ref{lem:origin}(iii) (with $D = \Leaves_T(p)$) give
+\[
+  9 = L(J_5) \le |T_q| \le |T| - c_T(p) = 11 - 2 = 9.
+\]
+Hence $|T_q| = 9$, $T_q$ is a minimum formula for $J_5(a,q,Z)$, and $\rho_p$ is tight with respect to $\Leaves_T(p)$:
+\begin{equation}
+\label{eq:j6-surv-p}
+  \Surv_{\rho_p}(T) = \Leaves(T) \setminus \Leaves_T(p).
+\end{equation}
+
+We analyze the two $a$-leaves $q_{a,1}, q_{a,2}$ in the minimum $9$-leaf formula $T_q$. Restricting $a := 0$ or $a := 1$ in $J_5$ yields $q \wedge \Maj(Z)$ or $q \vee \Maj(Z)$, each of exact size $6$ by Proposition~\ref{prop:base-sizes}(iii), and any formula computing either must contain all $5$ leaves of $Z$. By Lemma~\ref{lem:subbotovskaya}, $S_{T_q}(q_{a,1})$ and $S_{T_q}(q_{a,2})$ are disjoint and free of $a$. If $\varepsilon_{T_q}(q_{a,1}) = \varepsilon_{T_q}(q_{a,2})$, Lemma~\ref{lem:subbotovskaya}(iii) gives $6 \le 9 - 2 - 2 = 5$, contradiction. Hence the two $a$-leaves have opposite absorption values in $T_q$; applying Lemma~\ref{lem:subbotovskaya}(iii) to each gives $6 + 2 + |S_{T_q}(q_{a,i})| \le 9$, so $|S_{T_q}(q_{a,i})| = 1$ for $i = 1,2$. Moreover, neither single-leaf sibling $\sib(q_{a,i})$ can belong to $Z$ (otherwise setting $a := \varepsilon_{T_q}(q_{a,i})$ would leave at most $4$ leaves of $Z$, contradicting $L(\Maj(Z)) = 5$), nor to $\{a\}$ (Lemma~\ref{lem:subbotovskaya}(i)). Thus $q_{a,i}$ and $q_{q,i} := \sib(q_{a,i})$ form two disjoint $(a,q)$-cherries in $T_q$, with parent positions $\pi'_1, \pi'_2 \in \Pos(T_q)$ ($i = 1,2$).
+
+Pull these two parents back to $T$ via the origin map $\phi_{\rho_p}$: set $u_i := \phi_{\rho_p}(\pi'_i) \in \Pos(T)$ and $\ell_{a,i} := \phi_{\rho_p}(q_{a,i}) \in \Leaves_T(a)$, $\ell_{q,i} := \phi_{\rho_p}(q_{q,i}) \in \Leaves_T(q)$. By Lemma~\ref{lem:origin}(i), $\ell_{a,i}, \ell_{q,i} \in \Leaves(T|_{u_i})$ and $\restr(T|_{u_i}, \rho_p) = T_q|_{\pi'_i}$, which has only the two leaves $q_{a,i}$ and $q_{q,i}$. For any leaf $r \in \Leaves(T|_{u_i}) \setminus \Leaves_T(p)$, \eqref{eq:j6-surv-p} guarantees $r \in \Surv_{\rho_p}(T)$, so $r = \phi_{\rho_p}(q_r)$ for some $q_r \in \Leaves(T_q)$; since $u_i = \phi_{\rho_p}(\pi'_i) \preceq \phi_{\rho_p}(q_r)$, Lemma~\ref{lem:origin}(i) yields $\pi'_i \preceq q_r$, whence $q_r \in \{q_{a,i}, q_{q,i}\}$ and $r \in \{\ell_{a,i}, \ell_{q,i}\}$. Therefore
+\begin{equation}
+\label{eq:j6-ui}
+  \{\ell_{a,i}, \ell_{q,i}\} \subseteq \Leaves(T|_{u_i}) \subseteq \{\ell_{a,i}, \ell_{q,i}\} \cup \Leaves_T(p) \qquad (i = 1, 2).
+\end{equation}
+
+Symmetrically, applying $\rho_q := [q \mapsto 1]$ yields positions $v_1, v_2 \in \Pos(T)$ and a pairing of the same two $a$-leaves $\ell_{a,1}, \ell_{a,2}$ with the two $p$-leaves $\ell_{p,1}, \ell_{p,2}$ such that
+\begin{equation}
+\label{eq:j6-vi}
+  \{\ell_{a,i}, \ell_{p,i}\} \subseteq \Leaves(T|_{v_i}) \subseteq \{\ell_{a,i}, \ell_{p,i}\} \cup \Leaves_T(q) \qquad (i = 1, 2).
+\end{equation}
+
+For each $i \in \{1,2\}$, the positions $u_i$ and $v_i$ share the common descendant $\ell_{a,i}$, so they are comparable under $\preceq$. Let $w_i \in \{u_i, v_i\}$ be the shorter prefix (so $w_i \preceq u_i$ and $w_i \preceq v_i$). Then $T|_{w_i}$ contains both $T|_{u_i}$ and $T|_{v_i}$, giving
+\[
+  \{\ell_{a,i}, \ell_{p,i}, \ell_{q,i}\} \subseteq \Leaves(T|_{w_i}).
+\]
+At the same time, since $w_i \in \{u_i, v_i\}$, \eqref{eq:j6-ui}--\eqref{eq:j6-vi} imply that $\Leaves(T|_{w_i}) \subseteq \Leaves_T(\{a,p,q\})$ and $\Leaves(T|_{w_i}) \cap \Leaves_T(a) = \{\ell_{a,i}\}$. Because $\ell_{a,1} \neq \ell_{a,2}$, neither $w_1 \preceq w_2$ nor $w_2 \preceq w_1$ can hold, so $w_1 \perp w_2$. Thus $\Leaves(T|_{w_1})$ and $\Leaves(T|_{w_2})$ are disjoint subsets of the $6$-element set $\Leaves_T(\{a,p,q\})$, each of size at least $3$, which forces $|\Leaves(T|_{w_1})| = |\Leaves(T|_{w_2})| = 3$ and $\Leaves(T|_{w_i}) = \{\ell_{a,i}, \ell_{p,i}, \ell_{q,i}\}$ for $i = 1,2$.
+\end{proof}
+
+\section{Exact Sizes of \texorpdfstring{$K_7$}{K7} and \texorpdfstring{$F_8$}{F8}}
+\label{sec:prop-ab}
+
+Define the $7$-variable and $8$-variable functions
+\begin{align*}
+  K_7(a, Y, Z) &:= \Maj\bigl(a,\ \Maj(Y),\ \Maj(Z)\bigr), \\
+  F_8(x_2, x_3, Y, Z) &:= \Maj\bigl(x_2 \wedge x_3,\ \Maj(Y),\ \Maj(Z)\bigr), \\
+  F_8^d(x_2, x_3, Y, Z) &:= \Maj\bigl(x_2 \vee x_3,\ \Maj(Y),\ \Maj(Z)\bigr).
+\end{align*}
+
+\subsection{Single-Occurrence Bounds and Exact Size of \texorpdfstring{$K_7$}{K7}}
+
+\begin{lemma}[Single-Occurrence Bounds for $K_7$]
+\label{lem:k7-single}
+Let $T$ be any standard formula computing $K_7(a, Y, Z)$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item If $c_T(a) = 1$, then $|T| \ge 21$.
+  \item If $c_T(y_i) = 1$ for some $i \in \{1,2,3\}$, then $|T| \ge 17$ and $\sum_{k=1}^3 c_T(z_k) \ge 10$. Symmetrically, if $c_T(z_k) = 1$ for some $k \in \{1,2,3\}$, then $|T| \ge 17$ and $\sum_{i=1}^3 c_T(y_i) \ge 10$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Immediate from Corollary~\ref{cor:maj3-single} and $L(\Maj) = 5$: $|T| \ge 1 + 2(5 + 5) = 21$.
+
+(ii) By symmetry assume $c_T(y_1) = 1$. The assignment $(a, y_2, y_3, z_1, z_2, z_3) = (0, 1, 0, 1, 1, 0)$ witnesses $K_7(y_1=0) = 0 < 1 = K_7(y_1=1)$, so Lemma~\ref{lem:ancestor-chain} decomposes $T$ into the sole $y_1$-leaf together with two disjoint families of side subtrees $\{G_k\}_{k\in I_\wedge}$ and $\{G_k\}_{k\in I_\vee}$, defining $\alpha = \bigwedge_{k\in I_\wedge}[G_k]$ and $\beta = \bigvee_{k\in I_\vee}[G_k]$.
+
+We analyze $\alpha(a, y_2, y_3, Z)$ on its three disjoint variable blocks $\{a\}$, $\{y_2,y_3\}$, and $Z$:
+\begin{itemize}[leftmargin=2em]
+  \item Fix $(y_2, y_3) := (1, 0)$ (so $\Maj(0,1,0) = 0$ and $\Maj(1,1,0) = 1$). When $a = 0$, any $Z$ with $\Maj(Z) = 1$ lies in $D$ (so $\alpha = 1$), whereas any $Z$ with $\Maj(Z) = 0$ lies in $Z_1$ (so $\alpha = 0$); hence $\alpha(0, 1, 0, Z) = \Maj(Z)$, which has size $5$. When $Z = (0,0,0)$, $a = 1$ lies in $D$ and $a = 0$ lies in $Z_1$, so $\alpha(a, 1, 0, 0, 0, 0) = a$, of size $1$.
+  \item Fix $a := 1$ and $Z := (0,0,0)$. Then $(y_2,y_3) = (0,0)$ lies in $Z_1$ (since $K_7(1, (1,0,0), 000) = 0$), so $\alpha(1, 0, 0, 000) = 0$, whereas both $(y_2,y_3) = (1,0)$ and $(0,1)$ lie in $D$, so $\alpha(1, 1, 0, 000) = \alpha(1, 0, 1, 000) = 1$. Thus $\alpha(1, y_2, y_3, 000)$ depends essentially on both $y_2$ and $y_3$, requiring at least $2$ leaves from $\{y_2,y_3\}$.
+\end{itemize}
+By Lemma~\ref{lem:disjoint-proj} applied to any formula for $\alpha$ (in particular to the conjunction of $\{G_k\}_{k\in I_\wedge}$), the $\wedge$-side subtrees contain at least $5$ leaves of $Z$, at least $1$ leaf of $a$, and at least $2$ leaves of $\{y_2,y_3\}$, totaling $\sum_{k\in I_\wedge} |G_k| \ge 8$.
+
+Dually, for $\beta(a, y_2, y_3, Z)$:
+\begin{itemize}[leftmargin=2em]
+  \item Fixing $(y_2, y_3) := (1, 0)$ and $a := 1$, we have $\beta(1,1,0,Z) = \Maj(Z)$ (using $O_0$ when $\Maj(Z)=1$ and $D$ when $\Maj(Z)=0$), requiring at least $5$ leaves of $Z$; fixing $(y_2,y_3) := (1,0)$ and $Z := (1,1,1)$ gives $\beta(a,1,0,111) = a$, requiring at least $1$ leaf of $a$.
+  \item Fixing $a := 0$ and $Z := (1,1,1)$, $(y_2,y_3) = (1,1)$ lies in $O_0$ (so $\beta = 1$) while $(1,0)$ and $(0,1)$ lie in $D$ (so $\beta = 0$), so $\beta(0,y_2,y_3,111)$ depends essentially on both $y_2$ and $y_3$, requiring at least $2$ leaves from $\{y_2,y_3\}$.
+\end{itemize}
+Hence the $\vee$-side subtrees contain at least $5$ leaves of $Z$ and satisfy $\sum_{k\in I_\vee} |G_k| \ge 8$. Because the two side-subtree families are disjoint, $|T| \ge 1 + 8 + 8 = 17$ and $\sum_{k=1}^3 c_T(z_k) \ge 5 + 5 = 10$.
+\end{proof}
+
+\begin{proposition}[Exact Size of $K_7$]
+\label{prop:k7}
+$L(K_7) = 17$.
+\end{proposition}
+
+\begin{proof}
+The formula $(\Maj(Y) \wedge (a \vee \Maj(Z))) \vee (a \wedge \Maj(Z))$ computes $K_7$ with $5 + (1 + 5) + (1 + 5) = 17$ leaves, so $L(K_7) \le 17$.
+
+Suppose for contradiction that $L(K_7) \le 16$, and let $T$ be a minimum standard formula for $K_7$ with $s := |T| \le 16$. Every variable is essential, so $c_T(v) \ge 1$ for all $v$. By Lemma~\ref{lem:k7-single}, $s \le 16$ forces $c_T(a) \ge 2$ and $c_T(v) \ge 2$ for every $v \in Y \cup Z$. Restricting any $v \in Y \cup Z$ to $0$ or $1$ yields $J_6$ or $J_6^d$, which have exact size $11$ by Lemma~\ref{lem:ladder}(iii)(c). Therefore no $v \in Y \cup Z$ can have $c_T(v) \ge 4$ (otherwise Lemma~\ref{lem:subbotovskaya}(iii) gives $11 \le s - 4 - 2 \le 10$, contradiction). Thus $c_T(v) \in \{2, 3\}$ for all $v \in Y \cup Z$.
+
+We first establish a general property for any block with profile $(2,2,2)$ when $s \le 16$:
+\begin{claim}
+\label{clm:k7-z222}
+If $s \le 16$ and $c_T(z_1) = c_T(z_2) = c_T(z_3) = 2$, then every $p \in \Leaves_T(Z)$ satisfies $\Leaves(S_T(p)) \cap \Leaves_T(Z) = \varnothing$, and hence the $6$ sibling subtrees $\{S_T(p) : p \in \Leaves_T(Z)\}$ are pairwise disjoint.
+\end{claim}
+\begin{proof}[Proof of Claim~\ref{clm:k7-z222}]
+Let $p \in \Leaves_T(z_1)$ without loss of generality. By Lemma~\ref{lem:subbotovskaya}(i), $S_T(p)$ contains no $z_1$-leaf. If $S_T(p)$ contained a $z_2$-leaf (or symmetrically a $z_3$-leaf), then restricting $z_1 := \varepsilon_T(p)$ would eliminate both $z_1$-leaves and all of $S_T(p)$, yielding a formula $T'$ for $J_6(a, z_2, z_3, Y)$ or $J_6^d(a, z_2, z_3, Y)$ of size at most $s - 2 - 1 \le 13$ with $c_{T'}(z_2) \le 2 - 1 = 1$, contradicting Lemma~\ref{lem:ladder}(iii)(b). Disjointness now follows from Lemma~\ref{lem:block-disjoint}.
+\end{proof}
+
+\medskip
+\noindent\textbf{Eliminating $s \le 15$.}
+If $s \le 15$, then no $v \in Y \cup Z$ can have $c_T(v) = 3$ (else Lemma~\ref{lem:subbotovskaya}(iii) gives $11 \le 15 - 3 - 2 = 10$, contradiction). Thus $Y$ and $Z$ both have profile $(2,2,2)$ and $c_T(a) = s - 12 \in \{2, 3\}$. By Claim~\ref{clm:k7-z222}, the $6$ nonempty sibling subtrees $\{S_T(p) : p \in \Leaves_T(Z)\}$ are pairwise disjoint and free of $Z$. Since $c_T(a) \le 3$, at least $6 - 3 = 3$ of these sibling subtrees contain no $a$-leaf, hence contain at least one $Y$-leaf each. By the pigeonhole principle, at least $2$ of these $3$ leaves in $\Leaves_T(Z)$ share the same absorption value $\varepsilon^* \in \bit$. Restricting $z_1 = z_2 = z_3 := \varepsilon^*$ and $a := 1 - \varepsilon^*$ simplifies $K_7$ to $\Maj(Y)$ while eliminating all $Z$-leaves, all $a$-leaves, and the sibling subtrees of those $\ge 2$ leaves (hence at least $2$ leaves of $Y$). The surviving formula for $\Maj(Y)$ has at most $6 - 2 = 4 < 5 = L(\Maj)$ leaves, contradiction.
+
+\medskip
+\noindent\textbf{Locking $s = 16$ to four configurations.}
+Hence $s = 16$. Since $c_T(a) \ge 2$ and each of the $6$ variables in $Y \cup Z$ has multiplicity $2$ or $3$, we have $c_T(a) \in \{2,3,4\}$. Up to symmetry between $Y$ and $Z$ and within each block, exactly four multiplicity configurations can occur:
+\begin{align*}
+  \text{Configuration I:} &\quad c_T(a) = 4,\quad Y = (2,2,2),\quad Z = (2,2,2); \\
+  \text{Configuration II:} &\quad c_T(a) = 3,\quad Y = (2,2,3),\quad Z = (2,2,2); \\
+  \text{Configuration III:} &\quad c_T(a) = 2,\quad Y = (2,3,3),\quad Z = (2,2,2); \\
+  \text{Configuration IV:} &\quad c_T(a) = 2,\quad Y = (2,2,3),\quad Z = (2,2,3).
+\end{align*}
+We rule out all four configurations in turn.
+
+\medskip
+\noindent\textbf{Case 1: Configuration I ($c_T(a) = 4$, $Y = Z = (2,2,2)$).}
+Restricting $a := 0$ or $a := 1$ yields $\Maj(Y) \wedge \Maj(Z)$ or $\Maj(Y) \vee \Maj(Z)$, each of exact size $10$ by Proposition~\ref{prop:base-sizes}(iii), and any formula computing either must retain at least $5$ leaves of $Y$ and $5$ leaves of $Z$. If at least $3$ of the $4$ leaves of $a$ shared an absorption value $\varepsilon$, Lemma~\ref{lem:subbotovskaya}(iii) would give $10 \le 16 - 4 - 3 = 9$, contradiction. Thus exactly $2$ leaves of $a$ absorb at $0$ and $2$ absorb at $1$. Applying Lemma~\ref{lem:subbotovskaya}(iii) to $\varepsilon = 0$ and $\varepsilon = 1$ gives $10 + 4 + \sum_{p \in A_\varepsilon} |S_T(p)| \le 16$, forcing every $a$-leaf $p$ to have a single-leaf sibling $\sib(p)$. Moreover, because $6 - 5 = 1$, for each $\varepsilon \in \bit$ the two deleted single-leaf siblings must consist of one $Y$-leaf and one $Z$-leaf. Thus the four $a$-leaves form four disjoint cherries: two $(a,Y)$-cherries $C_1, C_2$ and two $(a,Z)$-cherries $C_3, C_4$.
+
+Now consider the $6$ pairwise disjoint $Z$-free sibling subtrees $\{S_T(p) : p \in \Leaves_T(Z)\}$ from Claim~\ref{clm:k7-z222}. Two of them are the single $a$-leaves paired in $C_3$ and $C_4$. For each of the remaining $4$ leaves $p \in \Leaves_T(Z)$, we claim $S_T(p)$ contains a $Y$-leaf: if $S_T(p)$ contains no $a$-leaf, then since it is nonempty and $Z$-free it must contain a $Y$-leaf; if $S_T(p)$ contains an $a$-leaf $p_a$, that $p_a$ must belong to $C_1$ or $C_2$ (as $S_T(p)$ is disjoint from $C_3, C_4$), and $\Leaves(S_T(p)) \neq \{p_a\}$ (since $\sib(p_a) \in \Leaves_T(Y)$ whereas $\sib(p)$ is the root position of $S_T(p)$), so $S_T(p)$ strictly contains $p_a$, hence contains its parent cherry $C_1$ or $C_2$, and thus contains a $Y$-leaf! By the pigeonhole principle, at least $2$ of these $4$ leaves in $\Leaves_T(Z)$ share the same absorption value $\varepsilon^*$. Setting $z_1 = z_2 = z_3 := \varepsilon^*$ and $a := 1 - \varepsilon^*$ eliminates their disjoint sibling subtrees and leaves a formula for $\Maj(Y)$ with at most $6 - 2 = 4 < 5$ leaves, contradiction.
+
+\medskip
+\noindent\textbf{Case 2: Configurations II and III ($Z = (2,2,2)$ and some $v \in Y$ has $c_T(v) = 3$).}
+Let $v \in Y$ satisfy $c_T(v) = 3$, and let $\varepsilon_v \in \bit$ be a majority absorption value of $v$. Applying Lemma~\ref{lem:subbotovskaya}(iii) to $\rho := [v \mapsto \varepsilon_v]$ yields
+\[
+  11 = L(J_6) \le |T'| \le 16 - 3 - |A_{\varepsilon_v}| \le 11,
+\]
+where $T' := \restr(T, \rho)$ computes $J_6$ or $J_6^d$ (with $Y \setminus \{v\}$ as the binary block and $Z$ as the $\Maj$ block). Thus $|T'| = 11$, $|A_{\varepsilon_v}| = 2$, the two majority $v$-leaves $p_{v,1}, p_{v,2}$ have single-leaf siblings $s_{v,1}, s_{v,2}$, and $\rho$ is tight with deleted set $E_v = \Leaves_T(v) \cup \{s_{v,1}, s_{v,2}\}$.
+
+By Lemma~\ref{lem:ladder}(iii)(c), $T'$ retains exactly $5$ leaves of $Z$. Since $c_T(Z) = 6$, exactly one of $s_{v,1}, s_{v,2}$ lies in $\Leaves_T(Z)$---say $s_{v,1} = \ell_z^* \in \Leaves_T(Z)$, forming a cherry $C^* = \{p_{v,1}, \ell_z^*\}$ in $T$---and the other $5$ leaves of $Z$ all survive in $T'$. By Lemma~\ref{lem:j6-triples}, the $6$ non-$Z$ leaves of $T'$ are partitioned by two disjoint $3$-leaf subtrees $T'|_{w_1}$ and $T'|_{w_2}$.
+
+We count how many of the $5$ surviving $Z$-leaves are exposed under $\rho$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Lower bound ($\ge 3$ exposed):} Suppose a surviving $Z$-leaf $p = \phi_\rho(q) \in \Surv_\rho(T) \cap \Leaves_T(Z)$ is \emph{unexposed}. By Lemma~\ref{lem:origin}(iv), its sibling subtree $S_{T'}(q)$ in $T'$ satisfies $\phi_\rho(\Leaves(S_{T'}(q))) \subseteq \Leaves(S_T(p))$, which is disjoint from $\Leaves_T(Z)$ by Claim~\ref{clm:k7-z222}. Hence $\Leaves(S_{T'}(q))$ is a nonempty subset of $\Leaves(T'|_{w_1}) \sqcup \Leaves(T'|_{w_2})$. Let $q' \in \Leaves(S_{T'}(q)) \cap \Leaves(T'|_{w_i})$ for some $i \in \{1,2\}$. Then $\sib(q)$ and $w_i$ share the common descendant $q'$, so they are comparable. If $w_i \prec \sib(q)$, write $q = \pi' d$ so $\sib(q) = \pi'\bar{d}$; then $w_i \preceq \pi' \prec q$, implying $q \in \Leaves(T'|_{w_i})$, impossible since $T'|_{w_i}$ contains no $Z$-leaf! Therefore $\sib(q) \preceq w_i$, i.e., $\Leaves(T'|_{w_i}) \subseteq \Leaves(S_{T'}(q))$. Because the sibling subtrees $\{S_T(p)\}$ of distinct $Z$-leaves are pairwise disjoint (Claim~\ref{clm:k7-z222}), the images $\{S_{T'}(q)\}$ of distinct unexposed surviving $Z$-leaves are also pairwise disjoint. Since there are only two $3$-leaf subtrees $T'|_{w_1}, T'|_{w_2}$, at most $2$ surviving $Z$-leaves can be unexposed. Hence at least $5 - 2 = 3$ surviving $Z$-leaves belong to $\Exp_\rho(T)$.
+
+  \item \emph{Upper bound ($\le 2$ exposed):} By Lemma~\ref{lem:exposed}, for each $p \in \Exp_\rho(T) \cap \Leaves_T(Z)$, the sibling subtrees $S_T(p)$ are pairwise disjoint and each contains at least one leaf of $\Leaves_T(v)$. However, the leaf $p_{v,1}$ cannot belong to $S_T(p)$ for any surviving $Z$-leaf $p$: if $\Leaves(S_T(p)) = \{p_{v,1}\}$ then $p = \sib(p_{v,1}) = \ell_z^*$, which did not survive; if $|S_T(p)| \ge 2$ and $p_{v,1} \in \Leaves(S_T(p))$, then $S_T(p)$ contains the parent cherry $C^* = \{p_{v,1}, \ell_z^*\}$ and hence contains $\ell_z^* \in \Leaves_T(Z)$, contradicting Claim~\ref{clm:k7-z222}. Thus only the other $2$ leaves of $\Leaves_T(v)$ are available, giving $|\Exp_\rho(T) \cap \Leaves_T(Z)| \le 2$, contradicting $\ge 3$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case 3: Configuration IV ($c_T(a) = 2$, $Y = (2,2,3)$, $Z = (2,2,3)$).}
+Without loss of generality let $c_T(y_3) = c_T(z_3) = 3$ and $c_T(y_1) = c_T(y_2) = c_T(z_1) = c_T(z_2) = 2$. Let $\varepsilon_{y_3}$ be a majority absorption value of $y_3$ and set $\rho := [y_3 \mapsto \varepsilon_{y_3}]$. Just as in Case~2, Lemma~\ref{lem:subbotovskaya}(iii) gives a tight $11$-leaf formula $T' := \restr(T,\rho)$ for $J_6(a,y_1,y_2,Z)$ or $J_6^d(a,y_1,y_2,Z)$ with deleted set $E_{y_3} = \Leaves_T(y_3) \cup \{s_{y_3,1}, s_{y_3,2}\}$, where $s_{y_3,1}, s_{y_3,2}$ are single-leaf siblings of the two majority $y_3$-leaves.
+
+By Lemma~\ref{lem:ladder}(iii)(c), $T'$ retains $2$ leaves each of $a, y_1, y_2$ and $5$ leaves of $Z$. Comparing with $T$, all $6$ leaves of $\{a, y_1, y_2\}$ survive in $T'$, so both $s_{y_3,1}$ and $s_{y_3,2}$ lie in $\Leaves_T(Z)$. By Lemma~\ref{lem:j6-triples}, the $6$ leaves of $\{a,y_1,y_2\}$ in $T'$ are partitioned into two disjoint $3$-leaf subtrees $T'|_{w_1}$ and $T'|_{w_2}$ (free of $Z$). In particular, $T'$ contains no cherry pairing a leaf of $\{y_1, y_2\}$ with a leaf of $Z$.
+
+Symmetrically, applying the same analysis to $z_3$ shows that its two majority-absorption leaves $p_{z_3,1}, p_{z_3,2}$ have single-leaf siblings $s_{z_3,1}, s_{z_3,2} \in \Leaves_T(Y)$. We claim that both $s_{z_3,1}, s_{z_3,2}$ lie in $\Leaves_T(y_3)$. Otherwise some $s_{z_3,j}$ belongs to $\Leaves_T(\{y_1, y_2\})$; then neither leaf of the cherry $\{p_{z_3,j}, s_{z_3,j}\}$ can lie in $E_{y_3}$ (since $s_{z_3,j} \in \Leaves_T(\{y_1,y_2\})$ survives in $T'$, and $p_{z_3,j}$ has unique sibling $s_{z_3,j} \notin \Leaves_T(y_3)$, so $p_{z_3,j} \notin \{s_{y_3,1}, s_{y_3,2}\}$). By Lemma~\ref{lem:origin}(v), this cherry would persist in $T'$ as a $(\{y_1,y_2\}, Z)$-cherry, contradiction! Thus $s_{z_3,1}, s_{z_3,2} \in \Leaves_T(y_3)$. Symmetrically, $s_{y_3,1}, s_{y_3,2} \in \Leaves_T(z_3)$. Consequently, in $T'$ all $4$ leaves of $\{z_1, z_2\}$ survive and exactly $1$ leaf of $z_3$ survives.
+
+We now count exposed surviving leaves under $\rho = [y_3 \mapsto \varepsilon_{y_3}]$, whose total is bounded above by $c_T(y_3) = 3$ by Lemma~\ref{lem:exposed}:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{At least $2$ exposed leaves in $\Leaves_T(\{a,y_1,y_2\})$:} Each $3$-leaf binary tree $T'|_{w_i}$ ($i \in \{1,2\}$) contains a cherry $\{q'_i, q''_i\}$ whose two leaves come from $\{a, y_1, y_2\}$ with distinct variables; hence at least one---say $q'_i$---belongs to $\{y_1, y_2\}$ (say $y_1$), while $q''_i$ belongs to $\{a, y_2\}$. Let $p'_i = \phi_\rho(q'_i)$ and $p''_i = \phi_\rho(q''_i)$. These two leaves could \emph{not} form a cherry in $T$: otherwise restricting $y_1 := \varepsilon_T(p'_i)$ in $T$ would eliminate both $y_1$-leaves and $p''_i$, producing a formula for $J_6(a,y_2,y_3,Z)$ or $J_6^d(a,y_2,y_3,Z)$ of size at most $16 - 3 = 13$ with either $c'(a) = 1$ (violating Lemma~\ref{lem:ladder}(iii)(a)) or $c'(y_2) = 1$ (violating Lemma~\ref{lem:ladder}(iii)(b)). By Lemma~\ref{lem:origin}(v), at least one of $p'_i, p''_i$ lies in $\Exp_\rho(T)$. Since $T'|_{w_1}$ and $T'|_{w_2}$ are disjoint, we obtain $|\Exp_\rho(T) \cap \Leaves_T(\{a,y_1,y_2\})| \ge 2$.
+
+  \item \emph{At least $3$ exposed leaves in $\Leaves_T(\{z_1,z_2\})$:} Let $p = \phi_\rho(q) \in \Surv_\rho(T) \cap \Leaves_T(\{z_1,z_2\})$ be \emph{unexposed} (say $p \in \Leaves_T(z_1)$). First, $S_T(p)$ contains no $z_1$-leaf (Lemma~\ref{lem:subbotovskaya}(i)) and no $z_2$-leaf (else restricting $z_1 := \varepsilon_T(p)$ eliminates $\ge 3$ leaves to yield $J_6/J_6^d$ of size $\le 13$ with $c'(z_2) \le 1$, violating Lemma~\ref{lem:ladder}(iii)(b)). By Lemma~\ref{lem:origin}(iv), $S_{T'}(q)$ contains no leaf of $\{z_1, z_2\}$. Second, $S_{T'}(q)$ cannot intersect either $T'|_{w_i}$ ($i \in \{1,2\}$): as shown in Case~2, since $q \notin \Leaves(T'|_{w_i})$, any intersection forces $\Leaves(T'|_{w_i}) \subseteq \Leaves(S_{T'}(q))$, so $\phi_\rho(\Leaves(T'|_{w_i})) \subseteq \Leaves(S_T(p))$; thus $S_T(p)$ has size at least $3$ and contains an $a$-leaf! Restricting $z_1 := \varepsilon_T(p)$ in $T$ would then eliminate both $z_1$-leaves and all of $S_T(p)$, yielding $J_6/J_6^d$ of size at most $16 - 2 - 3 = 11$ with $c'(a) \le 1$, violating Lemma~\ref{lem:ladder}(iii)(a). Therefore $\Leaves(S_{T'}(q))$ can only consist of the unique surviving $z_3$-leaf $q_{z_3}$ of $T'$, forcing $\sib(q) = q_{z_3}$, i.e., $q = \sib(q_{z_3})$. Hence at most $1$ of the $4$ surviving $\{z_1,z_2\}$-leaves can be unexposed, giving $|\Exp_\rho(T) \cap \Leaves_T(\{z_1,z_2\})| \ge 3$.
+\end{itemize}
+Since $\{a,y_1,y_2\}$ and $\{z_1,z_2\}$ are disjoint, $|\Exp_\rho(T)| \ge 2 + 3 = 5 > 3 = c_T(y_3)$, contradicting Lemma~\ref{lem:exposed}. This rules out Configuration~IV and concludes the proof of $L(K_7) = 17$.
+\end{proof}
+
+\subsection{Exact Size and Absorption Rigidity of \texorpdfstring{$F_8$}{F8} and \texorpdfstring{$F_8^d$}{F8d}}
+
+\begin{proposition}[Exact Size and Absorption-Direction Rigidity of $F_8$ and $F_8^d$]
+\label{prop:f8}
+We have $L(F_8) = L(F_8^d) = 19$. Moreover:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item If any standard formula $T$ computes $F_8$ or $F_8^d$ with $c_T(x_2) = 1$ or $c_T(x_3) = 1$, then $|T| \ge 22$.
+  \item Every $19$-leaf standard formula $T$ computing $F_8$ (respectively, $F_8^d$) satisfies $c_T(x_2) = c_T(x_3) = 2$, and all four leaves in $\Leaves_T(\{x_2,x_3\})$ have absorption value $0$ (respectively, $1$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Boolean duality (which flips every leaf's absorption value), it suffices to prove all statements for $F_8$.
+
+The explicit formula $(\Maj(Y) \wedge (\Maj(Z) \vee (x_2 \wedge x_3))) \vee (\Maj(Z) \wedge (x_2 \wedge x_3))$ computes $F_8$ in $5 + (5 + 2) + (5 + 2) = 19$ leaves, so $L(F_8) \le 19$.
+
+For~(i), suppose $T$ computes $F_8$ and $c_T(x_2) = 1$ (the case $c_T(x_3) = 1$ is symmetric). Since $x_3$ is essential, $c_T(x_3) \ge 1$. Restricting $x_3 := 1$ eliminates all $x_3$-leaves and yields a formula $T'$ computing $K_7(x_2, Y, Z)$ with $c_{T'}(x_2) = 1$. By Lemma~\ref{lem:k7-single}(i), $|T'| \ge 21$, so $|T| \ge 1 + 21 = 22$.
+
+Next, let $T$ be any formula computing $F_8$ with $|T| \le 19$. By~(i), $c_T(x_2) \ge 2$ and $c_T(x_3) \ge 2$. Restricting $x_2 := 1$ yields a formula for $K_7(x_3, Y, Z)$, which has size at least $17$ by Proposition~\ref{prop:k7}. Hence $|T| \ge c_T(x_2) + 17 \ge 19$, proving $L(F_8) = 19$.
+
+Finally, assume $|T| = 19$ (so $T$ is minimum). From $c_T(x_i) + 17 \le 19$ ($i \in \{2,3\}$) and $c_T(x_i) \ge 2$, we obtain $c_T(x_2) = c_T(x_3) = 2$. If some $p \in \Leaves_T(x_i)$ had absorption value $\varepsilon_T(p) = 1$, then Lemma~\ref{lem:subbotovskaya}(iii) applied to $x_i := 1$ would give $17 = L(K_7) \le 19 - 2 - 1 = 16$, contradiction. Therefore $\varepsilon_T(p) = 0$ for all four leaves $p \in \Leaves_T(\{x_2,x_3\})$.
+\end{proof}
+
+\section{Exact Size of \texorpdfstring{$\Maj \comp \Maj$}{MAJ3 o MAJ3} and Super-Spectral Amplification}
+\label{sec:maj-maj}
+
+We now prove Theorem~\ref{thm:maj-maj}. Let $R(X, Y, Z) := \Maj(\Maj(X), \Maj(Y), \Maj(Z))$ on the $9$ variables $X = (x_1,x_2,x_3)$, $Y = (y_1,y_2,y_3)$, and $Z = (z_1,z_2,z_3)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:maj-maj}]
+Direct composition gives $L(R) \le L(\Maj)^2 = 25$. Let $T$ be a minimum standard formula computing $R$, and let $s := |T|$. Restricting any of the $9$ variables of $R$ to $0$ or $1$ turns its block into a two-variable $\wedge$ or $\vee$, producing $F_8$ or $F_8^d$ of exact size $19$ by Proposition~\ref{prop:f8}. In particular $s \ge 19$.
+
+\medskip
+\noindent\textbf{Step 1: Eliminating $s \le 23$ and locking $s = 24$ to three block distributions.}
+If $s \le 23$, pick a variable $v$ maximizing $c_T(v)$; then $c_T(v) \ge \lceil 19/9 \rceil = 3$, and Lemma~\ref{lem:subbotovskaya}(iii) gives $19 \le s - 3 - 2 \le 18$, contradiction. Thus $s \ge 24$.
+
+Assume for contradiction that $s = 24$. No variable can satisfy $c_T(v) \ge 4$ (else Lemma~\ref{lem:subbotovskaya}(iii) gives $19 \le 24 - 4 - 2 = 18$, contradiction). Nor can any variable satisfy $c_T(v) = 1$: suppose $c_T(x_1) = 1$; since every other variable has multiplicity at most $3$, the $6$ variables in $Y \cup Z$ account for at most $18$ leaves, so $c_T(x_2) + c_T(x_3) \ge 24 - 1 - 18 = 5$. Restricting $x_2 := 0$ and $x_3 := 1$ reduces $R$ to $K_7(x_1, Y, Z)$ and eliminates all leaves of $x_2$ and $x_3$, leaving a formula $T'$ of size at most $24 - 5 = 19$ with $c_{T'}(x_1) = 1$, contradicting Lemma~\ref{lem:k7-single}(i) (which requires $|T'| \ge 21$).
+
+Therefore $c_T(v) \in \{2, 3\}$ for all $9$ variables; since their sum is $24$, exactly $6$ variables have multiplicity $3$ and $3$ variables have multiplicity $2$ (and every block has total leaf count at most $9$). Up to permuting the three blocks and variables within each block, exactly three block multiplicity distributions are possible:
+\begin{align*}
+  \text{Distribution I:}   &\quad X = (3,3,3),\quad Y = (3,3,3),\quad Z = (2,2,2); \\
+  \text{Distribution II:}  &\quad X = (3,3,3),\quad Y = (2,3,3),\quad Z = (2,2,3); \\
+  \text{Distribution III:} &\quad X = (2,3,3),\quad Y = (2,3,3),\quad Z = (2,3,3).
+\end{align*}
+
+Moreover, for \emph{every} variable $v$ with $c_T(v) = 3$, let $\varepsilon_v \in \bit$ be a majority absorption value of $v$. Lemma~\ref{lem:subbotovskaya}(iii) yields
+\[
+  19 = L(F_8) \le |T'_v| \le 24 - 3 - |A_{\varepsilon_v}| \le 19,
+\]
+where $T'_v := \restr(T, [v \mapsto \varepsilon_v])$ computes $F_8$ (if $\varepsilon_v = 0$) or $F_8^d$ (if $\varepsilon_v = 1$). Consequently:
+\begin{itemize}[leftmargin=2em]
+  \item $v$ has exactly $2$ majority-absorption leaves (at $\varepsilon_v$) and $1$ minority-absorption leaf $v_{\min}$ (at $1 - \varepsilon_v$);
+  \item the two majority-absorption leaves have single-leaf siblings $s_{v,1}, s_{v,2}$, and the restriction $[v \mapsto \varepsilon_v]$ is tight with respect to $E_v := \Leaves_T(v) \cup \{s_{v,1}, s_{v,2}\}$;
+  \item by Proposition~\ref{prop:f8}(ii), in $T'_v$ the two block-mates of $v$ each have multiplicity $2$, and all $4$ of their surviving leaves have absorption value equal to $\varepsilon_v$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 2: Eliminating Distributions II and III (presence of a $(2,3,3)$ block).}
+Suppose some block---say $X = (u, v, w)$---has multiplicities $c_T(u) = c_T(v) = 3$ and $c_T(w) = 2$. In the tight $19$-leaf formula $T'_u = \restr(T,[u \mapsto \varepsilon_u])$, Proposition~\ref{prop:f8}(ii) requires $c_{T'_u}(v) = c_{T'_u}(w) = 2$; comparing with $(3,2)$ in $T$, the two single-leaf siblings $s_{u,1}, s_{u,2}$ consist of one $v$-leaf and one outside leaf from $Y \cup Z$. Symmetrically, for $v$, its two majority-absorption leaves have single-leaf siblings consisting of one $u$-leaf and one outside leaf $\ell_t^* \in \Leaves_T(t)$ for some $t \in Y \cup Z$. Let $\ell_v^* := \sib(\ell_t^*) \in \Leaves_T(v)$, so $C_{vt} := \{\ell_v^*, \ell_t^*\}$ is a cherry in $T$.
+
+We apply two consecutive restrictions:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item First restrict $u := \varepsilon_u$ to obtain $T_{19} := T'_u$. Neither $\ell_v^*$ nor $\ell_t^*$ lies in $E_u$ (each is the unique sibling of the other, and neither is a $u$-leaf). Hence both survive, and by Lemma~\ref{lem:origin}(v) their images form a cherry $C'_{vt}$ in $T_{19}$. By Proposition~\ref{prop:f8}(ii), $c_{T_{19}}(v) = c_{T_{19}}(w) = 2$ and all four leaves of $\{v,w\}$ in $T_{19}$ have absorption value $\varepsilon_u$.
+  \item Next restrict $w := 1 - \varepsilon_u$ in $T_{19}$ to obtain $T_{17} := \restr(T_{19}, [w \mapsto 1 - \varepsilon_u])$. Since $F_8|_{w=1} = K_7$ (when $\varepsilon_u = 0$) and $F_8^d|_{w=0} = K_7$ (when $\varepsilon_u = 1$), $T_{17}$ computes $K_7(v, Y, Z)$. By Proposition~\ref{prop:k7} and Lemma~\ref{lem:origin}(iii),
+  \[
+    17 = L(K_7) \le |T_{17}| \le |T_{19}| - c_{T_{19}}(w) = 19 - 2 = 17.
+  \]
+  Thus $|T_{17}| = 17$ and the restriction is tight with respect to $\Leaves_{T_{19}}(w)$: every non-$w$ leaf of $T_{19}$ survives in $T_{17}$. In particular, $c_{T_{17}}(v) = 2$, and by Lemma~\ref{lem:origin}(v) the cherry $C'_{vt}$ persists as a cherry $C''_{vt} = \{r_v, r_t\}$ in $T_{17}$.
+\end{enumerate}
+
+Now consider $c_{T_{17}}(t) \ge 1$ (since $t \in Y \cup Z$ is essential in $K_7$):
+\begin{itemize}[leftmargin=2em]
+  \item If $c_{T_{17}}(t) = 1$, then by Lemma~\ref{lem:k7-single}(ii) applied to $T_{17}$, the other majority block in $\{Y, Z\}$ not containing $t$ must have at least $10$ leaves in $T_{17}$. However, by Lemma~\ref{lem:origin}(ii) leaf counts never increase under restriction, whereas in $T$ every block has at most $9$ leaves, contradiction.
+  \item If $c_{T_{17}}(t) \ge 2$, restrict $t := \varepsilon_{T_{17}}(r_t)$ in $T_{17}$. This eliminates all $c_{T_{17}}(t) \ge 2$ leaves of $t$ together with the sibling leaf $r_v \in \Leaves_{T_{17}}(v)$, yielding a formula $T''$ computing $J_6$ or $J_6^d$ (with $v$ as the isolated first slot) of size at most $17 - 2 - 1 = 14$ and with $c_{T''}(v) \le 2 - 1 = 1$ (hence $c_{T''}(v) = 1$). This contradicts Lemma~\ref{lem:ladder}(iii)(a), which requires $|T''| \ge 15$.
+\end{itemize}
+This eliminates Distributions~II and~III.
+
+\medskip
+\noindent\textbf{Step 3: Eliminating Distribution I ($X = (3,3,3)$, $Y = (3,3,3)$, $Z = (2,2,2)$).}
+We first establish the complete internal structure of any $(3,3,3)$ block.
+
+\begin{claim}[Internal Three-Leaf Decomposition of a $(3,3,3)$ Block]
+\label{clm:333-triples}
+Let $B = (u, v, w)$ be a block with $c_T(u) = c_T(v) = c_T(w) = 3$ (i.e., $B = X$ or $B = Y$). Then $\Leaves_T(B)$ is partitioned by three disjoint $3$-leaf subtrees of $T$, each containing exactly one leaf of $u$, one leaf of $v$, and one leaf of $w$.
+\end{claim}
+
+\begin{proof}[Proof of Claim~\ref{clm:333-triples}]
+For each $x \in \{u,v,w\}$, applying Proposition~\ref{prop:f8}(ii) to the tight $19$-leaf formula $T'_x = \restr(T, [x \mapsto \varepsilon_x])$ shows that the two block-mates of $x$ drop from multiplicity $3$ to $2$. Hence the two single-leaf siblings of the two majority-absorption $x$-leaves must consist of exactly one leaf from each of the two block-mates of $x$. For each ordered pair of distinct $x, y \in \{u,v,w\}$, let $p_{x\to y} \in \Leaves_T(x)$ be the majority-absorption $x$-leaf whose sibling $s_{x\to y} := \sib(p_{x\to y})$ belongs to $\Leaves_T(y)$, and let $p_{x,\min} \in \Leaves_T(x)$ be the unique minority-absorption $x$-leaf. Thus $\Leaves_T(x) = \{p_{x\to y}, p_{x\to z}, p_{x,\min}\}$ where $\{x,y,z\} = \{u,v,w\}$.
+
+\emph{Subclaim A: For any distinct $x, y \in \{u,v,w\}$, $s_{x\to y} = p_{y\to x}$ (so $\{p_{x\to y}, p_{y\to x}\}$ is a majority--majority cherry).}
+Let $z$ be the third variable of $B$. We have $s_{x\to y} \in \Leaves_T(y) = \{p_{y\to x}, p_{y\to z}, p_{y,\min}\}$. It cannot equal $p_{y\to z}$, for then $\sib(p_{y\to z}) = p_{x\to y} \in \Leaves_T(x)$, contradicting $s_{y\to z} \in \Leaves_T(z)$. Suppose for contradiction that $s_{x\to y} = p_{y,\min}$. Then symmetrically $s_{y\to x}$ cannot equal $p_{x\to z}$ (same reason) and cannot equal $p_{x\to y}$ (whose sibling is $p_{y,\min} \neq p_{y\to x}$), forcing $s_{y\to x} = p_{x,\min}$. Thus $M_1 := \{p_{x\to y}, p_{y,\min}\}$ and $M_2 := \{p_{y\to x}, p_{x,\min}\}$ are two disjoint cherries in $T$.
+
+Now consider the tight restriction $T'_z = \restr(T, [z \mapsto \varepsilon_z])$ with deleted set $E_z = \Leaves_T(z) \cup \{s_{z\to x}, s_{z\to y}\}$. None of the four leaves in $M_1 \cup M_2$ lies in $\Leaves_T(z)$, nor can any of them equal $s_{z\to x}$ or $s_{z\to y}$ (since each of the four has its unique sibling in $\{x, y\}$, not in $\Leaves_T(z)$). Therefore both cherries $M_1$ and $M_2$ survive completely in $T'_z$. By Lemma~\ref{lem:origin}(v), the images $q_1, q_2 \in \Leaves_{T'_z}(x)$ of $p_{x\to y}$ and $p_{x,\min}$ preserve their original absorption values:
+\[
+  \varepsilon_{T'_z}(q_1) = \varepsilon_T(p_{x\to y}) = \varepsilon_x \neq 1 - \varepsilon_x = \varepsilon_T(p_{x,\min}) = \varepsilon_{T'_z}(q_2).
+\]
+This contradicts Proposition~\ref{prop:f8}(ii), which requires all surviving $x$-leaves in $T'_z$ to share the same absorption value $\varepsilon_z$. This proves Subclaim~A.
+
+By Subclaim~A, the $6$ majority-absorption leaves of $B$ pair into three disjoint cherries:
+\[
+  C_{uv} := \{p_{u\to v}, p_{v\to u}\}, \qquad
+  C_{uw} := \{p_{u\to w}, p_{w\to u}\}, \qquad
+  C_{vw} := \{p_{v\to w}, p_{w\to v}\},
+\]
+and the tight deleted sets for $v$ and $w$ are explicitly
+\[
+  E_v = \Leaves_T(v) \cup \{p_{u\to v}, p_{w\to v}\}, \qquad
+  E_w = \Leaves_T(w) \cup \{p_{u\to w}, p_{v\to w}\}.
+\]
+
+\emph{Subclaim B: The sibling subtree $S_T(p_{u,\min})$ is precisely the cherry $C_{vw}$.}
+Consider the tight restriction $T'_v = \restr(T, [v \mapsto \varepsilon_v])$. Both leaves of $C_{uw}$ lie outside $E_v$ and therefore survive; by Lemma~\ref{lem:origin}(v), the image $q_{u\to w}$ of $p_{u\to w}$ retains absorption value $\varepsilon_{T'_v}(q_{u\to w}) = \varepsilon_u$. The leaf $p_{u,\min}$ also lies outside $E_v$ and survives as $q_{u,\min}$ in $T'_v$. If $p_{u,\min}$ were \emph{unexposed} under $[v \mapsto \varepsilon_v]$, then Lemma~\ref{lem:origin}(iv) would give $\varepsilon_{T'_v}(q_{u,\min}) = \varepsilon_T(p_{u,\min}) = 1 - \varepsilon_u \neq \varepsilon_{T'_v}(q_{u\to w})$, contradicting Proposition~\ref{prop:f8}(ii). Hence $p_{u,\min}$ is exposed under $[v \mapsto \varepsilon_v]$, i.e., $S_T(p_{u,\min})$ collapses to a constant under $[v \mapsto \varepsilon_v]$. By Lemma~\ref{lem:origin}(iii), no leaf of $S_T(p_{u,\min})$ survives in $T'_v$, so $\Leaves(S_T(p_{u,\min})) \subseteq E_v$.
+
+By the exact same argument with $[w \mapsto \varepsilon_w]$ (using survival of $C_{uv}$), we obtain $\Leaves(S_T(p_{u,\min})) \subseteq E_w$. Taking the intersection yields
+\[
+  \varnothing \neq \Leaves(S_T(p_{u,\min})) \subseteq E_v \cap E_w = \{p_{v\to w}, p_{w\to v}\} = \Leaves(C_{vw}).
+\]
+Since $p_{v\to w}$ and $p_{w\to v}$ form a cherry in $T$, neither can be the single-leaf sibling of $p_{u,\min}$; hence $\Leaves(S_T(p_{u,\min})) = \{p_{v\to w}, p_{w\to v}\}$, meaning $S_T(p_{u,\min}) = C_{vw}$. Consequently, the parent subtree of $p_{u,\min}$ is a $3$-leaf subtree with leaf set $\{p_{u,\min}, p_{v\to w}, p_{w\to v}\}$.
+
+Applying Subclaim~B symmetrically to $p_{v,\min}$ and $p_{w,\min}$ gives three disjoint $3$-leaf subtrees $\{p_{u,\min}, p_{v\to w}, p_{w\to v}\}$, $\{p_{v,\min}, p_{u\to w}, p_{w\to u}\}$, and $\{p_{w,\min}, p_{u\to v}, p_{v\to u}\}$ partitioning $\Leaves_T(B)$.
+\end{proof}
+
+Applying Claim~\ref{clm:333-triples} to both $X$ and $Y$ partitions the $18$ leaves of $\Leaves_T(X \cup Y)$ into six pairwise disjoint $3$-leaf subtrees $T|_{w_1}, \dots, T|_{w_6}$ (all free of $Z$).
+
+We now examine the $6$ leaves of $Z = (2,2,2)$. For any $p \in \Leaves_T(Z)$ (say $p \in \Leaves_T(z_1)$), $S_T(p)$ contains no $z_1$-leaf by Lemma~\ref{lem:subbotovskaya}(i). Nor can $S_T(p)$ contain a $z_2$-leaf (or $z_3$-leaf): otherwise restricting $z_1 := \varepsilon_T(p)$ eliminates both $z_1$-leaves and all of $S_T(p)$, yielding a formula $T'$ for $F_8(z_2, z_3, X, Y)$ or $F_8^d(z_2, z_3, X, Y)$ of size at most $24 - 2 - 1 = 21$ with $c_{T'}(z_2) \le 1$, contradicting Proposition~\ref{prop:f8}(i) (which requires $|T'| \ge 22$). Thus $\Leaves(S_T(p)) \cap \Leaves_T(Z) = \varnothing$ for every $p \in \Leaves_T(Z)$. By Lemma~\ref{lem:block-disjoint}, the six sibling subtrees $\{S_T(p) : p \in \Leaves_T(Z)\}$ are pairwise disjoint subsets of $\bigsqcup_{r=1}^6 \Leaves(T|_{w_r})$.
+
+For each $p \in \Leaves_T(Z)$, pick any leaf $r \in \Leaves(S_T(p))$; then $r \in \Leaves(T|_{w_j})$ for some $j \in \{1,\dots,6\}$, so $\sib(p)$ and $w_j$ share the common descendant $r$ and are therefore comparable. We cannot have $w_j \prec \sib(p)$, for writing $p = \pi d$ gives $w_j \preceq \pi \prec p$, forcing $p \in \Leaves(T|_{w_j})$, impossible because $T|_{w_j}$ contains no $Z$-leaf. Thus $\sib(p) \preceq w_j$, whence $\Leaves(T|_{w_j}) \subseteq \Leaves(S_T(p))$ and $|S_T(p)| \ge 3$. Since the six sibling subtrees are pairwise disjoint inside the $18$-leaf set $\Leaves_T(X \cup Y)$, every $p \in \Leaves_T(Z)$ must satisfy $|S_T(p)| = 3$, and $\{S_T(p) : p \in \Leaves_T(Z)\}$ is in exact bijection with $\{T|_{w_1}, \dots, T|_{w_6}\}$.
+
+Next, for each $k \in \{1,2,3\}$, the two leaves $p_{k,1}, p_{k,2}$ of $z_k$ must have \emph{opposite} absorption values: if $\varepsilon_T(p_{k,1}) = \varepsilon_T(p_{k,2}) = \varepsilon$, then Lemma~\ref{lem:subbotovskaya}(iii) would give
+\[
+  19 = L(F_8) \le 24 - 2 - |S_T(p_{k,1})| - |S_T(p_{k,2})| = 24 - 2 - 3 - 3 = 16,
+\]
+contradiction. Without loss of generality, let $\varepsilon_T(p_{1,1}) = 0$ and $\varepsilon_T(p_{1,2}) = 1$.
+
+Finally, restrict $z_1 := 0$ to obtain $T' := \restr(T, [z_1 \mapsto 0])$, which computes $F_8(z_2, z_3, X, Y)$. By Lemma~\ref{lem:subbotovskaya}(iii),
+\[
+  19 = L(F_8) \le |T'| \le 24 - c_T(z_1) - |S_T(p_{1,1})| = 24 - 2 - 3 = 19,
+\]
+so $|T'| = 19$ and the restriction is tight with respect to $D := \{p_{1,1}, p_{1,2}\} \sqcup \Leaves(S_T(p_{1,1}))$. Consider the two $z_2$-leaves $p_{2,1}, p_{2,2}$ and their sibling subtrees $S_T(p_{2,1}), S_T(p_{2,2})$. Because the six sibling subtrees $\{S_T(p) : p \in \Leaves_T(Z)\}$ are pairwise disjoint and free of $Z$, every leaf in $\{p_{2,1}, p_{2,2}\} \cup \Leaves(S_T(p_{2,1})) \cup \Leaves(S_T(p_{2,2}))$ lies outside $D$ and therefore survives in $T'$. By Lemma~\ref{lem:origin}(iii), neither $S_T(p_{2,1})$ nor $S_T(p_{2,2})$ collapses to a constant under $[z_1 \mapsto 0]$, so both $p_{2,1}$ and $p_{2,2}$ are \emph{unexposed}. By Lemma~\ref{lem:origin}(iv), their images $q_{2,1}, q_{2,2} \in \Leaves_{T'}(z_2)$ preserve their opposite absorption values:
+\[
+  \varepsilon_{T'}(q_{2,1}) = \varepsilon_T(p_{2,1}) \neq \varepsilon_T(p_{2,2}) = \varepsilon_{T'}(q_{2,2}).
+\]
+This directly contradicts Proposition~\ref{prop:f8}(ii), which requires both $z_2$-leaves in the $19$-leaf formula $T'$ for $F_8$ to have absorption value $0$.
+
+Thus $s = 24$ is impossible, proving $L(R) = 25$.
+
+\medskip
+\noindent\textbf{Step 4: Lifting to the infinite read-once family.}
+For any $m \ge 1$ and any read-once De Morgan function $h_m$ depending essentially on all $m$ variables, Lemma~\ref{lem:projection} yields $L(\widetilde{H}_{9m}) = L(R \comp h_m) = 25m = L(\Maj)^2 L(h_m)$. Since $\Adv(\Maj)^2 = 4$~\cite{ReichardtSpalek2012} and $\Adv(h_m)^2 = m$, multiplicativity~\eqref{eq:adv-mult} gives $\Adv(\widetilde{H}_{9m})^2 = 16m$, hence $L(\widetilde{H}_{9m}) / \Adv(\widetilde{H}_{9m})^2 = (5/4)^2 = 25/16$.
+\end{proof}
+
+\section{Concluding Remarks and Machine-Checked Formalization}
+\label{sec:concluding}
+
+\subsection{Iterated Majority Conjecture}
+
+The exact results $L(\Maj) = 5$ and $L(\Maj \comp \Maj) = 25$ naturally raise the question of whether De Morgan formula size remains strictly multiplicative for arbitrary iteration depths:
+\[
+  L(\Maj^{\comp k}) \stackrel{?}{=} 5^k \qquad (k \ge 1).
+\]
+Since $\Adv(\Maj^{\comp k})^2 = 4^k$ on $n = 3^k$ variables, a positive resolution would give an explicit polynomial separation $L(f) = \Adv(f)^{\log_2 5}$ (with ratio $L(\Maj^{\comp k})/\Adv(\Maj^{\comp k})^2 = (5/4)^k = n^{\log_3(5/4)}$) between De Morgan formula size and the squared general adversary bound, moving well beyond both the adversary bound $4^k$~\cite{LaplanteLeeSzegedy2006} and Ueno's monotone lower bound $4^k + \frac{13}{36}(8/3)^k$~\cite{Ueno2012}. Notably, our proof of $L(\Maj \comp \Maj) = 25$ relies only on structural rigidity of optimal small formulas under single-variable restrictions rather than on spectral or communication-matrix bounds; extending this absorption-and-subtree rigidity to $k = 3$ ($L(\Maj^{\comp 3}) = 125$?) is an intriguing combinatorial challenge.
+
+\subsection{Standalone Lean~4 Formalization}
+
+All main formula-size theorems, the exact binary-gate depth theorem for $\Maj \comp \IP$, and the Lean versions of the combinatorial lemmas used in their proofs in Sections~\ref{sec:prelim}--\ref{sec:maj-maj} have been formalized and verified in pure Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}) without Mathlib or any external libraries. External theorems cited for context---the general adversary lower bound~\eqref{eq:adv-lower}~\cite{HoyerLeeSpalek2007}, its exact values and multiplicativity~\cite{ReichardtSpalek2012,Reichardt2009,Reichardt2011}, and the Karchmer--Wigderson depth equivalence~\cite{KarchmerWigderson1990}---are not formalized in Lean. The accompanying repository organizes the formalization into eight modules corresponding directly to the structure of this paper:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{Defs.lean} and \texttt{Symmetry.lean}: standard formulas, size, depth, $L(f)$, $L^*(f)$, NPN/duality symmetries, single-subset projection lower bound (Lemma~\ref{lem:disjoint-proj}(i)), and Lemma~\ref{lem:projection}.
+  \item \texttt{Positions.lean}: tree positions, syntactic restriction, origin map, Lemmas~\ref{lem:origin}, \ref{lem:exposed}, \ref{lem:subbotovskaya}, \ref{lem:ancestor-chain}, and~\ref{lem:block-disjoint}.
+  \item \texttt{Ladder.lean}: Corollary~\ref{cor:maj3-single}, Proposition~\ref{prop:base-sizes}, Lemma~\ref{lem:ladder}, and Lemma~\ref{lem:j6-triples}.
+  \item \texttt{XorMaj.lean}: Lemma~\ref{lem:q4-rigidity}, Proposition~\ref{prop:m5}, Theorem~\ref{thm:maj-xor} (formula-size parts), and Corollary~\ref{cor:maj-ip4} ($L(\Maj\comp\IP) = 40$ and $d(\Maj\comp\IP) = 6$).
+  \item \texttt{PropAB.lean}: Lemma~\ref{lem:k7-single}, Proposition~\ref{prop:k7}, and Proposition~\ref{prop:f8}.
+  \item \texttt{MajMaj.lean} and \texttt{MainTheorems.lean}: Theorem~\ref{thm:maj-maj} (formula-size parts) and top-level theorem exports.
+  \item \texttt{Audit.lean}: kernel axiom audit confirming via \texttt{\#print axioms} that all $28$ exported theorems compile with zero \texttt{sorry} and depend exclusively on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

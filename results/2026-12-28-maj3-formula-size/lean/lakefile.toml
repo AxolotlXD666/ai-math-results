@@ -1,0 +1,6 @@
+name = "maj3-formula-size"
+version = "0.1.0"
+defaultTargets = ["Maj3FormulaSize"]
+
+[[lean_lib]]
+name = "Maj3FormulaSize"
