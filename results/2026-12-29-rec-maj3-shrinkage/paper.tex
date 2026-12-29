@@ -48,7 +48,7 @@
 \newcommand{\Prb}{\Pr}
 
 \title{\textbf{Super-Spectral Exponential De Morgan Formula Lower Bounds for Balanced Recursive Majority-of-3 via Closed Block-Restriction Shrinkage}}
-\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon and Gemini Neon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
 \date{December 2026}
 
 \begin{document}
@@ -57,10 +57,11 @@
 
 \begin{abstract}
 Let $L(f)$ and $L_m(f)$ denote the minimum leaf size of a De Morgan formula and a monotone formula, respectively, computing a non-constant Boolean function $f$.
-We introduce a block-restriction shrinkage method closed on a five-type family of three-variable block distributions and prove that $L(f \diamond \MAJ) \ge \frac{9}{2} L(f)$ for every non-constant $f$, and $L_m(f \diamond \MAJ) \ge \frac{9}{2} L_m(f)$ when $f$ is monotone.
+Using a tailored conditional block-restriction shrinkage analysis closed on a five-type family of three-variable block distributions, we prove that $L(f \diamond \MAJ) \ge \frac{9}{2} L(f)$ for every non-constant $f$, and $L_m(f \diamond \MAJ) \ge \frac{9}{2} L_m(f)$ when $f$ is monotone.
+In the Karchmer--Raz--Wigderson (KRW) composition framework, this establishes a multiplicative composition lower bound for inner function $\MAJ$ achieving $9/10$ of the optimal factor $L(\MAJ) = 5$.
 We also show that the underlying $2/9$ shrinkage constant is exact.
-Iterating this bound for the $h$-level balanced recursive majority-of-3 function $\BRecMAJ^h$ gives $L(\BRecMAJ^h) \ge 5(9/2)^{h-1}$ for all $h \ge 1$, breaking the $4^h$ quantum adversary spectral barrier exponentially and separating Karchmer--Wigderson depth from $2h$.
-Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3} are formalized in Lean~4; Theorem~\ref{thm:sharpness}(2) and~(3) and Section~\ref{sec:ueno} (auditing Ueno, STACS~2009) are proved here and checked by \texttt{verify.py}.
+Iterating this bound for the $h$-level balanced recursive majority-of-3 function $\BRecMAJ^h$ gives $L(\BRecMAJ^h) \ge 5(9/2)^{h-1}$ for all $h \ge 1$, breaking the $4^h$ quantum adversary spectral barrier exponentially and separating Karchmer--Wigderson depth from the spectral depth barrier $2h$.
+Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3} are formalized in Lean~4; Theorem~\ref{thm:sharpness}(2)--(3) and the full $96$-transition table in Appendix~\ref{app:transitions} are proved here and cross-checked by \texttt{verify.py}.
 \end{abstract}
 
 \section{Introduction}
@@ -96,17 +97,19 @@ In the opposite direction, substituting the optimal $5$-leaf formula for $\MAJ$ 
   L(\BRecMAJ^h) \le L_m(\BRecMAJ^h) \le 5^h = N^{\log_3 5} \approx N^{1.46497}.
 \]
 Although the single-level ratio $L(\MAJ)/\Adv(\MAJ)^2 = 5/4$ strictly exceeds $1$, a super-spectral gap at height $1$ does not automatically persist exponentially under iteration.
-For instance, three-variable parity satisfies $L(\PARITY_3) = 10 > 9 = \Adv(\PARITY_3)^2$, yet Yablonskii \cite{Yablonskii1954} proved that $L(\PARITY_9) \le 88 < 100$ for $\PARITY_9 = \PARITY_3 \diamond \PARITY_3$, and asymptotically $L(\PARITY_{3^h}) = \Theta(9^h)$, so the super-spectral ratio collapses back to the spectral base $9$.
+For instance, three-variable parity satisfies $L(\PARITY_3) = 10 > 9 = \Adv(\PARITY_3)^2$, yet classical upper and lower bounds of Yablonskii \cite{Yablonskii1954} and Khrapchenko \cite{Khrapchenko1971} give $n^2 \le L(\PARITY_n) \le \frac{9}{8}n^2$ for all $n$ (and hence $L(\PARITY_{3^h}) = \Theta(9^h)$), so the super-spectral ratio collapses back to the spectral base $9$.
 Determining whether $L(\BRecMAJ^h)$ and $L_m(\BRecMAJ^h)$ grow with an exponential base strictly greater than $4$ has therefore remained a natural open problem.
 
-Prior work on $\BRecMAJ^h$ focused on monotone submatrices of the Karchmer--Wigderson communication game or on exact analysis at small heights.
-Ueno \cite{Ueno2012} strengthened the fractional-cover linear program of Karchmer, Kushilevitz, and Nisan \cite{KarchmerKushilevitzNisan1995} with clique and rank constraints on a $3^h \times 3^h$ monotone submatrix $S_h^{\mathrm{mon}}$, claiming $L_m(\BRecMAJ^2) \ge 20$ and $L_m(\BRecMAJ^h) \ge 4^h + \frac{13}{36}(8/3)^h = (1 + o(1))4^h$.
-This bound remains asymptotically stuck at the spectral base $4$, and Ueno explicitly left the general non-monotone De Morgan case open because minterms and maxterms no longer share singleton intersections in the non-monotone game.
-Moreover, as we show in Section~\ref{sec:ueno}, the submatrix $S_2^{\mathrm{mon}}$ itself admits a $24$-leaf protocol (strictly below the true formula size $25$), and equation~(6.2) of the STACS~2009 conference version \cite{Ueno2012} violates dual feasibility for every $h \ge 3$.
+\paragraph*{Related work and KRW context.}
+The behaviour of formula size and depth under composition $f \diamond g$ is central to the Karchmer--Raz--Wigderson (KRW) composition conjecture \cite{KarchmerRazWigderson1995}.
+Major advances toward KRW have proceeded via information complexity for universal relations \cite{GavinskyMeirWeinsteinWigderson2014}, communication complexity for parity inner functions \cite{DinurMeir2018}, and shrinkage under tailored random projections \cite{FilmusMeirTal2021}, which proves a KRW-type bound when the inner function has a tight unweighted adversary (Khrapchenko) bound.
+In contrast, $\MAJ$ is a canonical inner function whose formula size $5$ strictly exceeds its squared adversary bound $4$, so neither unweighted adversary bounds nor general quantum adversary bounds can recover the full composition factor.
+For $\BRecMAJ^h$ specifically, Ueno \cite{Ueno2012} strengthened the fractional-cover linear program of Karchmer, Kushilevitz, and Nisan \cite{KarchmerKushilevitzNisan1995} with clique and rank constraints on a $3^h \times 3^h$ monotone submatrix $S_h^{\mathrm{mon}}$, obtaining $L_m(\BRecMAJ^2) \ge 20$ and $L_m(\BRecMAJ^h) \ge 4^h + \frac{13}{36}(8/3)^h = (1 + o(1))4^h$.
+This monotone bound remains asymptotically stuck at the spectral base $4$, and Ueno \cite{Ueno2012,Ueno2012COCOON} explicitly left the general non-monotone De Morgan case open while noting that $4^h$ remained the best known general lower bound for $\BRecMAJ^h$.
 
-We resolve the exponential separation problem for all heights $h$ and for general non-monotone De Morgan formulas by a different mechanism: conditional shrinkage under a balanced block restriction.
-Whereas Subbotovskaya \cite{Subbotovskaya1961} and H{\aa}stad \cite{Hastad1998} analyze independent single-bit random restrictions, we restrict each three-variable block $B_i = \{x_{i,0}, x_{i,1}, x_{i,2}\}$ according to the uniform balanced distribution $\FULL$, which chooses one variable uniformly at random to remain free and assigns opposite constants $\{0,1\}$ to the other two variables.
-Every outcome in $\FULL$ projects $\MAJ(B_i)$ exactly to the identity function on its unique surviving variable.
+We resolve the exponential separation problem for all heights $h$ and for general non-monotone De Morgan formulas by a tailored conditional block-restriction shrinkage analysis in the lineage of Subbotovskaya \cite{Subbotovskaya1961}, H{\aa}stad \cite{Hastad1998}, and random-projection shrinkage \cite{FilmusMeirTal2021}.
+Whereas classical random restrictions act independently on single bits, we restrict each three-variable block $B_i = \{x_{i,0}, x_{i,1}, x_{i,2}\}$ according to the uniform balanced distribution $\FULL$, which chooses one variable uniformly at random to remain free and assigns opposite constants $\{0,1\}$ to the other two variables.
+Every outcome in $\FULL$ projects $\MAJ(B_i)$ pointwise to the identity function on its unique surviving variable.
 Peeling a leaf literal at the root of a locally minimal formula and conditioning on the non-absorbing event breaks uniformity within that block.
 Our key observation is that when we track this conditioning inductively down the formula tree, all reachable block distributions close inside a finite family $\mathcal{D}_5$ of just five types.
 Across this entire closed family, locally minimal formulas of size at least $2$ obey a universal $1/4$ expected leaf shrinkage bound, which sharpens in one step at the top-level product distribution $\FULL^n$ to an exact $2/9$ shrinkage bound.
@@ -134,7 +137,7 @@ Furthermore, if $f$ is non-constant and monotone, then the monotone formula size
 \end{theorem}
 
 The constant $2/9$ in the shrinkage lemma behind Theorem~\ref{thm:composition} is not an artifact of our analysis.
-Our second theorem constructs explicit read-once monotone formulas showing that $2/9$ is sharp for single-level balanced block restrictions, and that $(2/9)^h$ is the exact asymptotic limit for top-down nested balanced projections across all heights $h$.
+Our second theorem constructs explicit read-once monotone formulas showing that $2/9$ is sharp for single-level balanced block restrictions, and that $(2/9)^h$ is the exact asymptotic limit for pure syntactic shrinkage under the top-down nested balanced projections $\FULL_{\mathrm{top}}^{\otimes h}$ across all heights $h$.
 
 \begin{theorem}[Sharpness of the $2/9$ shrinkage constant and multi-level limit]
 \label{thm:sharpness}
@@ -165,7 +168,7 @@ Let $\restr(T,\rho)$ denote the syntactic constant-propagation restriction of a 
 \end{enumerate}
 \end{theorem}
 
-Applying Theorem~\ref{thm:composition} inductively to $\BRecMAJ^h$ yields an unconditional exponential separation between De Morgan formula size and the generalized quantum adversary spectral bound $4^h$, together with a super-linear separation in formula depth $d(f) = \DKW(f)$.
+Applying Theorem~\ref{thm:composition} inductively to $\BRecMAJ^h$ yields an unconditional exponential separation between De Morgan formula size and the generalized quantum adversary spectral bound $4^h$, together with a super-linear separation between formula depth $d(f) = \DKW(f)$ and the spectral depth barrier $2h = \log_2 \Adv(\BRecMAJ^h)^2$ (compared with the elementary recursive depth upper bound $3h$).
 
 \begin{theorem}[Super-spectral exponential lower bounds for $\BRecMAJ^h$]
 \label{thm:brecmaj3}
@@ -191,27 +194,17 @@ Let $d(f)$ denote the minimum binary gate depth of a De Morgan formula computing
   \[
     \frac{L(\BRecMAJ^h)}{\Adv(\BRecMAJ^h)^2} = \Omega\bigl((9/8)^h\bigr) = \Omega\bigl(N^{\log_3(9/8)}\bigr),
   \]
-  and the depth gain satisfies $d(\BRecMAJ^h) - 2h = \Omega\bigl((\log_2(9/2) - 2)h\bigr)$.
-  \item Assuming $L(\BRecMAJ^2) \ge 25$ (as established by the exact two-level value $L(\BRecMAJ^2) = 25$), we obtain for every $h \ge 2$ the sharpened bound
-  \[
-    L(\BRecMAJ^h) \ge 25 \cdot \left(\frac{9}{2}\right)^{h-2} = \frac{100}{81}\left(\frac{9}{2}\right)^h,
-  \]
-  which yields the concrete lower bounds
-  \[
-    L(\BRecMAJ^3) \ge 113,\;
-    L(\BRecMAJ^4) \ge 509,\;
-    L(\BRecMAJ^5) \ge 2291.
-  \]
+  and the depth gain over the spectral depth barrier $2h$ satisfies $d(\BRecMAJ^h) - 2h = \Omega\bigl((\log_2(9/2) - 2)h\bigr)$.
 \end{enumerate}
 \end{theorem}
 
 \paragraph*{Organization.}
 In Section~\ref{sec:prelim} we recall De Morgan formulas, syntactic constant-propagation restrictions, and Subbotovskaya local minimality, and prove that minimum-size formulas are locally minimal.
-In Section~\ref{sec:block-dist} we define the closed five-type family $\mathcal{D}_5$ of block distributions, verify closure and exact peeling budgets across all $96$ transitions, and establish tight bounds for two-leaf cherries.
+In Section~\ref{sec:block-dist} we define the closed five-type family $\mathcal{D}_5$ of block distributions, verify closure and exact peeling budgets across all $96$ transitions (enumerated in full in Appendix~\ref{app:transitions}), and establish tight bounds for two-leaf cherries.
 In Section~\ref{sec:shrinkage} we prove the universal $1/4$ shrinkage lemma on $\mathcal{D}_5$, deduce the $2/9$ shrinkage lemma on $\FULL^n$, and prove Theorem~\ref{thm:composition}.
 In Section~\ref{sec:sharpness} we prove Theorem~\ref{thm:sharpness} and contrast top-down nested restrictions with bottom-up sequential restrictions.
-In Section~\ref{sec:brecmaj3} we prove Theorem~\ref{thm:brecmaj3}, tabulate the numerical bounds for $h = 1$ to $10$, and audit Ueno's monotone submatrix method from the STACS~2009 conference version \cite{Ueno2012}.
-Finally, Section~\ref{sec:formalization} documents the Lean~4 formalization and the independent rational-arithmetic verification script \texttt{verify.py}.
+In Section~\ref{sec:brecmaj3} we prove Theorem~\ref{thm:brecmaj3}, tabulate the numerical bounds for $h = 1$ to $10$, and discuss the scope and limitations of the method in comparison with prior work.
+Finally, Section~\ref{sec:formalization} documents the Lean~4 formalization and the independent rational-arithmetic verification script \texttt{verify.py}, and Appendix~\ref{app:transitions} lists all $96$ peeling transitions explicitly.
 
 \paragraph*{Conventions and notation.}
 Throughout the paper, $\mathbb{N} = \{0, 1, 2, \dots\}$ denotes the non-negative integers.
@@ -608,7 +601,7 @@ Let $T$ be a minimum-size De Morgan formula computing $f \diamond \MAJ$, so that
 
 We first verify that $|T| \ge 2$.
 If $|T| = 1$, then $T = (v,\sigma)$ for a single variable $v = (i,x)$, so flipping $v$ flips $[T]$ on every input.
-However, if we set the other two variables in block $i$ to $0$, then flipping $v$ leaves $\MAJ(B_i) = 0$ unchanged and hence leaves $f \diamond \MAJ$ unchanged, a contradiction.
+However, if we set the other two variables in block $i$ to $0$, then $\MAJ(v, 0, 0) = 0$ identically for both $v \in \{0,1\}$, so flipping $v$ leaves $\MAJ(B_i)$ and hence $f \diamond \MAJ$ unchanged, a contradiction.
 
 By Lemma~\ref{lem:localmin}, $T$ is locally minimal, so Lemma~\ref{lem:shrink-29} gives
 \[
@@ -685,18 +678,19 @@ Thus no purely syntactic shrinkage theorem for $\FULL_{\mathrm{top}}^{\otimes h}
 \label{rem:sequential}
 It is instructive to compare $\FULL_{\mathrm{top}}^{\otimes h}$ with the \emph{bottom-up sequential} restriction, which at $h = 2$ first applies independent $\FULL$ restrictions to the three bottom blocks (leaving $3$ free variables) and then applies a second $\FULL$ restriction to those three surviving variables.
 Exact rational computation in \texttt{verify.py} shows that under this bottom-up sequential distribution, $\E_{\mathrm{seq}}[|\restr(A^{(2)},\rho)|_0] = 8/27 < 4/9$; even after replacing the first child by its dual $A^*(u,v,w) := u \wedge (v \vee w)$ to form $A(A^*, A, A)$, the sequential expectation is $32/81 < 36/81 = 4/9$.
-Whether a bottom-up sequential analysis, or a hybrid argument incorporating semantic properties of $\MAJ$, can push the exponential base above $9/2$ toward $5$ remains an open direction.
+One must exercise caution when interpreting this contrast: any restriction family used directly in the proof of Theorem~\ref{thm:composition} must project $f \diamond \MAJ$ pointwise to $f$, whereas the faster syntactic shrinkage of $A^{(2)}$ under sequential restrictions is partly driven by outcomes that collapse $A^{(2)}$ to a constant.
+Whether a refined multi-level analysis that respects pointwise projection can push the exponential base above $9/2$ toward $5$ remains open.
 \end{remark}
 
-\section{Exponential lower bounds for \texorpdfstring{$\BRecMAJ^h$}{BRecMAJ3\textasciicircum h} and audit of Ueno's method}
+\section{Exponential lower bounds for \texorpdfstring{$\BRecMAJ^h$}{BRecMAJ3\textasciicircum h} and limitations}
 \label{sec:brecmaj3}
 
-We now apply Theorem~\ref{thm:composition} to $\BRecMAJ^h$ to prove Theorem~\ref{thm:brecmaj3}, tabulate the resulting bounds for small heights, and explain why Ueno's monotone submatrix method cannot yield a comparable exponential separation.
+We now apply Theorem~\ref{thm:composition} to $\BRecMAJ^h$ to prove Theorem~\ref{thm:brecmaj3}, tabulate the resulting bounds for small heights, and discuss the scope and limitations of the method in comparison with prior work.
 
 \subsection{Proof of Theorem~\ref{thm:brecmaj3}}
 \label{sec:proof-brecmaj3}
 
-We establish the three parts of Theorem~\ref{thm:brecmaj3} in order, using denominator-free integer inequalities so that each step matches the Lean~4 proof directly.
+We establish both parts of Theorem~\ref{thm:brecmaj3} using denominator-free integer inequalities so that each step matches the Lean~4 proof directly.
 
 \begin{proof}[Proof of Theorem~\ref{thm:brecmaj3}]
 \medskip\noindent\textbf{(1)}
@@ -740,91 +734,64 @@ Similarly, given $C \in \mathbb{N}$, setting $K = 2^C$ produces an integer $h$ w
   2^{2h + C} = 2^C \cdot 4^h < L(\BRecMAJ^h) \le 2^{d(\BRecMAJ^h)},
 \]
 whence $d(\BRecMAJ^h) > 2h + C$.
-The stated asymptotic rates follow directly from $L(\BRecMAJ^h) \ge \frac{10}{9}(9/2)^h$ and $d(\BRecMAJ^h) \ge \log_2 L(\BRecMAJ^h)$.
-
-\medskip\noindent\textbf{(3)}
-Assuming $L(\BRecMAJ^2) \ge 25$, induction on $h \ge 2$ using the recurrence $9\, L(\BRecMAJ^h) \le 2\, L(\BRecMAJ^{h+1})$ yields
-\begin{gather*}
-  25 \cdot 9^{h-2} \le 2^{h-2}\, L(\BRecMAJ^h), \\
-  \text{that is,}\qquad
-  L(\BRecMAJ^h) \ge 25 \cdot \left(\frac{9}{2}\right)^{h-2} = \frac{100}{81}\left(\frac{9}{2}\right)^h.
-\end{gather*}
-Iterating ceilings from $25$ yields
-\[
-  L(\BRecMAJ^3) \ge 113,
-  \quad
-  L(\BRecMAJ^4) \ge 509,
-  \quad
-  L(\BRecMAJ^5) \ge 2291. \qedhere
-\]
+The stated asymptotic rates follow directly from $L(\BRecMAJ^h) \ge \frac{10}{9}(9/2)^h$ and $d(\BRecMAJ^h) \ge \log_2 L(\BRecMAJ^h)$. \qedhere
 \end{proof}
 
-Table~\ref{tab:bounds} summarizes the numerical comparison between the spectral bound $4^h$, our lower bounds from Theorem~\ref{thm:brecmaj3}, the recursive upper bound $5^h$, and the resulting depth lower bounds for $h = 1$ to $10$.
+\begin{remark}[Conditional constant sharpening from height~$2$]
+\label{rem:from2}
+Theorem~\ref{thm:brecmaj3} is completely self-contained and uses only the elementary base value $L(\MAJ) = 5$.
+If one additionally supplies an external height-$2$ lower bound $L(\BRecMAJ^2) \ge 25$, then iterating $9\, L(\BRecMAJ^h) \le 2\, L(\BRecMAJ^{h+1})$ from $h = 2$ improves the leading constant from $5(9/2)^{h-1} = \frac{10}{9}(9/2)^h$ to $25(9/2)^{h-2} = \frac{100}{81}(9/2)^h$ (giving $L(\BRecMAJ^3) \ge 113$, $L(\BRecMAJ^4) \ge 509$, and $L(\BRecMAJ^5) \ge 2291$).
+Because $L(\BRecMAJ^2) = 25$ is not proved inside the present manuscript, this conditional sharpening is recorded only as a remark (though the implication $L(\BRecMAJ^2) \ge 25 \Rightarrow 25 \cdot 9^{h-2} \le 2^{h-2} L(\BRecMAJ^h)$ is also mechanized in Lean~4).
+\end{remark}
+
+Table~\ref{tab:bounds} summarizes the numerical comparison between the spectral bound $4^h$, our unconditional lower bound from Theorem~\ref{thm:brecmaj3}(1), the recursive upper bound $5^h$, and the resulting depth lower bounds against the spectral depth barrier $2h$ for $h = 1$ to $10$.
 
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}rrrrrrr@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
-$h$ & $N = 3^h$ & Spectral $4^h$ & Thm.~\ref{thm:brecmaj3}(1) & Thm.~\ref{thm:brecmaj3}(3) & Upper $5^h$ & Depth lb vs.\ $2h$ \\
+$h$ & $N = 3^h$ & Spectral $4^h$ & Thm.~\ref{thm:brecmaj3}(1) & Upper $5^h$ & Depth lb vs.\ $2h$ \\
 \midrule
-$1$ & $3$ & $4$ & $5$ & $5$ & $5$ & $3$ vs.\ $2$ \\
-$2$ & $9$ & $16$ & $23$ & $25$ & $25$ & $5$ vs.\ $4$ \\
-$3$ & $27$ & $64$ & $104$ & $113$ & $125$ & $7$ vs.\ $6$ \\
-$4$ & $81$ & $256$ & $468$ & $509$ & $625$ & $9$ vs.\ $8$ \\
-$5$ & $243$ & $1024$ & $2106$ & $2291$ & $3125$ & $12$ vs.\ $10$ \\
-$6$ & $729$ & $4096$ & $9477$ & $10310$ & $15625$ & $14$ vs.\ $12$ \\
-$7$ & $2187$ & $16384$ & $42647$ & $46395$ & $78125$ & $16$ vs.\ $14$ \\
-$8$ & $6561$ & $65536$ & $191912$ & $208778$ & $390625$ & $18$ vs.\ $16$ \\
-$9$ & $19683$ & $262144$ & $863604$ & $939501$ & $1953125$ & $20$ vs.\ $18$ \\
-$10$ & $59049$ & $1048576$ & $3886218$ & $4227755$ & $9765625$ & $22$ vs.\ $20$ \\
+$1$ & $3$ & $4$ & $5$ & $5$ & $3$ vs.\ $2$ \\
+$2$ & $9$ & $16$ & $23$ & $25$ & $5$ vs.\ $4$ \\
+$3$ & $27$ & $64$ & $104$ & $125$ & $7$ vs.\ $6$ \\
+$4$ & $81$ & $256$ & $468$ & $625$ & $9$ vs.\ $8$ \\
+$5$ & $243$ & $1024$ & $2106$ & $3125$ & $12$ vs.\ $10$ \\
+$6$ & $729$ & $4096$ & $9477$ & $15625$ & $14$ vs.\ $12$ \\
+$7$ & $2187$ & $16384$ & $42647$ & $78125$ & $16$ vs.\ $14$ \\
+$8$ & $6561$ & $65536$ & $191912$ & $390625$ & $18$ vs.\ $16$ \\
+$9$ & $19683$ & $262144$ & $863604$ & $1953125$ & $20$ vs.\ $18$ \\
+$10$ & $59049$ & $1048576$ & $3886218$ & $9765625$ & $22$ vs.\ $20$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact lower and upper bounds for $L(\BRecMAJ^h)$ and binary gate depth $d(\BRecMAJ^h)$ for $h = 1$ to $10$, all cross-checked by \texttt{verify.py}.}
+\caption{Unconditional lower bounds from Theorem~\ref{thm:brecmaj3}(1), spectral bounds $4^h$, recursive upper bounds $5^h$, and binary gate depth lower bounds $d(\BRecMAJ^h)$ versus the spectral depth barrier $2h$ for $h = 1$ to $10$.}
 \label{tab:bounds}
 \end{table}
 
-\subsection{Audit of Ueno's monotone submatrix method}
-\label{sec:ueno}
+\subsection{Scope, limitations, and comparison with prior methods}
+\label{sec:limitations}
 
-To explain why refining Ueno's monotone communication submatrix $S_h^{\mathrm{mon}}$ \cite{Ueno2012} (the $3^h \times 3^h$ submatrix spanned by the $3^h$ structurally uniform minterms and $3^h$ structurally uniform maxterms of $\BRecMAJ^h$) cannot yield an exponential breakthrough like Theorem~\ref{thm:brecmaj3}, we record two structural findings verified independently in \texttt{verify.py}.
+We conclude this section by placing Theorem~\ref{thm:composition} and Theorem~\ref{thm:brecmaj3} in context and stating the main limitations of our approach explicitly.
 
-\medskip\noindent\textbf{1. A $24$-leaf protocol ceiling for $S_2^{\mathrm{mon}}$.}
-At height $h = 2$, the $9 \times 9$ monotone submatrix $S_2^{\mathrm{mon}}$ (Figure~3 of the STACS~2009 conference version \cite{Ueno2012}) admits a valid deterministic Karchmer--Wigderson protocol tree with only $24$ monochromatic rectangle leaves (an explicit $24$-leaf certificate is included and verified across all $81$ entries in \texttt{verify.py}).
-Consequently, the exact protocol leaf complexity of $S_2^{\mathrm{mon}}$ satisfies
-\[
-  \mathrm{KW}(S_2^{\mathrm{mon}}) \le 24 < 25 = L_m(\BRecMAJ^2).
-\]
-Hence no linear program, semidefinite program, or exact integer program restricted to $S_2^{\mathrm{mon}}$ can prove a lower bound exceeding $24$.
-This loss arises because $S_2^{\mathrm{mon}}$ discards minterms and maxterms whose bottom blocks have mixed shapes (the full set of minterms has size $3 \cdot 3^2 = 27$, rather than $9$).
+\begin{enumerate}
+  \item \emph{Comparison with monotone LP bounds.}
+  Ueno \cite{Ueno2012} strengthened the fractional-cover linear program on the monotone submatrix $S_h^{\mathrm{mon}}$ to obtain the monotone lower bound $L_m(\BRecMAJ^h) \ge 4^h + \frac{13}{36}(8/3)^h = (1 + o(1))4^h$, while leaving non-monotone De Morgan formulas open.
+  Our conditional block-restriction analysis operates directly on non-monotone De Morgan formulas (as well as monotone formulas) and lifts the exponential base strictly above $4$, from $4$ to $9/2$.
 
-\medskip\noindent\textbf{2. Dual feasibility gap in equation~(6.2) of the STACS~2009 version for $h \ge 3$.}
-Our second audit point concerns specifically Theorem~6.2 and equation~(6.2) on page~695 of the STACS~2009 conference version of Ueno \cite{Ueno2012} (we have not separately checked whether the TCS~2012 journal version modifies these parameters).
-In that construction, Ueno starts from the Karchmer--Kushilevitz--Nisan dual weights
-\[
-  a = \frac{2 \cdot 6^h - 4^h}{9^h},
-  \qquad
-  b = -\frac{4^h}{9^h},
-\]
-replaces the weight $b$ by $0$ on all non-singleton entries inside each $S_2$ sub-block, adds $12$ clique constraints of weight $c$ and one rank constraint $g$ (built from $18$ antipodal pairs of singleton entries) of weight $d$ per $S_2$ sub-block, and sets $c = d = 2b$ to claim $4^h + \frac{13}{36}(8/3)^h$.
+  \item \emph{Gap to the upper bound $5^h$.}
+  Theorem~\ref{thm:composition} achieves a multiplicative composition factor of $9/2$, which is $9/10$ of the optimal factor $L(\MAJ) = 5$.
+  Closing the remaining gap between $(9/2)^h \approx N^{1.36907}$ and the recursive upper bound $5^h \approx N^{1.46497}$---even at the single-level composition step $L(f \diamond \MAJ) \ge 5\, L(f)$---cannot be done by purely syntactic single-level shrinkage under $\FULL^n$, as Theorem~\ref{thm:sharpness}(1)--(2) shows that $2/9$ is exact.
 
-Consider, however, the full $4 \times 4$ monochromatic rectangle $R_1$ corresponding to variable $1$ inside a single $S_2$ sub-block, which contains $4$ singleton entries $\{5, 15, 35, 45\}$ and $12$ zeroed non-singleton entries.
-Checking the $12$ cliques and the subgraph $g$ listed on pages~693 and~694 of the STACS~2009 conference version shows that $R_1$ intersects exactly $4$ clique constraints ($\{5,15\}$, $\{35,45\}$, $\{5,35\}$, $\{15,45\}$) and $1$ rank constraint $g$ (via the diagonal pairs $(5,45)$ and $(15,35)$).
-The total compensating weight is therefore $4c + d = 10b$, rather than the $12b$ removed by zeroing the $12$ non-singleton entries, leaving a deficit of $2|b|$ in negative weight.
+  \item \emph{Specialization to $\MAJ$.}
+  The finite closure of $\mathcal{D}_5$ relies heavily on the fact that $\MAJ$ has arity~$3$ and admits a uniform balanced restriction $\FULL$ projecting $\MAJ$ pointwise to a single surviving variable with only five reachable conditional block types.
+  Accordingly, the present proof should be viewed as a specialized shrinkage certificate for inner function $\MAJ$ rather than a general framework that transfers automatically to arbitrary inner functions $g$ or larger-arity majority gates $\mathrm{MAJ}_k$.
 
-Extending this to a monochromatic rectangle $R_{h,m}$ that takes the full $4 \times 4$ block in each of $m$ independent $S_2$ sub-blocks (for $1 \le m \le 2^{h-2}$, containing $k = 4m$ singleton entries), the left-hand side of the dual constraint evaluates exactly to
-\[
-  \mathrm{LHS}(R_{h,m})
-  = k a + (k^2 - k) b - 2m b
-  = 1 + \left(\frac{4}{9}\right)^h \Bigl(2m - \bigl(4m - (3/2)^h\bigr)^2\Bigr).
-\]
-At $h = 2$, $m = 1$ gives $64/81 \le 1$, so the constraint remains feasible.
-At $h = 3$, $m = 1$ already gives $832/729 > 1$, and at $h = 4$, $m = 1$ gives $6784/6561 > 1$.
-For every $h \ge 5$, choosing the integer $m \ge 2$ closest to $(3/2)^h/4$ satisfies $|4m - (3/2)^h| \le 2$, whence $2m \ge 4 \ge (4m - (3/2)^h)^2$, and in fact strictly $2m > (4m - (3/2)^h)^2$ for every $h \ge 5$ (since $(3/2)^h$ is never an integer).
-Thus equation~(6.2) with $c = d = 2b$ violates dual feasibility ($\le 1$) for every $h \ge 3$.
-Even if one adjusts $c$ and $d$ (for instance to $c = d = \frac{12}{5}b$) to restore feasibility, the contribution of all $S_2$ sub-blocks remains $O((8/3)^h)$ and cannot move the asymptotic base above $4$.
-By contrast, our closed five-type block-restriction method avoids the $S_h^{\mathrm{mon}}$ bottleneck altogether, applies directly to non-monotone De Morgan formulas, and raises the exponential base from $4$ to $9/2$.
+  \item \emph{Depth lower bound.}
+  The depth lower bound $d(\BRecMAJ^h) \ge \log_2(9/2)\, h - O(1) \approx 2.1699\, h - O(1)$ is obtained purely via $2^{d(T)} \ge |T|$.
+  While it separates $\DKW(\BRecMAJ^h)$ linearly from the spectral depth barrier $2h$, it remains well below the elementary recursive depth upper bound $3h$.
+\end{enumerate}
 
 \section{Lean 4 formalization and independent verification}
 \label{sec:formalization}
@@ -833,8 +800,8 @@ To guarantee the soundness of the combinatorial case analyses and inductive step
 The audit file \texttt{Audit.lean} checks via \texttt{\#print axioms} that all $27$ exported theorems depend only on the standard Lean~4 kernel axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
 
 Table~\ref{tab:lean} records the exact correspondence between the results in this manuscript and their formalized counterparts.
-To be explicit about verification scope: Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3} (together with Lemma~\ref{lem:localmin}, Propositions~\ref{prop:closure} and~\ref{prop:cherry}, and Lemmas~\ref{lem:shrink-14} and~\ref{lem:shrink-29}) are fully mechanized in Lean~4.
-Theorem~\ref{thm:sharpness}(2) and~(3), Remark~\ref{rem:sequential}, Table~\ref{tab:bounds}, and the Section~\ref{sec:ueno} audit of Ueno (STACS~2009) are proved in this manuscript and independently cross-checked using exact rational arithmetic in the standalone Python script \texttt{verify.py} (which also re-verifies all $96$ peeling transitions, all same-block and cross-block cherries, $T_1$ to $T_4$, $M_1$ to $M_3$, $A^{(1)}$ to $A^{(3)}$, the $24$-leaf protocol certificate for $S_2^{\mathrm{mon}}$, and the dual evaluations of equation~(6.2) for $h = 2$ to $10$).
+To be explicit about verification scope: Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3}, together with Lemma~\ref{lem:localmin}, Propositions~\ref{prop:closure} and~\ref{prop:cherry}, Lemmas~\ref{lem:shrink-14} and~\ref{lem:shrink-29}, and the conditional implication in Remark~\ref{rem:from2}, are fully mechanized in Lean~4.
+Theorem~\ref{thm:sharpness}(2)--(3), Remark~\ref{rem:sequential}, Table~\ref{tab:bounds}, and the complete $96$-transition enumeration in Appendix~\ref{app:transitions} are proved in this manuscript and independently cross-checked using exact rational arithmetic in the standalone Python script \texttt{verify.py}.
 
 \begin{table}[t]
 \centering
@@ -859,7 +826,7 @@ Theorem~\ref{thm:brecmaj3}(1) & \texttt{maj3\_formulaSize}, \texttt{brecMaj3\_fo
  & \texttt{brecMaj3\_3\_depth\_ge\_7} & \\
 Theorem~\ref{thm:brecmaj3}(2) & \texttt{brecMaj3\_super\_spectral}, & \texttt{BRecMaj3.lean} \\
  & \texttt{brecMaj3\_depth\_super\_linear} & \\
-Theorem~\ref{thm:brecmaj3}(3) & \texttt{brecMaj3\_formulaSize\_ge\_from2}, & \texttt{BRecMaj3.lean} \\
+Remark~\ref{rem:from2} & \texttt{brecMaj3\_formulaSize\_ge\_from2}, & \texttt{BRecMaj3.lean} \\
  & \texttt{brecMaj3\_3\_ge\_113}, \texttt{brecMaj3\_4\_ge\_509}, & \\
  & \texttt{brecMaj3\_5\_ge\_2291} & \\
 \bottomrule
@@ -870,5 +837,90 @@ Theorem~\ref{thm:brecmaj3}(3) & \texttt{brecMaj3\_formulaSize\_ge\_from2}, & \te
 
 \bibliographystyle{plain}
 \bibliography{references}
+
+\clearpage
+\appendix
+
+\section{Complete table of all 96 peeling transitions}
+\label{app:transitions}
+
+For complete self-contained verifiability of Proposition~\ref{prop:closure}, Tables~\ref{tab:all96-a} and~\ref{tab:all96-b} enumerate all $96$ quadruples $(d, x, \sigma, \star)$ with $d \in \mathcal{D}_5^{\neq \emptyset}$, $x \in A(d)$, $\sigma \in \{0,1\}$, and $\star \in \{\wedge, \vee\}$, together with $c_{\mathrm{abs}} = \absIn(\sigma,\star)$, $p_{\mathrm{surv}}$, $p_{\mathrm{na}}$, the next state $d' \in \mathcal{D}_5$, and the peeling budget $B := p_{\mathrm{surv}} + \frac{1}{2}p_{\mathrm{na}}$.
+In every row, $p_{\mathrm{na}} \le 1$ and $B \le 2/3 < 3/4$.
+
+\begin{table}[htbp]
+\centering
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccclcc@{\hspace{1.1em}}|@{\hspace{1.1em}}lccccclcc@{}}
+\toprule
+State $d$ & $x$ & $\sigma$ & $\star$ & $c_{\mathrm{abs}}$ & $p_{\mathrm{s}}$ & $p_{\mathrm{na}}$ & $d'$ & $B$ & State $d$ & $x$ & $\sigma$ & $\star$ & $c_{\mathrm{abs}}$ & $p_{\mathrm{s}}$ & $p_{\mathrm{na}}$ & $d'$ & $B$ \\
+\midrule
+$\FULL$ & $0$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\COND(0,1)$ & $2/3$ & $\COND(0,1)$ & $2$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(1,1)$ & $1/2$ \\
+$\FULL$ & $0$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\COND(0,0)$ & $2/3$ & $\COND(0,1)$ & $2$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ \\
+$\FULL$ & $0$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\COND(0,0)$ & $2/3$ & $\COND(0,1)$ & $2$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ \\
+$\FULL$ & $0$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\COND(0,1)$ & $2/3$ & $\COND(0,1)$ & $2$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(1,1)$ & $1/2$ \\
+$\FULL$ & $1$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\COND(1,1)$ & $2/3$ & $\COND(1,0)$ & $0$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ \\
+$\FULL$ & $1$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\COND(1,0)$ & $2/3$ & $\COND(1,0)$ & $0$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(2,0)$ & $1/2$ \\
+$\FULL$ & $1$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\COND(1,0)$ & $2/3$ & $\COND(1,0)$ & $0$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(2,0)$ & $1/2$ \\
+$\FULL$ & $1$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\COND(1,1)$ & $2/3$ & $\COND(1,0)$ & $0$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ \\
+$\FULL$ & $2$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\COND(2,1)$ & $2/3$ & $\COND(1,0)$ & $2$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ \\
+$\FULL$ & $2$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\COND(2,0)$ & $2/3$ & $\COND(1,0)$ & $2$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(0,0)$ & $1/2$ \\
+$\FULL$ & $2$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\COND(2,0)$ & $2/3$ & $\COND(1,0)$ & $2$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(0,0)$ & $1/2$ \\
+$\FULL$ & $2$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\COND(2,1)$ & $2/3$ & $\COND(1,0)$ & $2$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ \\
+$\COND(0,0)$ & $1$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ & $\COND(1,1)$ & $0$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(2,1)$ & $1/2$ \\
+$\COND(0,0)$ & $1$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(2,0)$ & $1/2$ & $\COND(1,1)$ & $0$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ \\
+$\COND(0,0)$ & $1$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(2,0)$ & $1/2$ & $\COND(1,1)$ & $0$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ \\
+$\COND(0,0)$ & $1$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ & $\COND(1,1)$ & $0$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(2,1)$ & $1/2$ \\
+$\COND(0,0)$ & $2$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ & $\COND(1,1)$ & $2$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(0,1)$ & $1/2$ \\
+$\COND(0,0)$ & $2$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(1,0)$ & $1/2$ & $\COND(1,1)$ & $2$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ \\
+$\COND(0,0)$ & $2$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(1,0)$ & $1/2$ & $\COND(1,1)$ & $2$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ \\
+$\COND(0,0)$ & $2$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ & $\COND(1,1)$ & $2$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(0,1)$ & $1/2$ \\
+$\COND(0,1)$ & $1$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(2,1)$ & $1/2$ & $\COND(2,0)$ & $0$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ \\
+$\COND(0,1)$ & $1$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ & $\COND(2,0)$ & $0$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(1,0)$ & $1/2$ \\
+$\COND(0,1)$ & $1$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(2)$ & $5/8$ & $\COND(2,0)$ & $0$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(1,0)$ & $1/2$ \\
+$\COND(0,1)$ & $1$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(2,1)$ & $1/2$ & $\COND(2,0)$ & $0$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete enumeration of transitions $1$--$48$ in Proposition~\ref{prop:closure} ($\FULL$ and $\COND(0,\cdot)$, $\COND(1,\cdot)$, $\COND(2,0)$). Here $p_{\mathrm{s}} = p_{\mathrm{surv}}$ and $B = p_{\mathrm{surv}} + \frac{1}{2}p_{\mathrm{na}} \le 2/3 < 3/4$.}
+\label{tab:all96-a}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccclcc@{\hspace{1.1em}}|@{\hspace{1.1em}}lccccclcc@{}}
+\toprule
+State $d$ & $x$ & $\sigma$ & $\star$ & $c_{\mathrm{abs}}$ & $p_{\mathrm{s}}$ & $p_{\mathrm{na}}$ & $d'$ & $B$ & State $d$ & $x$ & $\sigma$ & $\star$ & $c_{\mathrm{abs}}$ & $p_{\mathrm{s}}$ & $p_{\mathrm{na}}$ & $d'$ & $B$ \\
+\midrule
+$\COND(2,0)$ & $1$ & $0$ & $\wedge$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ & $\CONST(0,0)$ & $0$ & $0$ & $\wedge$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\COND(2,0)$ & $1$ & $0$ & $\vee$ & $0$ & $1/4$ & $1/2$ & $\CONST(0,0)$ & $1/2$ & $\CONST(0,0)$ & $0$ & $0$ & $\vee$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,0)$ & $1$ & $1$ & $\wedge$ & $0$ & $1/4$ & $1/2$ & $\CONST(0,0)$ & $1/2$ & $\CONST(0,0)$ & $0$ & $1$ & $\wedge$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,0)$ & $1$ & $1$ & $\vee$ & $1$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ & $\CONST(0,0)$ & $0$ & $1$ & $\vee$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\COND(2,1)$ & $0$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(1,1)$ & $1/2$ & $\CONST(0,1)$ & $0$ & $0$ & $\wedge$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,1)$ & $0$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ & $\CONST(0,1)$ & $0$ & $0$ & $\vee$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\COND(2,1)$ & $0$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(1)$ & $5/8$ & $\CONST(0,1)$ & $0$ & $1$ & $\wedge$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\COND(2,1)$ & $0$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(1,1)$ & $1/2$ & $\CONST(0,1)$ & $0$ & $1$ & $\vee$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,1)$ & $1$ & $0$ & $\wedge$ & $1$ & $1/4$ & $1/2$ & $\CONST(0,1)$ & $1/2$ & $\CONST(1,0)$ & $1$ & $0$ & $\wedge$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\COND(2,1)$ & $1$ & $0$ & $\vee$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ & $\CONST(1,0)$ & $1$ & $0$ & $\vee$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,1)$ & $1$ & $1$ & $\wedge$ & $0$ & $1/4$ & $3/4$ & $\SINGLE(0)$ & $5/8$ & $\CONST(1,0)$ & $1$ & $1$ & $\wedge$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\COND(2,1)$ & $1$ & $1$ & $\vee$ & $1$ & $1/4$ & $1/2$ & $\CONST(0,1)$ & $1/2$ & $\CONST(1,0)$ & $1$ & $1$ & $\vee$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(0)$ & $0$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(1,1)$ & $1$ & $0$ & $\wedge$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\SINGLE(0)$ & $0$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(1,1)$ & $1$ & $0$ & $\vee$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(0)$ & $0$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(1,1)$ & $1$ & $1$ & $\wedge$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(0)$ & $0$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(1,1)$ & $1$ & $1$ & $\vee$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\SINGLE(1)$ & $1$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,0)$ & $2$ & $0$ & $\wedge$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(1)$ & $1$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,0)$ & $2$ & $0$ & $\vee$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\SINGLE(1)$ & $1$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,0)$ & $2$ & $1$ & $\wedge$ & $0$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\SINGLE(1)$ & $1$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,0)$ & $2$ & $1$ & $\vee$ & $1$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(2)$ & $2$ & $0$ & $\wedge$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,1)$ & $2$ & $0$ & $\wedge$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+$\SINGLE(2)$ & $2$ & $0$ & $\vee$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,1)$ & $2$ & $0$ & $\vee$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(2)$ & $2$ & $1$ & $\wedge$ & $0$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,1)$ & $2$ & $1$ & $\wedge$ & $0$ & $0$ & $1$ & $\mathrm{any}$ & $1/2$ \\
+$\SINGLE(2)$ & $2$ & $1$ & $\vee$ & $1$ & $1/3$ & $2/3$ & $\mathrm{any}$ & $2/3$ & $\CONST(2,1)$ & $2$ & $1$ & $\vee$ & $1$ & $0$ & $0$ & $\EMPTY$ & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete enumeration of transitions $49$--$96$ in Proposition~\ref{prop:closure} ($\COND(2,1)$, $\SINGLE$, and $\CONST$). Entries $d' = \mathrm{any}$ indicate that $A(d)\setminus\{x\} = \emptyset$, so block $i$ no longer appears in $R$.}
+\label{tab:all96-b}
+\end{table}
 
 \end{document}

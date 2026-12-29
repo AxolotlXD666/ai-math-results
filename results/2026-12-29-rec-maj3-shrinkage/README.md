@@ -1,6 +1,6 @@
 # Super-Spectral Exponential De Morgan Formula Lower Bounds for Balanced Recursive Majority-of-3
 
-This result was produced with Gemini Carbon and Gemini Neon. The human owner has reviewed the proof structure and verified that the standalone Lean 4 formalization matches the mathematical statements below.
+During the research and preparation of this work, the author used AI assistance (Gemini Carbon and Gemini Neon). The human author has read and understood the proof ideas, audited the main arguments, and verified that the standalone Lean 4 formalization matches the mathematical statements below.
 
 ## Setting
 
@@ -18,7 +18,7 @@ Let $L(f)$ and $L_m(f)$ denote the minimum leaf size of a standard (constant-fre
   $$
   L_m(\mathrm{BRecMAJ}_3^h) \ge L(\mathrm{BRecMAJ}_3^h) \ge 5 \cdot \left(\frac{9}{2}\right)^{h-1} = \frac{10}{9}\, N^{\log_3(9/2)} \approx \frac{10}{9}\, N^{1.36907},
   $$
-  breaking the $4^h$ spectral barrier exponentially, yielding $L(\mathrm{BRecMAJ}_3^2) \ge 23$, $L(\mathrm{BRecMAJ}_3^3) \ge 104$, unconditional super-spectral depth $d(\mathrm{BRecMAJ}_3^3) \ge 7 > 6$, and $d(\mathrm{BRecMAJ}_3^h) - 2h \to \infty$. Seeded with $L(\mathrm{BRecMAJ}_3^2) \ge 25$, this strengthens to $L(\mathrm{BRecMAJ}_3^h) \ge 25 \cdot (9/2)^{h-2}$ ($L_3 \ge 113, L_4 \ge 509, L_5 \ge 2291$).
+  breaking the $4^h$ spectral barrier exponentially, yielding $L(\mathrm{BRecMAJ}_3^2) \ge 23$, $L(\mathrm{BRecMAJ}_3^3) \ge 104$, unconditional super-spectral depth $d(\mathrm{BRecMAJ}_3^3) \ge 7 > 6$, and $d(\mathrm{BRecMAJ}_3^h) - 2h \to \infty$ (Remark 6.1 records the conditional constant sharpening when seeded with an external bound $L(\mathrm{BRecMAJ}_3^2) \ge 25$).
 
 ## Papers and Proofs
 

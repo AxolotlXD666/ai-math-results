@@ -38,7 +38,7 @@
 \DeclareMathOperator{\binSize}{binSize}
 
 \title{\textbf{Exact Monotone Decomposition, Double-Shadow Connectivity, and Cubic Parity Blow-Up at the Negation Threshold}}
-\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon and Gemini Neon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
 \date{December 2026}
 
 \begin{document}
@@ -379,7 +379,7 @@ Because $M_1,\dots,M_m$ are non-constant and monotone, each satisfies $M_j(0) = 
 \end{proof}
 
 \begin{remark}[Equal-length block formalization]\label{rem:block-padding}
-In our Lean~4 formalization (\texttt{SymmetricParity.lean}), Proposition~\ref{prop:block-comp} is stated on $m$ equal-length variable blocks (\texttt{Vert} \texttt{(m * b)}). This entails no loss of generality: given disjoint blocks of arbitrary sizes $b_1,\dots,b_m$, setting $b := \max_j b_j$ and padding each block with $b - b_j$ dummy variables preserves monotonicity, non-constancy, and exact negation-limited formula size (since any dummy variable in a formula can be replaced by the constant $0$ without increasing leaf count or negation count).
+In our Lean~4 formalization (module \texttt{SymmetricParity.lean}), Proposition~\ref{prop:block-comp} is stated on $m$ equal-length variable blocks (\texttt{Vert (m * b)}). This entails no loss of generality: given disjoint blocks of arbitrary sizes $b_1,\dots,b_m$, setting $b := \max_j b_j$ and padding each block with $b - b_j$ dummy variables preserves monotonicity, non-constancy, and exact negation-limited formula size (since any dummy variable in a formula can be replaced by the constant $0$ without increasing leaf count or negation count).
 \end{remark}
 
 \section{Exact 1-Negation DAG Circuit Complexity}\label{sec:circuits}
