@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P70",
+  "result_dir": "2026-12-17-binary-palindromic-subsequences",
+  "title": "Maximum number of distinct palindromic subsequences of a binary word",
+  "field": "combinatorics-on-words",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNIQUE",
+  "source": "reaslab:P70",
+  "date": "2026-12-17",
+  "theorems": [
+    "PalindromicSubsequences.main_bound",
+    "PalindromicSubsequences.M_eq",
+    "PalindromicSubsequences.attain_iff",
+    "PalindromicSubsequences.C_sum_eq_SP",
+    "PalindromicSubsequences.C_le_triangle",
+    "PalindromicSubsequences.C_eq_triangle_iff"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "PalindromicSubsequences"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  },
+  "archive": "archive/research-P70"
+}

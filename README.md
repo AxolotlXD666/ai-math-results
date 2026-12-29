@@ -1,6 +1,6 @@
 # AI Mathematics Results
 
-The results in this repository were produced with DeepSeek V4.1 Flash 1214 and Gemini 4 Carbon. The results and proofs are AI-generated; the author has read and understood the proof ideas and has checked that the Lean 4 formalizations match the problem statements given in each result's README. The repository is an archive for independent checking, not a peer-reviewed publication.
+The results in this repository were produced with DeepSeek V4.1 Flash 1214, Gemini Carbon, ChatGPT, and Gemini Neon (each paper and result directory lists the exact models used). The results and proofs are AI-generated; the author has read and understood the proof ideas and has checked that the Lean 4 formalizations match the problem statements given in each result's README. The repository is an archive for independent checking, not a peer-reviewed publication.
 
 ## Results
 

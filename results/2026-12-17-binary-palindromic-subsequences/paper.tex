@@ -277,28 +277,7 @@ The proofs of Theorems~\ref{thm:max}, \ref{thm:extremal}, and~\ref{thm:pointwise
 
 The Lean~4 development compiles with zero \texttt{sorry} and zero use of \texttt{native\_decide}, and an axiom audit confirms that all exported theorems depend only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. In particular, the anchor map and coordinate counts $C_k(w)$ satisfy the coordinate recurrence, reversal symmetry, the boundary equality $C_0(w) = 1$, the one-sided bound $C_k(w) \le \Fib_{k+2}$, the symmetric triangle bound, and the equality characterization of Theorem~\ref{thm:extremal}, exported under the names \texttt{C\_sum\_eq\_SP}, \texttt{C\_reverse}, \texttt{C\_zero}, \texttt{C\_le\_fib}, \texttt{C\_le\_triangle}, and \texttt{C\_eq\_triangle\_iff}.
 
-\begin{thebibliography}{9}
-
-\bibitem{MahalingamPandoh2021}
-K.~Mahalingam and P.~Pandoh,
-\emph{Counting scattered palindromes in a finite word},
-arXiv:2108.02729 (2021).
-
-\bibitem{OEIS-A204026}
-OEIS Foundation Inc.,
-\emph{Entry A204026: Symmetric Fibonacci-min triangle $T(r,k) = F_{\min(k,r-k)+2}$},
-The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A204026}.
-
-\bibitem{OEIS-A238374}
-OEIS Foundation Inc.,
-\emph{Entry A238374: Row sums of triangle A204026},
-The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A238374}.
-
-\bibitem{OEIS-A306473}
-OEIS Foundation Inc.,
-\emph{Entry A306473: Maximum number of distinct palindromic subsequences of a binary word of length $n$},
-The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A306473}.
-
-\end{thebibliography}
+\bibliographystyle{plain}
+\bibliography{references}
 
 \end{document}
