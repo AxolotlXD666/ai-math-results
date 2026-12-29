@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\Fact}{\mathrm{Fact}}
+\newcommand{\Mset}{\mathcal{M}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\textbf{Minimal Absent Words of the Period-Doubling Word:\\ Lengths, Counts, and an Explicit Recurrence}}
+\author{Fangyu Kong\\[2pt]\small Produced with DeepSeek V4.1 Flash 1214 and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $w = 01000101\cdots$ be the period-doubling word, defined by $w(2n) = 0$ and $w(2n+1) = 1 - w(n)$ for $n \ge 0$. A binary word $u$ is a minimal absent word of $w$ if $u$ is not a factor of $w$, whereas removing either its first or last letter yields a factor of $w$. Let $\Mset_L$ denote the set of minimal absent words of $w$ of length $L$, and set $L_k = 3 \cdot 2^{k-1} + 1$ for $k \ge 1$. We prove that $\Mset_L$ is nonempty if and only if $L \in \{2\} \cup \{L_k : k \ge 1\}$, that $|\Mset_2| = 1$ and $|\Mset_{L_k}| = 2$ for every $k \ge 1$, and that $\Mset_{L_k} = \iota(\overline{\Mset_{L_{k-1}}})$ for all $k \ge 2$, where $\bar{x}$ is the bitwise complement and $\iota$ inserts $0$ between adjacent letters.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Minimal absent words (also called minimal forbidden factors) encode the factor language of a finite or infinite word through the shortest obstructions to occurrence; see Mignosi, Restivo, and Sciortino~\cite{MignosiRestivoSciortino2002} for the general theory and its connections to symbolic dynamics and antidictionaries. In particular, an infinite word has only finitely many minimal absent words if and only if it is ultimately periodic. For specific aperiodic automatic sequences~\cite{AlloucheShallit2003}, however, determining the exact lengths, multiplicities, and explicit structure of all minimal absent words requires analyzing the fine parity and substitution structure of the word.
+
+In this paper we determine the complete set of minimal absent words of the \emph{period-doubling word} $w = w(0)w(1)w(2)\cdots \in \{0,1\}^{\mathbb{N}}$, defined recursively by
+\begin{equation}\label{eq:pd-def}
+  w(2n) = 0, \qquad w(2n+1) = 1 - w(n) \qquad (n \ge 0).
+\end{equation}
+Equivalently, $w = 0100010101000100\cdots$ is the fixed point of the binary morphism $\varphi \colon 0 \mapsto 01$, $1 \mapsto 00$ starting from $0$ (OEIS~A096268~\cite{OEIS-A096268}), and $w(n) = \nu_2(n+1) \bmod 2$, where $\nu_2$ denotes the $2$-adic valuation.
+
+To state our main result, let $\Fact(w)$ denote the set of finite contiguous factors of $w$, and let $\Fact_L = \{v \in \Fact(w) : |v| = L\}$. A finite binary word $u$ of length $L \ge 1$ is a \emph{minimal absent word} (MAW) of $w$ if $u \notin \Fact(w)$ while both $u[1..L-1]$ and $u[0..L-2]$ belong to $\Fact(w)$. Let $\Mset_L$ denote the set of minimal absent words of $w$ of length $L$, and set $\Mset = \bigcup_{L \ge 1} \Mset_L$. For a binary word $x = x_0 x_1 \cdots x_{m-1}$ ($m \ge 1$), let $\bar{x}$ denote its bitwise complement ($0 \leftrightarrow 1$), let $\overline{S} = \{\bar{x} : x \in S\}$ for a set of words $S$, and define the zero-interleaving map $\iota \colon \{0,1\}^m \to \{0,1\}^{2m-1}$ by
+\[
+  \iota(x) = x_0 0 x_1 0 \cdots 0 x_{m-1},
+\]
+with $\iota(\varepsilon) = \varepsilon$ for the empty word $\varepsilon$.
+
+\begin{theorem}\label{thm:main}
+Set $L_k = 3 \cdot 2^{k-1} + 1$ for $k \ge 1$, so that $(L_k)_{k \ge 1} = (4, 7, 13, 25, 49, 97, \dots)$. Then the minimal absent words of the period-doubling word $w$ satisfy the following three properties:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item \emph{(Length set)} $\Mset_L \ne \varnothing$ if and only if $L \in \{2\} \cup \{L_k : k \ge 1\}$.
+  \item \emph{(Exact counts)} $|\Mset_2| = 1$ and $|\Mset_{L_k}| = 2$ for every $k \ge 1$. Consequently, for every $k \ge 1$,
+  \[
+    |\{u \in \Mset : |u| \le L_k\}| = 2k + 1.
+  \]
+  \item \emph{(Explicit recurrence)} $\Mset_2 = \{11\}$, $\Mset_4 = \{0000, 1001\}$, and for every $k \ge 2$,
+  \[
+    \Mset_{L_k} = \iota\bigl(\overline{\Mset_{L_{k-1}}}\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+As an immediate consequence, $|\Mset| = \infty$, which accords with the aperiodicity of $w$ and the characterization of ultimately periodic words in~\cite{MignosiRestivoSciortino2002}. Two related invariants of the period-doubling word appear in the literature and should be distinguished from $\Mset_L$. First, the factor complexity $p(n) = |\Fact_n|$ satisfies the recurrence $p(2n) = 2p(n)$ and $p(2n-1) = p(n-1) + p(n)$ (OEIS~A275202~\cite{OEIS-A275202}); however, the sequence $p(n)$ does not determine which lengths admit minimal absent words (for instance, $p(8) - p(7) = 1$ while $\Mset_8 = \varnothing$). Second, Go\v{c}, Mousavi, and Shallit~\cite{GocMousaviShallit2012} proved that $w$ has exactly $2$ unbordered factors of every length $n \ge 1$; unbordered factors and minimal absent words are distinct notions, and while both have multiplicity $2$ on $w$, minimal absent words occur only at the sparse lengths $\{2\} \cup \{3 \cdot 2^{k-1} + 1\}$.
+
+Our proof avoids factor complexity and bispecial-factor machinery altogether. Instead, it rests on a direct parity characterization of $\Fact(w)$: a word $u$ is a factor of $w$ if and only if either its even-indexed subsequence $E(u)$ is all zero and its odd-indexed subsequence $O(u)$ lies in $\overline{\Fact}$, or vice versa. Because $w$ vanishes on all even indices, this dichotomy is asymmetric on minimal absent words: for $L \ge 5$, every minimal absent word has odd length $L = 2m - 1$, $O(u) = \zero^{m-1}$, and $E(u) \ne \zero^m$. On this branch, membership in $\Mset_{2m-1}$ reduces directly to membership of $\overline{E(u)}$ in $\Mset_m$, yielding Theorem~\ref{thm:main} by induction from $L \le 4$.
+
+\medskip
+\noindent\textbf{Organization.}
+In Section~\ref{sec:dichotomy} we establish the even-odd factor dichotomy, deduce the absence of $11$ and the exact zero-run bound, and record its single-branch corollaries. In Section~\ref{sec:branches} we classify minimal absent words according to whether $E(u)$ and $O(u)$ are all zero, showing that every minimal absent word of length $L \ge 5$ has odd length $L = 2m - 1$ and the form $\iota(x)$ with $x \ne \zero^m$. In Section~\ref{sec:reduction} we prove the reduction theorem relating $\Mset_{2m-1}$ to $\Mset_m$. Section~\ref{sec:main} computes the base factor sets for $L \le 4$ and completes the proof of Theorem~\ref{thm:main}. Section~\ref{sec:verification} summarizes the accompanying Lean~4 formalization and independent Python verification.
+
+\medskip
+\noindent\textbf{Conventions and notation.}
+Words are finite strings over $\{0,1\}$, indexed from $0$ to $|u| - 1$. For $u = u_0 u_1 \cdots u_{L-1}$ and $0 \le a \le b < L$, we write $u[a..b] = u_a u_{a+1} \cdots u_b$, with $u[a..b] = \varepsilon$ if $a > b$; thus $u[1..L-1]$ and $u[0..L-2]$ are obtained by deleting the first and last letters of $u$, respectively. We set $\Fact_0 = \{\varepsilon\}$. For $u \in \{0,1\}^L$, we define its even-indexed and odd-indexed subsequences by
+\[
+  E(u) = u_0 u_2 u_4 \cdots \in \{0,1\}^{\lceil L/2 \rceil}, \qquad
+  O(u) = u_1 u_3 u_5 \cdots \in \{0,1\}^{\lfloor L/2 \rfloor}.
+\]
+For $r \ge 0$, we write $\zero^r$ and $\one^r$ for the words of length $r$ consisting solely of $0$s and $1$s, respectively.
+
+\section{Factor Structure and the Even-Odd Dichotomy}
+\label{sec:dichotomy}
+
+The defining relations~\eqref{eq:pd-def} separate the even and odd positions of $w$: every even position is $0$, while the odd positions form the bitwise complement of $w$ itself. Translating this property to contiguous factors yields an exact characterization of $\Fact(w)$ in terms of $E(u)$ and $O(u)$.
+
+\begin{lemma}[Even-odd dichotomy]\label{lem:dichotomy}
+For every integer $L \ge 1$ and every word $u \in \{0,1\}^L$, we have $u \in \Fact(w)$ if and only if
+\begin{equation}\label{eq:dichotomy}
+  \bigl(E(u) = \zero^{\lceil L/2 \rceil} \;\wedge\; O(u) \in \overline{\Fact}_{\lfloor L/2 \rfloor}\bigr)
+  \;\vee\;
+  \bigl(O(u) = \zero^{\lfloor L/2 \rfloor} \;\wedge\; E(u) \in \overline{\Fact}_{\lceil L/2 \rceil}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose first that $u \in \Fact(w)$, and choose $i \ge 0$ such that $u_t = w(i + t)$ for all $0 \le t < L$. We distinguish the parity of $i$.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $i = 2q$ is even.} For every even index $t = 2r < L$, relation~\eqref{eq:pd-def} gives $u_{2r} = w(2(q+r)) = 0$, so $E(u) = \zero^{\lceil L/2 \rceil}$. For every odd index $t = 2r+1 < L$, we have $u_{2r+1} = w(2(q+r)+1) = 1 - w(q+r)$, so $O(u) = \overline{w[q..q+\lfloor L/2 \rfloor - 1]} \in \overline{\Fact}_{\lfloor L/2 \rfloor}$. Thus the first disjunct of~\eqref{eq:dichotomy} holds.
+  \item \emph{Case 2: $i = 2q+1$ is odd.} For every even index $t = 2r < L$, relation~\eqref{eq:pd-def} gives $u_{2r} = w(2(q+r)+1) = 1 - w(q+r)$, so $E(u) = \overline{w[q..q+\lceil L/2 \rceil - 1]} \in \overline{\Fact}_{\lceil L/2 \rceil}$. For every odd index $t = 2r+1 < L$, we have $u_{2r+1} = w(2(q+r+1)) = 0$, so $O(u) = \zero^{\lfloor L/2 \rfloor}$. Thus the second disjunct of~\eqref{eq:dichotomy} holds.
+\end{itemize}
+
+Conversely, assume that the first disjunct of~\eqref{eq:dichotomy} holds. Choose $q \ge 0$ such that $\overline{w[q..q+\lfloor L/2 \rfloor - 1]} = O(u)$ (taking $q = 0$ when $\lfloor L/2 \rfloor = 0$), and set $i = 2q$. Then for every even $t = 2r < L$ we have $w(i+t) = w(2(q+r)) = 0 = u_{2r}$, and for every odd $t = 2r+1 < L$ we have $w(i+t) = 1 - w(q+r) = u_{2r+1}$; hence $u = w[i..i+L-1] \in \Fact(w)$. If instead the second disjunct holds, choose $q \ge 0$ such that $\overline{w[q..q+\lceil L/2 \rceil - 1]} = E(u)$ and set $i = 2q+1$; the same calculation gives $u = w[i..i+L-1] \in \Fact(w)$.
+\end{proof}
+
+From~\eqref{eq:pd-def} and Lemma~\ref{lem:dichotomy}, we immediately determine the shortest minimal absent word and the maximum length of a run of zeros in $w$.
+
+\begin{proposition}\label{prop:M2}
+We have $11 \notin \Fact(w)$ and $\Mset_2 = \{11\}$.
+\end{proposition}
+
+\begin{proof}
+For every $i \ge 0$, one of $i$ and $i+1$ is even, so at least one of $w(i)$ and $w(i+1)$ is $0$ by~\eqref{eq:pd-def}. Hence $11 \notin \Fact(w)$. On the other hand, the prefix $w[0..3] = 0100$ contains $0$, $1$, and the remaining length-$2$ words $00$, $01$, and $10$. Therefore $\Mset_2 = \{11\}$.
+\end{proof}
+
+\begin{lemma}[Zero runs]\label{lem:zero-runs}
+For every integer $r \ge 1$, we have $\zero^r \in \Fact(w)$ if and only if $1 \le r \le 3$.
+\end{lemma}
+
+\begin{proof}
+Since $w[0..4] = 01000$, the words $\zero^1$, $\zero^2$, and $\zero^3$ occur in $w$. If $\zero^4 \in \Fact(w)$, then Lemma~\ref{lem:dichotomy} applied to $u = \zero^4$ (which has $E(u) = O(u) = 00$) implies $00 \in \overline{\Fact}_2$, so $11 \in \Fact_2$, contradicting Proposition~\ref{prop:M2}. Hence $\zero^4 \notin \Fact(w)$, and consequently $\zero^r \notin \Fact(w)$ for all $r \ge 4$.
+\end{proof}
+
+When one of $E(u)$ or $O(u)$ is known to be all zero, Lemma~\ref{lem:dichotomy} collapses to a single condition, subject only to a mild length or nonvanishing hypothesis on the odd-indexed side.
+
+\begin{corollary}\label{cor:single-branch}
+Let $L \ge 1$ and $u \in \{0,1\}^L$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item If $E(u) = \zero^{\lceil L/2 \rceil}$, then $u \in \Fact(w)$ if and only if $O(u) \in \overline{\Fact}_{\lfloor L/2 \rfloor}$.
+  \item If $O(u) = \zero^{\lfloor L/2 \rfloor}$ and either $L$ is even or $E(u) \ne \zero^{\lceil L/2 \rceil}$ (in particular, whenever $L \ge 4$), then $u \in \Fact(w)$ if and only if $E(u) \in \overline{\Fact}_{\lceil L/2 \rceil}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) If the second disjunct of~\eqref{eq:dichotomy} holds, then $O(u) = \zero^{\lfloor L/2 \rfloor}$ and $\zero^{\lceil L/2 \rceil} \in \overline{\Fact}_{\lceil L/2 \rceil}$. Since $\lfloor L/2 \rfloor \le \lceil L/2 \rceil$ and $\Fact(w)$ is closed under taking factors, it follows that $\zero^{\lfloor L/2 \rfloor} \in \overline{\Fact}_{\lfloor L/2 \rfloor}$, so the first disjunct of~\eqref{eq:dichotomy} also holds.
+
+(ii) If $E(u) \ne \zero^{\lceil L/2 \rceil}$, the first disjunct of~\eqref{eq:dichotomy} fails. If $L$ is even, then $\lceil L/2 \rceil = \lfloor L/2 \rfloor$, so whenever the first disjunct holds we have $E(u) = O(u) = \zero^{L/2} \in \overline{\Fact}_{L/2}$, and the second disjunct holds as well. Finally, if $L \ge 4$, then $\lfloor L/2 \rfloor \ge 2$, so $\zero^{\lfloor L/2 \rfloor} \notin \overline{\Fact}_{\lfloor L/2 \rfloor}$ by Proposition~\ref{prop:M2}, and the first disjunct fails even when $E(u) = \zero^{\lceil L/2 \rceil}$.
+\end{proof}
+
+\begin{remark}
+In Corollary~\ref{cor:single-branch}(ii), the hypothesis excluding $L = 3$ with $E(u) = \zero^2$ is necessary: for $u = 000$, we have $O(u) = 0$ and $E(u) = 00 \notin \overline{\Fact}_2$, yet $000 \in \Fact_3$ via the first disjunct of~\eqref{eq:dichotomy}.
+\end{remark}
+
+\section{Branch Classification of Minimal Absent Words}
+\label{sec:branches}
+
+We now partition any minimal absent word $u \in \Mset_L$ according to whether $E(u)$ and $O(u)$ are all zero. The next three lemmas eliminate three of the four combinations for $L \ge 5$, showing that all long minimal absent words lie on the single branch with $E(u) \ne \zero$ and $O(u) = \zero$.
+
+\begin{lemma}\label{lem:no-E0-Onz}
+No word $u \in \Mset_L$ satisfies both $E(u) = \zero^{\lceil L/2 \rceil}$ and $O(u) \ne \zero^{\lfloor L/2 \rfloor}$.
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that $u \in \Mset_L$ satisfies $E(u) = \zero^{\lceil L/2 \rceil}$ and $O(u) \ne \zero^{\lfloor L/2 \rfloor}$. Since $O(u) \ne \zero^{\lfloor L/2 \rfloor}$, we must have $L \ge 2$. If $L = 2$, then $u = 01 \in \Fact_2$, contradicting $u \notin \Fact(w)$.
+
+Assume therefore that $L \ge 3$. By minimality of $u$, the factor $P = u[1..L-1]$ belongs to $\Fact(w)$. Its even-indexed subsequence is $E(P) = u_1 u_3 \cdots = O(u) \ne \zero^{\lfloor L/2 \rfloor}$, so $P$ cannot satisfy the first disjunct of~\eqref{eq:dichotomy}. By Lemma~\ref{lem:dichotomy}, $P$ must satisfy the second disjunct, which yields $E(P) = O(u) \in \overline{\Fact}_{\lfloor L/2 \rfloor}$. Together with $E(u) = \zero^{\lceil L/2 \rceil}$, the first disjunct of~\eqref{eq:dichotomy} implies $u \in \Fact(w)$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:both-nonzero}
+If $u \in \Mset_L$ satisfies $E(u) \ne \zero^{\lceil L/2 \rceil}$ and $O(u) \ne \zero^{\lfloor L/2 \rfloor}$, then $L \le 4$. Moreover, $u = 11$ when $L = 2$, and $u = 1001$ when $L = 4$.
+\end{lemma}
+
+\begin{proof}
+If $L = 2$, the nonvanishing hypotheses give $u_0 = u_1 = 1$, so $u = 11 \in \Mset_2$. Assume now that $L \ge 3$, and set $P = u[1..L-1]$ and $Q = u[0..L-2]$; both $P$ and $Q$ belong to $\Fact(w)$ by minimality of $u$. We consider the parity of $L$.
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $L = 2m - 1$ is odd ($m \ge 2$).}
+  We have $E(P) = u_1 u_3 \cdots u_{2m-3} = O(u) \ne \zero^{m-1}$, so $P$ cannot satisfy the first disjunct of~\eqref{eq:dichotomy}. By Lemma~\ref{lem:dichotomy}, $P$ satisfies the second disjunct, which gives $O(P) = u_2 u_4 \cdots u_{2m-2} = \zero^{m-1}$. Similarly, $O(Q) = u_1 u_3 \cdots u_{2m-3} = O(u) \ne \zero^{m-1}$, so $Q$ cannot satisfy the second disjunct of~\eqref{eq:dichotomy}; hence $Q$ satisfies the first disjunct, giving $E(Q) = u_0 u_2 \cdots u_{2m-4} = \zero^{m-1}$. Combining $u_0 = u_2 = \cdots = u_{2m-4} = 0$ with $u_2 = u_4 = \cdots = u_{2m-2} = 0$ yields $E(u) = \zero^m$, contradicting $E(u) \ne \zero^m$.
+
+  \item \emph{Case 2: $L = 2m$ is even ($m \ge 2$).}
+  Here $E(P) = u_1 u_3 \cdots u_{2m-1} = O(u) \ne \zero^m$, so Lemma~\ref{lem:dichotomy} applied to $P$ gives $O(P) = u_2 u_4 \cdots u_{2m-2} = \zero^{m-1}$. Likewise, $E(Q) = u_0 u_2 \cdots u_{2m-2} = E(u) \ne \zero^m$, so Lemma~\ref{lem:dichotomy} applied to $Q$ gives $O(Q) = u_1 u_3 \cdots u_{2m-3} = \zero^{m-1}$. Together these equalities show that $u_1 = u_2 = \cdots = u_{2m-2} = 0$. Since $E(u) \ne \zero^m$ and $O(u) \ne \zero^m$, we obtain $u_0 = 1$ and $u_{2m-1} = 1$, so $u = 1\zero^{2m-2}1$.
+
+  In particular, the factor $P = \zero^{2m-2}1 \in \Fact(w)$ contains $\zero^{2m-2}$, so Lemma~\ref{lem:zero-runs} implies $2m - 2 \le 3$, whence $m \le 2$ and $L \le 4$. When $L = 4$, this gives $u = 1001$. Since $E(1001) = 10 \ne 00$ and $O(1001) = 01 \ne 00$, Lemma~\ref{lem:dichotomy} shows that $1001 \notin \Fact(w)$, whereas $w[0..5] = 010001$ contains both $w[3..5] = 001$ and $w[1..3] = 100$; thus $1001 \in \Mset_4$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:both-zero}
+If $u \in \Mset_L$ satisfies $E(u) = \zero^{\lceil L/2 \rceil}$ and $O(u) = \zero^{\lfloor L/2 \rfloor}$, then $L = 4$ and $u = 0000$.
+\end{lemma}
+
+\begin{proof}
+The hypothesis is equivalent to $u = \zero^L$. By Lemma~\ref{lem:zero-runs}, $u \notin \Fact(w)$ holds if and only if $L \ge 4$, while $u[1..L-1] = u[0..L-2] = \zero^{L-1} \in \Fact(w)$ holds if and only if $L - 1 \le 3$. Hence $L = 4$ and $u = 0000 \in \Mset_4$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:no-E0-Onz}, \ref{lem:both-nonzero}, and~\ref{lem:both-zero} isolates the exact structure of every minimal absent word of length at least $5$.
+
+\begin{theorem}[Branch classification]\label{thm:branch}
+If $u \in \Mset_L$ with $L \ge 5$, then $L$ is odd, $E(u) \ne \zero^{\lceil L/2 \rceil}$, and $O(u) = \zero^{\lfloor L/2 \rfloor}$. Equivalently, $L = 2m - 1$ for some integer $m \ge 3$ and $u = \iota(x)$ for some $x \in \{0,1\}^m \setminus \{\zero^m\}$.
+\end{theorem}
+
+\begin{proof}
+By Lemmas~\ref{lem:no-E0-Onz}, \ref{lem:both-nonzero}, and~\ref{lem:both-zero}, any $u \in \Mset_L$ with $L \ge 5$ must satisfy $E(u) \ne \zero^{\lceil L/2 \rceil}$ and $O(u) = \zero^{\lfloor L/2 \rfloor}$. Suppose for contradiction that $L = 2r$ is even. Then $Q = u[0..2r-2] \in \Fact(w)$ satisfies $E(Q) = E(u) \ne \zero^r$ and $O(Q) = \zero^{r-1}$. Applying Corollary~\ref{cor:single-branch}(ii) to $Q$ yields $E(u) = E(Q) \in \overline{\Fact}_r$. Applying Corollary~\ref{cor:single-branch}(ii) again to $u$ (where $O(u) = \zero^r$ and $E(u) \ne \zero^r$) then gives $u \in \Fact(w)$, contradicting $u \notin \Fact(w)$. Therefore $L = 2m - 1$ is odd with $m \ge 3$, and the condition $O(u) = \zero^{m-1}$ is equivalent to $u = \iota(E(u))$.
+\end{proof}
+
+\section{The Reduction Theorem}
+\label{sec:reduction}
+
+Theorem~\ref{thm:branch} shows that every minimal absent word of length $L \ge 5$ has odd length $2m - 1$ and the form $\iota(x)$ with $x \in \{0,1\}^m \setminus \{\zero^m\}$. We now show that membership of $\iota(x)$ in $\Mset_{2m-1}$ is equivalent to membership of $\bar{x}$ in $\Mset_m$.
+
+\begin{theorem}[Reduction]\label{thm:reduction}
+Let $m \ge 3$ and let $x \in \{0,1\}^m$. Then
+\[
+  \iota(x) \in \Mset_{2m-1} \iff \bar{x} \in \Mset_m \;\text{ and }\; x \ne \zero^m.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $u = \iota(x) = x_0 0 x_1 0 \cdots 0 x_{m-1}$, so that $E(u) = x$ and $O(u) = \zero^{m-1}$.
+
+If $x = \zero^m$, then $u = \zero^{2m-1}$ and its suffix $u[1..2m-2] = \zero^{2m-2}$ has length $2m - 2 \ge 4$. By Lemma~\ref{lem:zero-runs}, $u[1..2m-2] \notin \Fact(w)$, so $u \notin \Mset_{2m-1}$. Thus both sides of the equivalence fail when $x = \zero^m$.
+
+Assume now that $x \ne \zero^m$. We analyze the three defining conditions for $u \in \Mset_{2m-1}$ via Corollary~\ref{cor:single-branch}.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item \emph{Absence of $u$:} since $O(u) = \zero^{m-1}$ and $E(u) = x \ne \zero^m$, Corollary~\ref{cor:single-branch}(ii) gives
+  \[
+    u \notin \Fact(w) \iff x \notin \overline{\Fact}_m \iff \bar{x} \notin \Fact_m.
+  \]
+  \item \emph{Occurrence of $P = u[1..2m-2]$:} we have $P = 0 x_1 0 x_2 \cdots 0 x_{m-1}$, so $E(P) = \zero^{m-1}$ and $O(P) = x[1..m-1]$. By Corollary~\ref{cor:single-branch}(i),
+  \[
+    P \in \Fact(w) \iff x[1..m-1] \in \overline{\Fact}_{m-1} \iff \bar{x}[1..m-1] \in \Fact_{m-1}.
+  \]
+  \item \emph{Occurrence of $Q = u[0..2m-3]$:} we have $Q = x_0 0 x_1 0 \cdots x_{m-2} 0$, so $E(Q) = x[0..m-2]$ and $O(Q) = \zero^{m-1}$. Because $|Q| = 2m - 2$ is even, Corollary~\ref{cor:single-branch}(ii) gives
+  \[
+    Q \in \Fact(w) \iff x[0..m-2] \in \overline{\Fact}_{m-1} \iff \bar{x}[0..m-2] \in \Fact_{m-1}.
+  \]
+\end{enumerate}
+Combining (1), (2), and (3), we conclude that $u \in \Mset_{2m-1}$ if and only if $\bar{x} \notin \Fact_m$ and $\bar{x}[1..m-1], \bar{x}[0..m-2] \in \Fact_{m-1}$, that is, $\bar{x} \in \Mset_m$.
+\end{proof}
+
+\section{Base Factor Sets and Proof of Theorem~\ref{thm:main}}
+\label{sec:main}
+
+To anchor the induction from Theorem~\ref{thm:reduction}, we determine $\Fact_L$ and $\Mset_L$ for $L \le 4$ directly from Lemma~\ref{lem:dichotomy}.
+
+\begin{proposition}\label{prop:base}
+The factor sets of $w$ of lengths $2$, $3$, and $4$ are
+\begin{align*}
+  \Fact_2 &= \{00, 01, 10\}, \\
+  \Fact_3 &= \{000, 001, 010, 100, 101\}, \\
+  \Fact_4 &= \{0001, 0010, 0100, 0101, 1000, 1010\}.
+\end{align*}
+Consequently, $\Mset_3 = \varnothing$ and $\Mset_4 = \{0000, 1001\}$.
+\end{proposition}
+
+\begin{proof}
+Starting from $\Fact_1 = \overline{\Fact}_1 = \{0, 1\}$, we apply Lemma~\ref{lem:dichotomy} layer by layer.
+\begin{itemize}[leftmargin=2em]
+  \item For $L = 2$, the first disjunct of~\eqref{eq:dichotomy} ($E = 0$, $O \in \{0,1\}$) yields $\{00, 01\}$ and the second disjunct ($O = 0$, $E \in \{0,1\}$) yields $\{00, 10\}$, so $\Fact_2 = \{00, 01, 10\}$ and $\overline{\Fact}_2 = \{01, 10, 11\}$.
+  \item For $L = 3$, the first disjunct ($E = 00$, $O \in \{0,1\}$) yields $\{000, 010\}$ and the second disjunct ($O = 0$, $E \in \overline{\Fact}_2$) yields $\{001, 100, 101\}$, so $\Fact_3 = \{000, 001, 010, 100, 101\}$. Each of the three absent words of length $3$ ($011$, $110$, $111$) contains $11 \notin \Fact_2$ as a proper factor, so $\Mset_3 = \varnothing$.
+  \item For $L = 4$, the first disjunct ($E = 00$, $O \in \overline{\Fact}_2$) yields $\{0001, 0100, 0101\}$ and the second disjunct ($O = 00$, $E \in \overline{\Fact}_2$) yields $\{0010, 1000, 1010\}$, so $\Fact_4$ consists of the six stated words. Among the $16 - 6 = 10$ absent words of length $4$, the eight words containing $11$ ($0011$, $0110$, $0111$, $1011$, $1100$, $1101$, $1110$, $1111$) each contain a proper factor of length $3$ with $11$, hence not in $\Fact_3$. The remaining two absent words are $0000$ (whose length-$3$ factors are $000, 000 \in \Fact_3$) and $1001$ (whose length-$3$ factors are $001, 100 \in \Fact_3$). Therefore $\Mset_4 = \{0000, 1001\}$. \qedhere
+\end{itemize}
+\end{proof}
+
+We can now complete the proof of the main theorem.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Propositions~\ref{prop:M2} and~\ref{prop:base}, we have $\Mset_2 = \{11\}$, $\Mset_3 = \varnothing$, and $\Mset_4 = \{0000, 1001\}$. For every integer $m \ge 3$, the word $\one^m$ contains $11 \notin \Fact_2$ as a proper factor, so $\one^m \notin \Mset_m$; equivalently, any $x \in \{0,1\}^m$ with $\bar{x} \in \Mset_m$ automatically satisfies $x \ne \zero^m$. Combining Theorem~\ref{thm:branch} and Theorem~\ref{thm:reduction}, we obtain that $\Mset_L = \varnothing$ for every even $L \ge 6$, and that for every $m \ge 3$,
+\begin{equation}\label{eq:lift-set}
+  \Mset_{2m-1} = \iota\bigl(\overline{\Mset_m}\bigr).
+\end{equation}
+Because the map $x \mapsto \iota(\bar{x})$ is injective on $\{0,1\}^m$, equation~\eqref{eq:lift-set} also gives $|\Mset_{2m-1}| = |\Mset_m|$ for all $m \ge 3$.
+
+\medskip
+\noindent(1) We prove by strong induction on $L \ge 2$ that $\Mset_L \ne \varnothing$ if and only if $L \in \{2\} \cup \{L_k : k \ge 1\}$. For $L \in \{2, 3, 4\}$, this holds by Propositions~\ref{prop:M2} and~\ref{prop:base}, since $L_1 = 4$. Now let $L \ge 5$. If $L$ is even, then $\Mset_L = \varnothing$ and $L \notin \{2\} \cup \{L_k : k \ge 1\}$ (since $L_k = 3 \cdot 2^{k-1} + 1$ is odd for all $k \ge 2$). If $L = 2m - 1$ is odd with $m \ge 3$, then by~\eqref{eq:lift-set} and the induction hypothesis,
+\[
+  \Mset_{2m-1} \ne \varnothing \iff \Mset_m \ne \varnothing \iff m \in \{L_k : k \ge 1\}.
+\]
+Since $2 L_k - 1 = 2(3 \cdot 2^{k-1} + 1) - 1 = 3 \cdot 2^k + 1 = L_{k+1}$ for every $k \ge 1$, it follows that $\Mset_L \ne \varnothing$ if and only if $L \in \{L_k : k \ge 2\}$. This completes the induction.
+
+\medskip
+\noindent(2) Proposition~\ref{prop:M2} gives $|\Mset_2| = 1$, and Proposition~\ref{prop:base} gives $|\Mset_{L_1}| = |\Mset_4| = 2$. For $k \ge 2$, equation~\eqref{eq:lift-set} with $m = L_{k-1} \ge 4$ and injectivity of $x \mapsto \iota(\bar{x})$ yield $|\Mset_{L_k}| = |\Mset_{L_{k-1}}| = 2$ by induction on $k$. Summing over the nonempty lengths $2, L_1, \dots, L_k$ gives $|\{u \in \Mset : |u| \le L_k\}| = 1 + 2k$.
+
+\medskip
+\noindent(3) The base sets $\Mset_2 = \{11\}$ and $\Mset_4 = \{0000, 1001\}$ are given by Propositions~\ref{prop:M2} and~\ref{prop:base}, and setting $m = L_{k-1} \ge 4$ in~\eqref{eq:lift-set} yields $\Mset_{L_k} = \iota(\overline{\Mset_{L_{k-1}}})$ for every $k \ge 2$.
+\end{proof}
+
+Iterating Theorem~\ref{thm:main}(3) produces the minimal absent words explicitly; Table~\ref{tab:maw} lists the first four nonempty levels.
+
+\begin{table}[ht]
+\centering
+\caption{Minimal absent words of the period-doubling word for $L \le 13$.}
+\label{tab:maw}
+\begin{tabular}{@{}rcl@{}}
+\toprule
+$L$ & $|\Mset_L|$ & $\Mset_L$ \\
+\midrule
+$2$ & $1$ & $11$ \\
+$4$ & $2$ & $0000,\; 1001$ \\
+$7$ & $2$ & $0010100,\; 1010101$ \\
+$13$ & $2$ & $0010001000100,\; 1010001000101$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification and Computational Check}
+\label{sec:verification}
+
+Theorem~\ref{thm:main} is accompanied by a machine-checked Lean~4/Mathlib formalization in \texttt{lean/Problems/P87.lean}, which specializes the generalized period-doubling development in \texttt{lean/Problems/P93.lean} to base $k = 2$, together with a standalone Python verification script \texttt{verify.py}. The Lean~4 development uses neither \texttt{sorry} nor \texttt{native\_decide}. The axiom audit in \texttt{lean/Audit.lean} confirms that the exported theorems \texttt{P87.maw\_length\_set}, \texttt{P87.maw\_card\_two}, \texttt{P87.maw\_card\_Lk}, and \texttt{P87.maw\_recursion} depend solely on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+Independently, \texttt{verify.py} checks the even-odd dichotomy exhaustively over all $2^L$ binary words for $1 \le L \le 16$, verifies the longest zero run over the first $10^6$ letters of $w$, confirms the base factor sets $\Fact_2, \Fact_3, \Fact_4$ and $\Mset_4$, and verifies the length set, counts, cumulative counts, reduction recurrence, and window stability for all $L \le 100$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

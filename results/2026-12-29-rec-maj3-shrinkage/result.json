@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "M02",
+  "result_dir": "2026-12-29-rec-maj3-shrinkage",
+  "title": "Super-spectral exponential De Morgan formula lower bounds for balanced recursive majority-of-3",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNIQUE",
+  "source": "standalone:M02",
+  "date": "2026-12-29",
+  "theorems": [
+    "RecMaj3Shrinkage.formulaSize_comp_maj3_ge",
+    "RecMaj3Shrinkage.monoFormulaSize_comp_maj3_ge",
+    "RecMaj3Shrinkage.sharpness_Tk_exact",
+    "RecMaj3Shrinkage.brecMaj3_formulaSize_ge",
+    "RecMaj3Shrinkage.brecMaj3_monoFormulaSize_ge",
+    "RecMaj3Shrinkage.brecMaj3_3_depth_ge_7",
+    "RecMaj3Shrinkage.brecMaj3_super_spectral",
+    "RecMaj3Shrinkage.brecMaj3_depth_super_linear",
+    "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_from2"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "RecMaj3Shrinkage"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

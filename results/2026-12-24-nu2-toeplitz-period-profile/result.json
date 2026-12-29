@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "P94",
+  "result_dir": "2026-12-24-nu2-toeplitz-period-profile",
+  "title": "ν₂-Toeplitz words: factor period profile",
+  "field": "combinatorics-on-words",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "reaslab:P94",
+  "date": "2026-12-24",
+  "theorems": [
+    "P94.theorem1",
+    "P94.theorem2",
+    "P94.theorem3_period",
+    "P94.CE_L2_eq_7",
+    "P94.CE_L6_eq_9",
+    "P94.CE_no_uniform_g"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "Problems.P94"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  },
+  "archive": "archive/research-P94"
+}

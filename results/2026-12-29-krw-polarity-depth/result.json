@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "M04",
+  "result_dir": "2026-12-29-krw-polarity-depth",
+  "title": "Polarity splitting, exact formula complexity of reverse parity-majority compositions, and minimal-arity negation-depth separation",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNIQUE",
+  "source": "standalone:M04",
+  "date": "2026-12-29",
+  "theorems": [
+    "KrwPolarityDepth.positive_leaf_ancestor_chain",
+    "KrwPolarityDepth.L_plus_maj3",
+    "KrwPolarityDepth.L_plus_t34",
+    "KrwPolarityDepth.formulaSize_xor_ge_two_L_plus",
+    "KrwPolarityDepth.revFamily_maj3_formula_size",
+    "KrwPolarityDepth.revFamily_thr3_4_formula_size",
+    "KrwPolarityDepth.revFamily_thr3_4_formula_depth",
+    "KrwPolarityDepth.j6_complete_profile"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "KrwPolarityDepth"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

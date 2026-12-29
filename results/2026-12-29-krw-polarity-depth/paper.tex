@@ -1,0 +1,618 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\XOR}{\mathrm{XOR}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\Adv}{\operatorname{Adv}^{\pm}}
+\newcommand{\AdvSq}{\operatorname{Adv}^{\pm 2}}
+\newcommand{\DKW}{D^{\mathrm{KW}}}
+\newcommand{\absorb}{\operatorname{absorb}}
+
+\title{\textbf{Polarity Splitting, Exact Formula Complexity of Reverse Parity--Majority Compositions, and Minimal-Arity Negation--Depth Separation}}
+\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study exact De Morgan formula size $L(f)$ and binary gate depth $d(f)$ alongside their monotone counterparts $L_m(f)$ and $d_m(f)$. Introducing the positive-leaf complexity $L^+(f)$, the minimum number of positive literals over all non-monotone De Morgan formulas for $f$, we prove a one-sided ancestor-chain lemma and deduce the polarity-split bound $L(f \oplus g) \ge 2L^+(f) + 2L^+(g)$ for disjoint $f$ and $g$. Consequently, for any monotone read-once $h_m$ and read-once $h'_r$, we obtain $L((\mathrm{XOR}_2 \diamond h_m \diamond \mathrm{MAJ}_3) \diamond h'_r) = 20mr$ and $L((\mathrm{XOR}_2 \diamond h_m \diamond T_3^4) \diamond h'_r) = 32mr$, achieving a super-spectral ratio of $4/3$ over $\operatorname{Adv}^{\pm 2}$ and exact KRW depth additivity $d = 5 + k + l$ on balanced trees. Finally, via a depth-$3$ cherry-parity barrier, we establish the minimal-arity ($n=6$) single-negation separation $d(J_6) = 4 < 5 = d_m(J_6)$ with $L(J_6) = L_m(J_6) = 11$.
+\end{abstract}
+
+\section{Introduction}
+
+Determining the exact formula size $L(f)$ and binary gate depth $d(f)$ of explicit Boolean functions over the De Morgan basis $\{\wedge_2, \vee_2, \neg\}$ is a central problem in circuit complexity. By the communication-complexity equivalence of Karchmer and Wigderson~\cite{KarchmerWigderson1990}, the formula depth $d(f)$ equals the deterministic communication depth $\DKW(f)$ of the Karchmer--Wigderson relation for $f$. Motivated by this correspondence, Karchmer, Raz, and Wigderson~\cite{KarchmerRazWigderson1995} formulated the KRW conjecture: for non-constant Boolean functions $f$ and $g$, the block composition $f \diamond g$ on disjoint variable blocks should satisfy approximate depth additivity $d(f \diamond g) \approx d(f) + d(g)$, which would imply $\mathrm{P} \not\subseteq \mathrm{NC}^1$.
+
+Recently, Ari Karchmer and Mauricio Karchmer~\cite{KarchmerKarchmer2026} constructed a family of $n$-variable Boolean functions $F$ with $d(F) = 2\log n + O(\log\log n)$ whose self-composition satisfies $d(F \diamond F) = 3\log n + O(\log\log n)$, refuting the strong (nearly exact additive) form of the KRW conjecture by an asymptotic factor of $3/4$. This development sharpens two concrete questions in exact formula complexity:
+\begin{enumerate}
+  \item For which structured families of Boolean functions, in particular reverse compositions $\XOR_2 \diamond h_m \diamond g$ with parity on the outside and monotone threshold or majority functions on the inside, do exact size multiplicativity and exact KRW depth additivity still hold, and by what margin can their exact size exceed the squared general quantum adversary bound $\Adv(f)^2$~\cite{LaplanteLeeSzegedy2006,HoyerLeeSpalek2007,Reichardt2009,Reichardt2011,ReichardtSpalek2012}?
+  \item At what minimum arity $n$ does a monotone Boolean function first admit a strict depth reduction $d(f) < d_m(f)$ from non-monotone negations, and can this separation occur with a single negation while preserving optimal formula size $L(f) = L_m(f)$?
+\end{enumerate}
+
+Classical lower-bound methods for De Morgan formulas, including those of Subbotovskaya~\cite{Subbotovskaya1961} and Khrapchenko~\cite{Khrapchenko1971}, together with the quantum adversary bound of Laplante, Lee, and Szegedy~\cite{LaplanteLeeSzegedy2006}, yield $L(\MAJ_3^{\diamond k}) \ge 4^k$, whereas Ueno~\cite{Ueno2009,Ueno2012TCS,Ueno2012COCOON} obtained stronger monotone and LP-based bounds such as $L_m(\MAJ_3 \diamond \MAJ_3) \ge 20$. In companion work on majority-outer compositions, exact sizes $L(\MAJ_3 \diamond \XOR_2) = 20$, $L(\MAJ_3 \diamond \IP_4) = 40$, and $L(\MAJ_3 \diamond \MAJ_3) = 25$ were established. Those techniques, however, do not directly treat reverse compositions with $\XOR_2$ on the outside, nor do they resolve depth lower bounds when $L(f) \le 2^k$ so that the logarithmic bound $\lceil \log_2 L(f) \rceil$ cannot separate depth $k$ from depth $k+1$.
+
+In this paper, we introduce two combinatorial mechanisms that resolve both questions in exact form. First, we define the \emph{positive-leaf complexity} $L^+(f)$ as the minimum number of positive literal leaves over all (possibly non-monotone and arbitrarily large) De Morgan formulas computing $f$. Our main structural tool is a one-sided positive-leaf ancestor-chain lemma (Lemma~\ref{lem:pos-ancestor}): whenever a formula $T$ has exactly one positive leaf $+w$, regardless of how many negated leaves $\neg w$ appear elsewhere in $T$, the $\wedge$-siblings and $\vee$-siblings along the path from $+w$ to the root define separating functions $\alpha$ and $\beta$ satisfying $1 + L^{+*}(\alpha) + L^{+*}(\beta) \le L^+(T)$. This yields $L^+(\MAJ_3) = 5$, $L^+(T_3^4) = L^+(T_2^4) = 8$, exact multiplicativity $L^+(h_m \diamond g) = m L^+(g)$ for monotone read-once outer functions $h_m$, and the general polarity-split bound
+\[
+  L(f \oplus g) \ge 2 L^+(f) + 2 L^+(g)
+\]
+for disjoint non-constant functions $f$ and $g$, with equality whenever $L^+(f) = L(f)$ and $L^+(g) = L(g)$ (Theorem~\ref{thm:xor-split}). Applying this bound to reverse two-parameter families yields exact sizes
+\[
+  L\bigl((\XOR_2 \diamond h_m \diamond \MAJ_3) \diamond h'_r\bigr) = 20mr, \qquad
+  L\bigl((\XOR_2 \diamond h_m \diamond T_3^4) \diamond h'_r\bigr) = 32mr
+\]
+for every monotone read-once $h_m$ and every read-once $h'_r$ (Theorems~\ref{thm:rev-maj3} and~\ref{thm:rev-t34}). In particular, $L(\XOR_2 \diamond \MAJ_3) = 20$ and $L(\IP_4 \diamond \MAJ_3) = 40$ match the forward compositions $\MAJ_3 \diamond \XOR_2$ and $\MAJ_3 \diamond \IP_4$, while the $T_3^4$ family exceeds $\Adv(f)^2 = 24mr$ by the constant factor $4/3 > 5/4$. On balanced binary trees $h_{2^k}$ and $h'_{2^l}$, both families satisfy exact KRW depth additivity $d = 5 + k + l$.
+
+Second, to handle regimes where $L(f) \le 2^k$, we develop a \emph{depth-$3$ cherry-parity barrier}. In any full depth-$3$ formula of size $8$, a variable block of odd total leaf count must share a depth-$1$ subtree (a cherry) with its complement; setting the complementary literal to its absorbing value removes a leaf from the odd block. We first illustrate this mechanism on $F_6(y_1,y_2,y_3,z_1,z_2,z_3) = \MAJ_3(y_1,y_2,y_3) \vee (z_1 \wedge (z_2 \vee z_3))$, showing $L(F_6) = 8 = 2^3$ yet $d(F_6) = 4$ (Proposition~\ref{prop:f6-barrier}). We then analyze the $6$-variable monotone function
+\[
+  J_6(a, p, q, z_1, z_2, z_3) := \MAJ_3\bigl(a, p \wedge q, \MAJ_3(z_1, z_2, z_3)\bigr)
+\]
+and prove that
+\[
+  L(J_6) = L_m(J_6) = 11, \qquad d(J_6) = d(J_6^d) = 4 < 5 = d_m(J_6)
+\]
+(Proposition~\ref{prop:j5-j6-size-depth} and Theorem~\ref{thm:j6-mono-depth}). The depth-$4$ upper bound is realized by an explicit $16$-leaf formula containing only a single negation ($\neg z_2$), while the monotone depth-$5$ lower bound combines three purely combinatorial cherry-parity exclusion lemmas with a kernel-checked finite Pareto depth-$2$ dominance verification.
+
+We maintain a strict boundary between three classes of statements in this paper. All main results in Sections~\ref{sec:prelim} through~\ref{sec:depth-barriers} (33 top-level theorems in total) are formally verified in standalone Lean~4 with zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}. External literature quantities, namely the general quantum adversary values $\Adv(f)^2$, the Karchmer--Wigderson equivalence $d(f) = \DKW(f)$, and the forward-composition values cited in Remark~\ref{rem:commutativity}, are used solely as benchmarks for comparison. Finally, Appendix~\ref{app:cpp} collects five independent exhaustive C++17 computational theorems that have not been formalized in Lean~4, including exact KRW depth additivity $d(\MAJ_3 \diamond \MAJ_3) = d_m(\MAJ_3 \diamond \MAJ_3) = 6$ and the sharpness result that $d(f) = d_m(f)$ holds for all $7{,}579$ non-constant monotone functions on at most $5$ variables, which confirms that $n = 6$ is the minimum possible arity for a negation--depth separation.
+
+\medskip
+\noindent\textbf{Organization.}
+Section~\ref{sec:prelim} sets up the De Morgan formula model, polarity counts, positive-leaf complexity $L^+$, and basic restriction and projection lemmas. Section~\ref{sec:pos-leaf} proves the one-sided positive-leaf ancestor-chain lemma, computes $L^+(\MAJ_3) = 5$ and $L^+(T_3^4) = L^+(T_2^4) = 8$, establishes $L^+(h_m \diamond g) = m L^+(g)$, and deduces the general polarity-split lower bound for $f \oplus g$. Section~\ref{sec:reverse-families} applies polarity splitting to reverse parity--majority and parity--threshold compositions, proving exact sizes, super-spectral ratios, and exact KRW depth additivity on balanced trees. Section~\ref{sec:depth-barriers} develops the depth-$3$ cherry-parity barrier, proves $L(F_6) = 8$ with $d(F_6) = 4$, and establishes the complete complexity profile of $J_6$ including $d(J_6) = 4 < 5 = d_m(J_6)$. Section~\ref{sec:lean} summarizes the Lean~4 formalization architecture and axiom audit. Appendix~\ref{app:cpp} records the independent C++17 exhaustive computational results.
+
+\medskip
+\noindent\textbf{Conventions and notation.}
+\emph{Boolean functions and formulas.} Throughout, $V$ denotes a finite nonempty set of variables, and Boolean values are identified with $\{0,1\}$. A De Morgan formula $T \in \mathcal{F}(V)$ is a rooted binary tree whose leaves are literals $(v, \sigma)$ with $v \in V$ and polarity $\sigma \in \{+, -\}$ (written $+v$ or $v$ for a positive literal, and $\neg v$ for a negated literal) and whose internal nodes are binary gates $\star \in \{\wedge, \vee\}$. A formula is \emph{monotone} if every leaf is positive. We write $[T] : \{0,1\}^V \to \{0,1\}$ for the Boolean function computed by $T$, $|T|$ for the number of leaves of $T$, and $d(T)$ for its binary gate depth (with $d(\ell) = 0$ for a leaf and $d(L \star R) = 1 + \max(d(L), d(R))$).
+
+\emph{Complexity measures.} For a non-constant Boolean function $f : \{0,1\}^V \to \{0,1\}$, we denote by $L(f)$ and $d(f)$ the minimum leaf count and minimum gate depth over all $T \in \mathcal{F}(V)$ with $[T] = f$, and by $L_m(f)$ and $d_m(f)$ the corresponding minima over monotone formulas when $f$ is monotone. Every formula satisfies $|T| \le 2^{d(T)}$, so $L(f) \le 2^{d(f)}$. For a Boolean function $f$, its dual is $f^d(\mathbf{x}) := \neg f(\neg \mathbf{x})$; for a formula $T$, its logical negation $\neg T$ is obtained by exchanging $\wedge \leftrightarrow \vee$ and flipping all leaf polarities, while its dual $T^d$ exchanges $\wedge \leftrightarrow \vee$ while preserving leaf polarities.
+
+\emph{Compositions and standard functions.} For $f : \{0,1\}^m \to \{0,1\}$ and $g : \{0,1\}^n \to \{0,1\}$, the block composition $f \diamond g : \{0,1\}^{mn} \to \{0,1\}$ evaluates $f(g(\mathbf{x}^{(1)}), \dots, g(\mathbf{x}^{(m)}))$ on $m$ disjoint blocks of $n$ variables. For disjoint functions $f$ and $g$, we write $f \oplus g$ for their exclusive-or. We write $\XOR_2(x,y) = x \oplus y$, $\AND_2(x,y) = x \wedge y$, $\IP_4 = \XOR_2 \diamond \AND_2$, $\MAJ_3(x_0,x_1,x_2) = [\sum x_i \ge 2]$, and $T_k^n(x_0,\dots,x_{n-1}) = [\sum x_i \ge k]$. A function $h : \{0,1\}^m \to \{0,1\}$ is \emph{read-once} if it depends essentially on all $m$ variables and satisfies $L(h) = m$; it is \emph{monotone read-once} if it is computed by a monotone formula of size $m$ using all $m$ variables.
+
+\section{Preliminaries and Polarity Counting}
+\label{sec:prelim}
+
+To isolate the contribution of positive literals inside arbitrary non-monotone De Morgan formulas, we refine the usual leaf count $|T|$ by polarity. This section introduces the positive-leaf complexity $L^+(f)$ and records the antimonotonicity, syntactic restriction, and bipolar projection properties that underpin Section~\ref{sec:pos-leaf}.
+
+\begin{definition}[Polarity counts and positive-leaf complexity]
+\label{def:pos-leaf}
+Let $T \in \mathcal{F}(V)$. For each variable $x \in V$, let $c_T^+(x)$ and $c_T^-(x)$ denote the numbers of positive leaves $+x$ and negated leaves $\neg x$ in $T$, respectively, and let $c_T(x) := c_T^+(x) + c_T^-(x)$. For a subset $U \subseteq V$, write $c_T(U) := \sum_{x \in U} c_T(x)$, $c_T^+(U) := \sum_{x \in U} c_T^+(x)$, and $c_T^-(U) := \sum_{x \in U} c_T^-(x)$. Define the total positive and negative leaf counts
+\[
+  L^+(T) := \sum_{x \in V} c_T^+(x), \qquad L^-(T) := \sum_{x \in V} c_T^-(x),
+\]
+so that $L^+(T) + L^-(T) = |T|$. For a Boolean function $f : \{0,1\}^V \to \{0,1\}$, define its \emph{positive-leaf complexity} and \emph{auxiliary positive-leaf complexity} by
+\begin{align*}
+  L^+(f) &:= \min\bigl\{ L^+(T) : T \in \mathcal{F}(V),\ [T] = f \bigr\}, \\
+  L^{+*}(f) &:= \begin{cases}
+    0, & \text{if } f \text{ is constant}, \\
+    L^+(f), & \text{if } f \text{ is non-constant}.
+  \end{cases}
+\end{align*}
+\end{definition}
+
+Note that the minimum in $L^+(f)$ ranges over all non-monotone De Morgan formulas computing $f$, with no upper bound on $L^-(T)$ or $|T|$. Consequently, $L^+(f) \le L(f) \le L_m(f)$ for every monotone function $f$. Moreover, logical negation swaps positive and negative leaves: $L^+(\neg T) = L^-(T)$ and $c_{\neg T}^+(x) = c_T^-(x)$ for all $x \in V$.
+
+We say that a variable $w \in V$ has a \emph{rising edge} in $f$ if there exists an assignment $\mathbf{x} \in \{0,1\}^V$ such that $f(\mathbf{x}[w \mapsto 0]) = 0$ and $f(\mathbf{x}[w \mapsto 1]) = 1$, where $\mathbf{x}[w \mapsto b]$ denotes the assignment obtained from $\mathbf{x}$ by setting coordinate $w$ to $b$. For a partial assignment $\rho$ fixing a subset of variables to constants in $\{0,1\}$, syntactic restriction $T|_\rho$ is defined recursively by substituting constants for fixed literals and applying the standard absorption ($0 \wedge S = 0$, $1 \vee S = 1$) and identity ($1 \wedge S = S$, $0 \vee S = S$) simplifications bottom up, returning either a constant or a formula in $\mathcal{F}(V)$.
+
+\begin{lemma}[Antimonotonicity, rising edges, and bipolar projection]
+\label{lem:basic-polarity}
+Let $T \in \mathcal{F}(V)$ compute a Boolean function $f : \{0,1\}^V \to \{0,1\}$.
+\begin{enumerate}
+  \item \emph{(Antimonotonicity.)} If $c_T^+(w) = 0$, then $T$ is monotone non-increasing in $w$: for every $\mathbf{x} \in \{0,1\}^V$, $[T](\mathbf{x}[w \mapsto 1]) = 1$ implies $[T](\mathbf{x}[w \mapsto 0]) = 1$.
+  \item \emph{(Rising-edge criterion.)} If $w$ has a rising edge in $f$, then $c_T^+(w) \ge 1$.
+  \item \emph{(Syntactic restriction.)} For any partial assignment $\rho$ such that $T|_\rho$ is non-constant, we have $[T|_\rho] = f|_\rho$, $c_{T|_\rho}^+(x) \le c_T^+(x)$, $c_{T|_\rho}^-(x) \le c_T^-(x)$ for all $x \in V$, $L^+(T|_\rho) \le L^+(T)$, $|T|_\rho| \le |T|$, and $d(T|_\rho) \le d(T)$.
+  \item \emph{(Bipolar projection bounds.)} Let $U \subseteq V$, and suppose that fixing all variables in $V \setminus U$ by a partial assignment $\rho$ yields a non-constant function $f_1$ on $U$ (up to polarity-preserving variable renaming). If $f|_\rho = f_1$, then $c_T^+(U) \ge L^+(f_1)$. If $f|_\rho = \neg f_1$, then $c_T^-(U) \ge L^+(f_1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) We argue by structural induction on $T$. If $T$ is a leaf, then $c_T^+(w) = 0$ excludes $+w$; a negated leaf $\neg w$ decreases from $1$ to $0$ as $w$ increases, and any literal on another variable is independent of $w$. For an internal node $T = L \star R$ with $\star \in \{\wedge, \vee\}$, both $L$ and $R$ satisfy $c_L^+(w) = c_R^+(w) = 0$ and hence are non-increasing in $w$ by the induction hypothesis; since $\wedge$ and $\vee$ are monotone, $L \star R$ is also non-increasing in $w$.
+
+(2) If $c_T^+(w) = 0$, then part~(1) rules out any assignment $\mathbf{x}$ with $f(\mathbf{x}[w \mapsto 1]) = 1$ and $f(\mathbf{x}[w \mapsto 0]) = 0$.
+
+(3) This follows immediately by structural induction on $T$ along the recursive definition of $T|_\rho$, because each absorption or identity rule discards zero or one subformula without introducing new leaves or increasing depth.
+
+(4) When $f|_\rho = f_1$, the restricted formula $T|_\rho$ is non-constant and contains no leaves from $V \setminus U$. By part~(3), $c_T^+(U) \ge c_{T|_\rho}^+(U) = L^+(T|_\rho) \ge L^+(f_1)$. When $f|_\rho = \neg f_1$, applying the first assertion to $\neg T$ gives $c_T^-(U) = c_{\neg T}^+(U) \ge L^+(f_1)$.
+\end{proof}
+
+We also use the standard projection-restriction multiplicativity for right composition with a read-once function: if $F : \{0,1\}^m \to \{0,1\}$ is non-constant and $h'_r : \{0,1\}^r \to \{0,1\}$ is read-once, then $L(F \diamond h'_r) = r L(F)$. Indeed, $L(F \diamond h'_r) \le r L(F)$ by substitution, while for the lower bound each of the $r$ disjoint copies of $F$'s variable set can be projected to $F$ or $\neg F$ (using the fact that $h'_r$ has a size-$r$ formula in which every variable appears once, so fixing the other $r-1$ inputs yields a literal on the remaining input). Since $L(\neg F) = L(F)$, summing over the $r$ disjoint blocks yields $L(F \diamond h'_r) \ge r L(F)$.
+
+\section{The One-Sided Positive-Leaf Ancestor-Chain Lemma and Polarity Splitting}
+\label{sec:pos-leaf}
+
+Having established the basic projection properties of $L^+$, we now prove the core structural lemma of the paper. Classical ancestor-chain arguments require a variable $w$ to occur once in total ($c_T(w) = 1$). We show that the same decomposition survives when only the \emph{positive} occurrence is unique ($c_T^+(w) = 1$), even if $\neg w$ appears arbitrarily often in $T$.
+
+\subsection{The one-sided positive-leaf ancestor-chain lemma}
+
+The key observation is that every sibling subtree off the path from the unique positive leaf $+w$ to the root contains no positive leaf $+w$ and is therefore antimonotone in $w$ by Lemma~\ref{lem:basic-polarity}(1). This one-sided monotonicity suffices to propagate rising edges up to the root.
+
+\begin{lemma}[One-sided positive-leaf ancestor chain]
+\label{lem:pos-ancestor}
+Let $T \in \mathcal{F}(V)$ compute $f : \{0,1\}^V \to \{0,1\}$, and suppose that $c_T^+(w) = 1$ for some $w \in V$ (with no restriction on $c_T^-(w)$). Let $\mathcal{A}$ denote the collection of sibling subtrees attached to $\wedge$-ancestors on the path from the unique leaf $+w$ to the root of $T$, and let $\mathcal{B}$ denote the collection of sibling subtrees attached to $\vee$-ancestors on that path. Define $\alpha, \beta : \{0,1\}^V \to \{0,1\}$ by
+\[
+  \alpha(\mathbf{x}) := \bigwedge_{G \in \mathcal{A}} [G](\mathbf{x}[w \mapsto 1]), \qquad
+  \beta(\mathbf{x}) := \bigvee_{G \in \mathcal{B}} [G](\mathbf{x}[w \mapsto 0]),
+\]
+with the empty conjunction equal to $1$ and the empty disjunction equal to $0$. Then for every $\mathbf{x} \in \{0,1\}^V$:
+\begin{enumerate}
+  \item \emph{(Rising-edge separation.)} If $f(\mathbf{x}[w \mapsto 0]) = 0$ and $f(\mathbf{x}[w \mapsto 1]) = 1$, then $\alpha(\mathbf{x}) = 1$ and $\beta(\mathbf{x}) = 0$.
+  \item \emph{($w=1$ zero exclusion.)} If $f(\mathbf{x}[w \mapsto 1]) = 0$, then $\alpha(\mathbf{x}) = 0$.
+  \item \emph{($w=0$ one coverage.)} If $f(\mathbf{x}[w \mapsto 0]) = 1$, then $\beta(\mathbf{x}) = 1$.
+  \item \emph{(Positive-leaf budget.)} $1 + L^{+*}(\alpha) + L^{+*}(\beta) \le L^+(T)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first prove by structural induction on $T$ that $\mathcal{A}$ and $\mathcal{B}$ satisfy properties~(1), (2), and~(3) together with the syntactic positive-leaf bound
+\begin{equation}
+  \label{eq:pos-budget-sum}
+  1 + \sum_{G \in \mathcal{A}} L^+(G) + \sum_{G \in \mathcal{B}} L^+(G) \le L^+(T).
+\end{equation}
+
+In the base case, $T$ is a single leaf. Since $c_T^+(w) = 1$, we have $T = (+w)$, so $\mathcal{A} = \mathcal{B} = \emptyset$, $\alpha \equiv 1$, and $\beta \equiv 0$. All four conditions hold immediately.
+
+For the inductive step, write $T = L \star R$ with $\star \in \{\wedge, \vee\}$. Since $c_L^+(w) + c_R^+(w) = c_T^+(w) = 1$, we may assume without loss of generality that $c_L^+(w) = 1$ and $c_R^+(w) = 0$. By Lemma~\ref{lem:basic-polarity}(1), the sibling $R$ is antimonotone in $w$:
+\begin{equation}
+  \label{eq:sibling-antimono}
+  [R](\mathbf{x}[w \mapsto 1]) = 1 \implies [R](\mathbf{x}[w \mapsto 0]) = 1.
+\end{equation}
+Applying the induction hypothesis to $L$ yields collections $\mathcal{A}_L$ and $\mathcal{B}_L$, with associated functions $\alpha_L$ and $\beta_L$, satisfying~\eqref{eq:pos-budget-sum} for $L$ and properties~(1)--(3) for $[L]$. We split according to the root gate $\star$.
+
+\begin{itemize}
+  \item \emph{Case 1: $\star = \wedge$.} Here $\mathcal{A} = \mathcal{A}_L \cup \{R\}$ and $\mathcal{B} = \mathcal{B}_L$, so $\alpha(\mathbf{x}) = [R](\mathbf{x}[w \mapsto 1]) \wedge \alpha_L(\mathbf{x})$ and $\beta(\mathbf{x}) = \beta_L(\mathbf{x})$. Adding $L^+(R)$ to~\eqref{eq:pos-budget-sum} for $L$ gives~\eqref{eq:pos-budget-sum} for $T$.
+  To check~(1), suppose that $[T](\mathbf{x}[w \mapsto 0]) = 0$ and $[T](\mathbf{x}[w \mapsto 1]) = 1$. From $[L \wedge R](\mathbf{x}[w \mapsto 1]) = 1$ we obtain $[L](\mathbf{x}[w \mapsto 1]) = 1$ and $[R](\mathbf{x}[w \mapsto 1]) = 1$. By~\eqref{eq:sibling-antimono}, it follows that $[R](\mathbf{x}[w \mapsto 0]) = 1$. Since $[L \wedge R](\mathbf{x}[w \mapsto 0]) = 0$, we must have $[L](\mathbf{x}[w \mapsto 0]) = 0$. By the induction hypothesis on $L$, we deduce that $\alpha_L(\mathbf{x}) = 1$ and $\beta_L(\mathbf{x}) = 0$, and hence $\alpha(\mathbf{x}) = 1$ and $\beta(\mathbf{x}) = 0$.
+  To check~(2) in contrapositive form, if $\alpha(\mathbf{x}) = 1$, then $[R](\mathbf{x}[w \mapsto 1]) = 1$ and $\alpha_L(\mathbf{x}) = 1$; by the induction hypothesis $[L](\mathbf{x}[w \mapsto 1]) = 1$, so $[T](\mathbf{x}[w \mapsto 1]) = 1$.
+  To check~(3) in contrapositive form, if $\beta(\mathbf{x}) = 0$, then $\beta_L(\mathbf{x}) = 0$; by the induction hypothesis $[L](\mathbf{x}[w \mapsto 0]) = 0$, so $[T](\mathbf{x}[w \mapsto 0]) = 0$.
+
+  \item \emph{Case 2: $\star = \vee$.} Here $\mathcal{A} = \mathcal{A}_L$ and $\mathcal{B} = \mathcal{B}_L \cup \{R\}$, so $\alpha(\mathbf{x}) = \alpha_L(\mathbf{x})$ and $\beta(\mathbf{x}) = [R](\mathbf{x}[w \mapsto 0]) \vee \beta_L(\mathbf{x})$. Inequality~\eqref{eq:pos-budget-sum} again follows by adding $L^+(R)$.
+  To check~(1), suppose that $[T](\mathbf{x}[w \mapsto 0]) = 0$ and $[T](\mathbf{x}[w \mapsto 1]) = 1$. From $[L \vee R](\mathbf{x}[w \mapsto 0]) = 0$ we obtain $[L](\mathbf{x}[w \mapsto 0]) = 0$ and $[R](\mathbf{x}[w \mapsto 0]) = 0$. By the contrapositive of~\eqref{eq:sibling-antimono}, we also have $[R](\mathbf{x}[w \mapsto 1]) = 0$. Since $[L \vee R](\mathbf{x}[w \mapsto 1]) = 1$, we must have $[L](\mathbf{x}[w \mapsto 1]) = 1$. By the induction hypothesis on $L$, $\alpha_L(\mathbf{x}) = 1$ and $\beta_L(\mathbf{x}) = 0$, whence $\alpha(\mathbf{x}) = 1$ and $\beta(\mathbf{x}) = 0$.
+  To check~(2), if $\alpha(\mathbf{x}) = 1$, then $\alpha_L(\mathbf{x}) = 1$, so $[L](\mathbf{x}[w \mapsto 1]) = 1$ and thus $[T](\mathbf{x}[w \mapsto 1]) = 1$.
+  To check~(3), if $\beta(\mathbf{x}) = 0$, then $[R](\mathbf{x}[w \mapsto 0]) = 0$ and $\beta_L(\mathbf{x}) = 0$, so $[L](\mathbf{x}[w \mapsto 0]) = 0$ and thus $[T](\mathbf{x}[w \mapsto 0]) = 0$.
+\end{itemize}
+
+Finally, we deduce~(4) from~\eqref{eq:pos-budget-sum}. If $\alpha$ is constant, then $L^{+*}(\alpha) = 0 \le \sum_{G \in \mathcal{A}} L^+(G)$. If $\alpha$ is non-constant, then $\mathcal{A}$ is nonempty; taking the conjunction of all formulas in $\mathcal{A}$ and restricting $w \mapsto 1$ produces a formula computing $\alpha$ whose positive-leaf count is at most $\sum_{G \in \mathcal{A}} L^+(G)$ by Lemma~\ref{lem:basic-polarity}(3), so $L^{+*}(\alpha) \le \sum_{G \in \mathcal{A}} L^+(G)$. The same argument gives $L^{+*}(\beta) \le \sum_{G \in \mathcal{B}} L^+(G)$, completing the proof.
+\end{proof}
+
+\subsection{Exact positive-leaf complexity of threshold and monotone read-once compositions}
+
+We now apply Lemma~\ref{lem:pos-ancestor} to compute the exact positive-leaf complexity of $\MAJ_3$, $T_3^4$, and $T_2^4$, and to prove exact multiplicativity under outer monotone read-once composition.
+
+\begin{theorem}[Exact positive-leaf complexity of $\MAJ_3$, $T_3^4$, and $T_2^4$]
+\label{thm:Lplus-base}
+\begin{enumerate}
+  \item Every $3$-variable Boolean function $g$ that evaluates to $1$ on all inputs of Hamming weight $2$ and to $0$ on all inputs of Hamming weight $1$ satisfies $L^+(g) \ge 5$. In particular, $L^+(\MAJ_3) = L(\MAJ_3) = 5$.
+  \item For the $4$-variable threshold functions $T_3^4$ and $T_2^4$,
+  \[
+    L^+(T_3^4) = L(T_3^4) = 8, \qquad L^+(T_2^4) = L(T_2^4) = 8.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $T$ be a formula computing a function $g$ with the stated weight-$1$ and weight-$2$ values. Each variable $i \in \{0,1,2\}$ has a rising edge in $g$ (for instance, from $(0,1,0)$ to $(1,1,0)$ for $i=0$), so $c_T^+(i) \ge 1$ by Lemma~\ref{lem:basic-polarity}(2). If $c_T^+(i) \ge 2$ for all $i \in \{0,1,2\}$, then $L^+(T) \ge 6 > 5$. Otherwise, by symmetry we may assume $c_T^+(w) = 1$ for some $w \in \{0,1,2\}$, and let $u, v$ denote the remaining two variables. Applying Lemma~\ref{lem:pos-ancestor} at $w$ yields functions $\alpha$ and $\beta$ with $1 + L^{+*}(\alpha) + L^{+*}(\beta) \le L^+(T)$. On the two assignments with $(u,v) \in \{(1,0), (0,1)\}$, flipping $w$ from $0$ to $1$ raises $g$ from $0$ to $1$, so Lemma~\ref{lem:pos-ancestor}(1) gives $\alpha = 1$ and $\beta = 0$. At $(u,v) = (0,0)$, we have $g(w=1, 0, 0) = 0$, so Lemma~\ref{lem:pos-ancestor}(2) gives $\alpha(u=0, v=0) = 0$. Thus $\alpha$ has a rising edge in $u$ and a rising edge in $v$, whence $L^{+*}(\alpha) \ge 2$ by Lemma~\ref{lem:basic-polarity}(2). At $(u,v) = (1,1)$, we have $g(w=0, 1, 1) = 1$, so Lemma~\ref{lem:pos-ancestor}(3) gives $\beta(u=1, v=1) = 1$. Thus $\beta$ also has rising edges in both $u$ and $v$, giving $L^{+*}(\beta) \ge 2$. Therefore $L^+(T) \ge 1 + 2 + 2 = 5$. For $\MAJ_3$, the $5$-leaf monotone formula $(x_0 \wedge x_1) \vee (x_2 \wedge (x_0 \vee x_1))$ matches this bound.
+
+(2) For $T_3^4$, the $8$-leaf depth-$3$ monotone formula
+\[
+  \bigl((x_0 \wedge x_1) \wedge (x_2 \vee x_3)\bigr) \vee \bigl((x_2 \wedge x_3) \wedge (x_0 \vee x_1)\bigr)
+\]
+gives $L^+(T_3^4) \le L(T_3^4) \le 8$. For the lower bound, let $T$ compute $T_3^4$. If $c_T^+(i) \ge 2$ for all $i \in \{0,1,2,3\}$, then $L^+(T) \ge 8$. Otherwise, since $T_3^4$ is $S_4$-symmetric and swapping two variables preserves $L^+(T)$, we may assume $c_T^+(0) = 1$. Applying Lemma~\ref{lem:pos-ancestor} at $w = 0$ produces $\alpha$ and $\beta$. Restricting to $x_0 = 0$: on the three vectors $(x_1,x_2,x_3)$ of weight $2$, flipping $x_0$ raises $T_3^4$ from $0$ to $1$, so $\alpha = 1$ and $\beta = 0$; on the three vectors $(x_1,x_2,x_3)$ of weight $1$, we have $T_3^4(1,x_1,x_2,x_3) = 0$, so $\alpha = 0$. Hence $\alpha|_{x_0 = 0}$ satisfies the hypothesis of part~(1), which by Lemma~\ref{lem:basic-polarity}(4) implies $L^{+*}(\alpha) \ge 5$. Moreover, since $T_3^4(0,1,1,1) = 1$, we have $\beta(0,1,1,1) = 1$, while $\beta$ vanishes on all three weight-$2$ vectors $(x_1,x_2,x_3)$; thus $\beta$ has a rising edge in each of $x_1, x_2, x_3$, giving $L^{+*}(\beta) \ge 3$. Consequently $L^+(T) \ge 1 + 5 + 3 = 9 > 8$.
+
+For $T_2^4$, the $8$-leaf depth-$3$ monotone formula $((x_0 \vee x_1) \wedge (x_2 \vee x_3)) \vee ((x_0 \wedge x_1) \vee (x_2 \wedge x_3))$ gives the upper bound. The lower bound is dual: assuming $c_T^+(0) = 1$, the function $\alpha$ has rising edges in $x_1, x_2, x_3$ (so $L^{+*}(\alpha) \ge 3$), whereas $\beta|_{x_0 = 0}$ satisfies the hypothesis of part~(1) (so $L^{+*}(\beta) \ge 5$), again yielding $L^+(T) \ge 1 + 3 + 5 = 9 > 8$.
+\end{proof}
+
+\begin{theorem}[Monotone read-once outer composition for $L^+$]
+\label{thm:Lplus-mono-readonce}
+Let $h : \{0,1\}^m \to \{0,1\}$ be a monotone read-once function, and let $g : \{0,1\}^n \to \{0,1\}$ be any non-constant Boolean function. Then
+\[
+  L^+(h \diamond g) = m L^+(g).
+\]
+\end{theorem}
+
+\begin{proof}
+For the upper bound, take a size-$m$ monotone formula $T_h$ computing $h$ and replace its $i$-th positive leaf by a formula for $g$ (on the $i$-th block of $n$ variables) having $L^+(g)$ positive leaves. Because $T_h$ contains no negations, no polarities are flipped during substitution, so the resulting formula computes $h \diamond g$ with exactly $m L^+(g)$ positive leaves.
+
+For the lower bound, let $T$ compute $h \diamond g$, and choose inputs $x^{(0)}, x^{(1)} \in \{0,1\}^n$ with $g(x^{(0)}) = 0$ and $g(x^{(1)}) = 1$. For each block index $i \in \{1,\dots,m\}$, because $h$ is monotone and depends essentially on its $i$-th coordinate, there exists a vector $w \in \{0,1\}^m$ such that $h(w[i \mapsto 0]) = 0$ and $h(w[i \mapsto 1]) = 1$. Fixing every block $i' \ne i$ to $x^{(w_{i'})}$ restricts $h \diamond g$ to $g$ on block $i$ with no negation. By Lemma~\ref{lem:basic-polarity}(4), block $i$ contains at least $L^+(g)$ positive leaves in $T$. Summing over the $m$ disjoint blocks gives $L^+(T) \ge m L^+(g)$.
+\end{proof}
+
+\subsection{The polarity-split XOR composition theorem}
+
+Combining bipolar projection with disjointness of positive and negative leaf counts immediately yields an exact lower bound for the exclusive-or of two disjoint Boolean functions.
+
+\begin{theorem}[Polarity-split XOR composition]
+\label{thm:xor-split}
+Let $f : \{0,1\}^X \to \{0,1\}$ and $g : \{0,1\}^Y \to \{0,1\}$ be non-constant Boolean functions on disjoint variable sets $X$ and $Y$. Then
+\[
+  L(f \oplus g) \ge 2 L^+(f) + 2 L^+(g).
+\]
+If in addition $L^+(f) = L(f)$ and $L^+(g) = L(g)$, then equality holds:
+\[
+  L(f \oplus g) = 2 L(f) + 2 L(g), \qquad L(\XOR_2 \diamond f) = 4 L(f).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $T$ be any De Morgan formula computing $f \oplus g$. Choose $x^{(0)}, x^{(1)} \in \{0,1\}^X$ with $f(x^{(0)}) = 0$ and $f(x^{(1)}) = 1$, and $y^{(0)}, y^{(1)} \in \{0,1\}^Y$ with $g(y^{(0)}) = 0$ and $g(y^{(1)}) = 1$. Restricting $Y = y^{(0)}$ gives $(f \oplus g)|_{Y = y^{(0)}} = f$, so Lemma~\ref{lem:basic-polarity}(4) implies $c_T^+(X) \ge L^+(f)$. Restricting $Y = y^{(1)}$ gives $(f \oplus g)|_{Y = y^{(1)}} = \neg f$, so Lemma~\ref{lem:basic-polarity}(4) implies $c_T^-(X) \ge L^+(f)$. Symmetrically, restricting $X = x^{(0)}$ and $X = x^{(1)}$ yields $c_T^+(Y) \ge L^+(g)$ and $c_T^-(Y) \ge L^+(g)$. Since $X \cap Y = \emptyset$, summing all four bounds gives
+\[
+  |T| = \bigl(c_T^+(X) + c_T^-(X)\bigr) + \bigl(c_T^+(Y) + c_T^-(Y)\bigr) \ge 2 L^+(f) + 2 L^+(g).
+\]
+When $L^+(f) = L(f)$ and $L^+(g) = L(g)$, let $T_f$ and $T_g$ be size-optimal formulas for $f$ and $g$. Then $(T_f \vee T_g) \wedge (\neg T_f \vee \neg T_g)$ computes $f \oplus g$ with size $2L(f) + 2L(g)$. Taking $g$ to be a disjoint copy of $f$ yields $L(\XOR_2 \diamond f) = 4L(f)$.
+\end{proof}
+
+\section{Reverse Parity--Majority and Parity--Threshold Families}
+\label{sec:reverse-families}
+
+We now apply the polarity-splitting framework of Section~\ref{sec:pos-leaf} to determine the exact formula size and exact KRW depth of two-parameter infinite families with $\XOR_2$ on the outside and $\MAJ_3$ or $T_3^4$ on the inside. We begin with the elementary cases involving a single literal or a read-once function XORed with $\MAJ_3$.
+
+\begin{corollary}[Read-once XOR with $\MAJ_3$]
+\label{cor:readonce-xor-maj3}
+\begin{enumerate}
+  \item For a single variable $a$ disjoint from $X = \{x_1, x_2, x_3\}$, $L(a \oplus \MAJ_3(X)) = 12$ and $d(a \oplus \MAJ_3(X)) = 4$.
+  \item For every read-once function $h_m$ on $m$ variables disjoint from $X$,
+  \[
+    L(h_m \oplus \MAJ_3) = 10 + 2m.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Since $L^+(\mathrm{id}_1) = L(\mathrm{id}_1) = 1$ and $L^+(\MAJ_3) = L(\MAJ_3) = 5$ by Theorem~\ref{thm:Lplus-base}(1), Theorem~\ref{thm:xor-split} gives $L(a \oplus \MAJ_3) = 12$. Because $12 > 8 = 2^3$, we have $d(a \oplus \MAJ_3) \ge 4$. Using the self-duality $\neg \MAJ_3(X) = \MAJ_3(\neg X)$, the $12$-leaf depth-$4$ formula
+\[
+  \bigl((a \vee (x_1 \wedge x_2)) \vee (x_3 \wedge (x_1 \vee x_2))\bigr) \wedge
+  \bigl((\neg a \vee (\neg x_1 \wedge \neg x_2)) \vee (\neg x_3 \wedge (\neg x_1 \vee \neg x_2))\bigr)
+\]
+computes $a \oplus \MAJ_3$ and establishes $d(a \oplus \MAJ_3) = 4$.
+
+(2) Since $h_m$ has a size-$m$ formula in which every variable appears exactly once, flipping the polarity of each input variable that appears negated transforms $h_m$ into a monotone read-once function $\tilde{h}_m$ without changing $L(h_m \oplus \MAJ_3)$. By Theorem~\ref{thm:Lplus-mono-readonce} (with $g = \mathrm{id}_1$), $L^+(\tilde{h}_m) = m = L(\tilde{h}_m)$, so Theorem~\ref{thm:xor-split} yields $L(h_m \oplus \MAJ_3) = L(\tilde{h}_m \oplus \MAJ_3) = 2m + 10$.
+\end{proof}
+
+Notice that for $h_m \oplus \MAJ_3$, the external general quantum adversary benchmark satisfies $\Adv(h_m \oplus \MAJ_3)^2 = (\sqrt{m} + 2)^2$, which equals $m + 4\sqrt{m} + 4$ (by the direct-sum composition law for $\Adv$ on $\XOR_2$) and grows as $m + O(\sqrt{m})$, whereas the exact formula size is $2m + 10$.
+
+Next we record the exact complexity of the two base reverse compositions $\XOR_2 \diamond \MAJ_3$ and $\IP_4 \diamond \MAJ_3$.
+
+\begin{theorem}[Reverse compositions $\XOR_2 \diamond \MAJ_3$ and $\IP_4 \diamond \MAJ_3$]
+\label{thm:base-reverse}
+\begin{enumerate}
+  \item $L(\XOR_2 \diamond \MAJ_3) = 20$ and $d(\XOR_2 \diamond \MAJ_3) = 5$.
+  \item $L(\IP_4 \diamond \MAJ_3) = 40$ and $d(\IP_4 \diamond \MAJ_3) = 6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Combining Theorem~\ref{thm:Lplus-base}(1) with Theorem~\ref{thm:xor-split} gives $L(\XOR_2 \diamond \MAJ_3) = 4 \cdot 5 = 20$. Since $d(\XOR_2) \le 2$ and $d(\MAJ_3) = 3$, substitution gives $d(\XOR_2 \diamond \MAJ_3) \le 5$; conversely, $20 > 16 = 2^4$ implies $d(\XOR_2 \diamond \MAJ_3) \ge 5$.
+
+(2) Writing $\IP_4 \diamond \MAJ_3 = \XOR_2 \diamond (\AND_2 \diamond \MAJ_3)$, Theorem~\ref{thm:Lplus-mono-readonce} yields $L^+(\AND_2 \diamond \MAJ_3) = 2 \cdot 5 = 10$, while substitution gives $L(\AND_2 \diamond \MAJ_3) \le 10$, so $L^+(\AND_2 \diamond \MAJ_3) = L(\AND_2 \diamond \MAJ_3) = 10$. Theorem~\ref{thm:xor-split} then gives $L(\IP_4 \diamond \MAJ_3) = 4 \cdot 10 = 40$. Since $d(\IP_4) \le 3$ and $d(\MAJ_3) = 3$, we obtain $d(\IP_4 \diamond \MAJ_3) \le 6$, while $40 > 32 = 2^5$ implies $d(\IP_4 \diamond \MAJ_3) \ge 6$.
+\end{proof}
+
+\begin{remark}[Exact commutativity with forward compositions]
+\label{rem:commutativity}
+In companion work on majority-outer compositions, it is shown that $L(\MAJ_3 \diamond \XOR_2) = 20$, $d(\MAJ_3 \diamond \XOR_2) = 5$, $L(\MAJ_3 \diamond \IP_4) = 40$, and $d(\MAJ_3 \diamond \IP_4) = 6$. Comparing those external values with Theorem~\ref{thm:base-reverse} reveals exact commutativity of both formula size and formula depth between the forward and reverse compositions for both pairs $(\XOR_2, \MAJ_3)$ and $(\IP_4, \MAJ_3)$. Only the reverse-composition equalities of Theorem~\ref{thm:base-reverse} are proved and formalized in the present work.
+\end{remark}
+
+We now generalize Theorem~\ref{thm:base-reverse} to two-parameter infinite families with both $\MAJ_3$ and $T_3^4$.
+
+\begin{theorem}[Reverse parity--majority two-parameter family]
+\label{thm:rev-maj3}
+Let $h_m : \{0,1\}^m \to \{0,1\}$ be a monotone read-once function ($m \ge 1$) and $h'_r : \{0,1\}^r \to \{0,1\}$ be a read-once function ($r \ge 1$). Then
+\[
+  L\bigl((\XOR_2 \diamond h_m \diamond \MAJ_3) \diamond h'_r\bigr) = 20mr.
+\]
+Moreover, if $m = 2^k$ and $r = 2^l$ with $d(h_{2^k}) \le k$ and $d(h'_{2^l}) \le l$, then exact KRW depth additivity holds:
+\begin{align*}
+  d\bigl((\XOR_2 \diamond h_{2^k} \diamond \MAJ_3) \diamond h'_{2^l}\bigr)
+  &= 5 + k + l \\
+  &= d(\XOR_2) + d(h_{2^k}) + d(\MAJ_3) + d(h'_{2^l}).
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Reverse parity--threshold two-parameter family]
+\label{thm:rev-t34}
+Let $h_m : \{0,1\}^m \to \{0,1\}$ be a monotone read-once function ($m \ge 1$) and $h'_r : \{0,1\}^r \to \{0,1\}$ be a read-once function ($r \ge 1$). Then
+\[
+  L\bigl((\XOR_2 \diamond h_m \diamond T_3^4) \diamond h'_r\bigr) = 32mr.
+\]
+Moreover, if $m = 2^k$ and $r = 2^l$ with $d(h_{2^k}) \le k$ and $d(h'_{2^l}) \le l$, then exact KRW depth additivity holds:
+\begin{align*}
+  d\bigl((\XOR_2 \diamond h_{2^k} \diamond T_3^4) \diamond h'_{2^l}\bigr)
+  &= 5 + k + l \\
+  &= d(\XOR_2) + d(h_{2^k}) + d(T_3^4) + d(h'_{2^l}).
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:rev-maj3} and~\ref{thm:rev-t34}]
+Let $g \in \{\MAJ_3, T_3^4\}$. By Theorem~\ref{thm:Lplus-base}, we have $L^+(g) = L(g)$ (equal to $5$ for $\MAJ_3$ and $8$ for $T_3^4$). Applying Theorem~\ref{thm:Lplus-mono-readonce} yields $L^+(h_m \diamond g) = m L(g)$, while substitution gives $L(h_m \diamond g) \le m L(g)$; hence $L^+(h_m \diamond g) = L(h_m \diamond g) = m L(g)$. By Theorem~\ref{thm:xor-split}, we deduce that
+\[
+  L(\XOR_2 \diamond h_m \diamond g) = 4m L(g).
+\]
+Right composition with the read-once function $h'_r$ multiplies formula size by $r$ (Section~\ref{sec:prelim}), yielding $L((\XOR_2 \diamond h_m \diamond g) \diamond h'_r) = 4mr L(g)$, which equals $20mr$ for $g = \MAJ_3$ and $32mr$ for $g = T_3^4$.
+
+For the depth statements with $m = 2^k$ and $r = 2^l$, both $\MAJ_3$ and $T_3^4$ have depth $3$ (using the depth-$3$ formulas from the proof of Theorem~\ref{thm:Lplus-base}). Depth subadditivity under composition therefore gives
+\[
+  d\bigl((\XOR_2 \diamond h_{2^k} \diamond g) \diamond h'_{2^l}\bigr) \le 2 + k + 3 + l = 5 + k + l.
+\]
+On the other hand, since $2^{4+k+l} = 16 \cdot 2^k \cdot 2^l < 20 \cdot 2^k \cdot 2^l < 32 \cdot 2^k \cdot 2^l$, the inequality $L \le 2^d$ yields $d \ge 5 + k + l$ in both families.
+\end{proof}
+
+\begin{remark}[Super-spectral ratios against $\Adv(f)^2$]
+\label{rem:super-spectral}
+By the multiplicativity of the general quantum adversary bound under block composition~\cite{HoyerLeeSpalek2007,Reichardt2009,Reichardt2011,ReichardtSpalek2012}, the external benchmark satisfies $\Adv(\XOR_2)^2 = 4$, $\Adv(h_m)^2 = m$, $\Adv(h'_r)^2 = r$, $\Adv(\MAJ_3)^2 = 4$, and $\Adv(T_3^4)^2 = 6$. Thus the family in Theorem~\ref{thm:rev-maj3} has exact size $20mr$ against $\AdvSq = 16mr$ (ratio $5/4$), whereas the threshold family in Theorem~\ref{thm:rev-t34} achieves exact size $32mr$ against $\AdvSq = 24mr$, raising the constant super-spectral ratio to $4/3 > 5/4$. These external adversary values are cited solely for comparison and are not used in the proofs.
+\end{remark}
+
+\section{Depth-\texorpdfstring{$3$}{3} Cherry-Parity Barrier and Minimal-Arity Negation--Depth Separation}
+\label{sec:depth-barriers}
+
+When $L(f) \le 2^k$, the leaf-count inequality $L(f) \le 2^{d(f)}$ no longer rules out depth $k$. In this section we introduce a structural obstruction for full depth-$3$ formulas, the \emph{cherry-parity barrier}, demonstrate it on a $6$-variable function of size $8$ and depth $4$, and then apply it to establish the strict separation $d(J_6) = 4 < 5 = d_m(J_6)$.
+
+\subsection{The cherry-parity extraction and shielding lemma}
+
+A \emph{cherry} in a De Morgan formula $T$ is a depth-$1$ subtree of the form $(\ell_1 \star \ell_2)$ with $\star \in \{\wedge, \vee\}$, where $\ell_1$ and $\ell_2$ are literals. The \emph{absorbing value} of a gate $\star$ is $\absorb(\wedge) := 0$ and $\absorb(\vee) := 1$. Every formula $T$ with $d(T) \le 3$ and $|T| = 8$ is a full binary tree of depth $3$ whose eight leaves partition into four cherries.
+
+\begin{lemma}[Depth-$3$ cherry-parity extraction, absorption, and shielding]
+\label{lem:cherry}
+Let $T \in \mathcal{F}(V)$.
+\begin{enumerate}
+  \item \emph{(Mixed cherry existence.)} If $d(T) \le 3$, $|T| = 8$, and $U \subseteq V$ satisfies that $c_T(U)$ is odd, then $T$ contains a mixed cherry $(\ell_u \star \ell_v)$ with $\ell_u$ on a variable in $U$ and $\ell_v$ on a variable in $V \setminus U$.
+  \item \emph{(Absorption leaf drop.)} Suppose $T$ contains a mixed cherry $(\ell_u \star \ell_v)$ with $u \in U$ and $v \in V \setminus U$, and let $\rho$ be a partial assignment fixing $v$ so that $\ell_v$ evaluates to $\absorb(\star)$ while $T|_\rho$ remains non-constant. Then $c_{T|_\rho}(U) \le c_T(U) - 1$.
+  \item \emph{(Unique-leaf shielding.)} Suppose $c_T(u) = 1$ and the unique leaf on $u$ lies in a cherry $(\ell_u \star \ell_v)$ of $T$. Then for every assignment $\mathbf{x} \in \{0,1\}^V$ on which $\ell_v$ evaluates to $\absorb(\star)$, we have $[T](\mathbf{x}[u \mapsto 0]) = [T](\mathbf{x}[u \mapsto 1])$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $d(T) \le 3$ and $|T| = 8$, the four cherries of $T$ partition its eight leaves into four pairs. If every cherry had either $0$ or $2$ leaves in $U$, then $c_T(U)$ would be even, contradicting the hypothesis.
+
+(2) Under $\rho$, the cherry $(\ell_u \star \ell_v)$ collapses to the constant $\absorb(\star)$, eliminating the leaf $\ell_u$ before any further simplifications, while Lemma~\ref{lem:basic-polarity}(3) ensures that no other $U$-leaf count increases. Hence $c_{T|_\rho}(U) \le c_T(U) - 1$.
+
+(3) On any assignment $\mathbf{x}$ with $\ell_v(\mathbf{x}) = \absorb(\star)$, the cherry $(\ell_u \star \ell_v)$ evaluates to $\absorb(\star)$ independently of $u$. Since $u$ occurs nowhere else in $T$, changing $u$ leaves $[T](\mathbf{x})$ unchanged.
+\end{proof}
+
+\subsection{A size-\texorpdfstring{$8$}{8}, depth-\texorpdfstring{$4$}{4} monotone function}
+
+As a direct application of Lemma~\ref{lem:cherry}, we exhibit a $6$-variable monotone function whose exact formula size equals $2^3 = 8$ yet whose exact non-monotone depth is $4$.
+
+\begin{proposition}[Depth-$3$ cherry-parity barrier]
+\label{prop:f6-barrier}
+Define $F_6 : \{0,1\}^6 \to \{0,1\}$ on $Y = \{y_1, y_2, y_3\}$ and $Z = \{z_1, z_2, z_3\}$ by
+\[
+  F_6(y_1, y_2, y_3, z_1, z_2, z_3) := \MAJ_3(y_1, y_2, y_3) \vee \bigl(z_1 \wedge (z_2 \vee z_3)\bigr).
+\]
+Then $L(F_6) = 8 = 2^3$, whereas $d(F_6) = 4$.
+\end{proposition}
+
+\begin{proof}
+The defining monotone formula has $8$ leaves and depth $4$, giving $L(F_6) \le 8$ and $d(F_6) \le 4$. For the size lower bound, let $T$ compute $F_6$. Restricting $Z = (0,0,0)$ yields $F_6|_{Z = 000} = \MAJ_3(Y)$, so $c_T(Y) \ge L(\MAJ_3) = 5$. Moreover, $F_6$ depends essentially on $z_1$, $z_2$, and $z_3$ (setting $Y = (0,0,0)$ and testing $(z_2,z_3) = (1,0)$, $(z_1,z_3) = (1,0)$, and $(z_1,z_2) = (1,0)$, respectively), so $c_T(z_j) \ge 1$ for $j \in \{1,2,3\}$. Hence $|T| \ge 5 + 3 = 8$.
+
+Suppose for contradiction that some formula $T$ computes $F_6$ with $d(T) \le 3$. Since $8 \le |T| \le 2^3 = 8$, we obtain $|T| = 8$, $c_T(Y) = 5$ (which is odd), and $c_T(z_1) = c_T(z_2) = c_T(z_3) = 1$. By Lemma~\ref{lem:cherry}(1), $T$ contains a mixed cherry $(\ell_y \star \ell_z)$ with $y \in Y$ and $z \in Z$. Let $t \in \{0,1\}$ be the value of $z$ for which $\ell_z$ evaluates to $\absorb(\star)$, and define a $Z$-assignment $\rho$ as follows: if $t = 0$, set $(z_1, z_2, z_3) = (0,0,0)$; if $t = 1$, set $z = 1$ and the other two variables in $Z$ to $0$. In every case, $z_1 \wedge (z_2 \vee z_3) = 0$ under $\rho$, so $F_6|_\rho = \MAJ_3(Y)$. On the other hand, Lemma~\ref{lem:cherry}(2) yields $c_{T|_\rho}(Y) \le 4 < 5 = L(\MAJ_3)$, a contradiction. Therefore $d(F_6) = 4$.
+\end{proof}
+
+\subsection{Exact size of \texorpdfstring{$J_5$}{J5} and \texorpdfstring{$J_6$}{J6} and the single-negation depth-\texorpdfstring{$4$}{4} witness}
+
+We now turn to the staircase functions
+\begin{align*}
+  J_5(a, b, z_1, z_2, z_3) &:= \MAJ_3\bigl(a, b, \MAJ_3(Z)\bigr), \\
+  J_6(a, p, q, z_1, z_2, z_3) &:= \MAJ_3\bigl(a, p \wedge q, \MAJ_3(Z)\bigr),
+\end{align*}
+where $Z = (z_1, z_2, z_3)$, together with the Boolean dual $J_6^d(a, p, q, z_1, z_2, z_3) = \MAJ_3(a, p \vee q, \MAJ_3(Z))$.
+
+\begin{proposition}[Sizes of $J_5$ and $J_6$, and depth $4$ for $J_6$]
+\label{prop:j5-j6-size-depth}
+\begin{enumerate}
+  \item $L(J_5) = 9$ and $L(J_6) = L_m(J_6) = 11$.
+  \item The $16$-leaf depth-$4$ formula containing a single negated literal ($\neg z_2$),
+  \[
+    \begin{aligned}
+      T_{16}^{(4)} := \Bigl(\bigl((a \wedge z_1) \vee (p \wedge q)\bigr) &\wedge \bigl((a \vee z_1) \wedge (z_2 \vee z_3)\bigr)\Bigr) \\
+      \vee\ \Bigl(\bigl((a \wedge z_2) \vee (p \wedge q)\bigr) &\wedge \bigl((a \vee z_2) \wedge (\neg z_2 \vee z_3)\bigr)\Bigr),
+    \end{aligned}
+  \]
+  computes $J_6$. Consequently, $d(J_6) = d(J_6^d) = 4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For $J_5$, the $9$-leaf monotone formula $(a \wedge b) \vee ((a \vee b) \wedge \MAJ_3(Z))$ gives $L(J_5) \le 9$. Let $T$ compute $J_5$. Setting $a = 1$ and $b = 0$ restricts $J_5$ to $\MAJ_3(Z)$, so $c_T(Z) \ge 5$. If $c_T(a) \ge 2$ and $c_T(b) \ge 2$, then $|T| \ge 2 + 2 + 5 = 9$. Otherwise, assume by symmetry that $c_T(a) \le 1$. Since $a$ has a rising edge in $J_5$, we have $c_T^+(a) = 1$, and Lemma~\ref{lem:pos-ancestor} at $w = a$ produces $\alpha$ and $\beta$ with $1 + L^{+*}(\alpha) + L^{+*}(\beta) \le L^+(T) \le |T|$. On $a = 0, b = 0$, the restriction $\alpha|_{a=0,b=0}$ evaluates to $1$ on weight-$2$ vectors in $Z$ (where $a$ has a rising edge) and to $0$ on weight-$1$ vectors in $Z$ (where $J_5(1,0,Z) = 0$); moreover, $\alpha$ has a rising edge in $b$ at $Z = (0,0,0)$ (since $J_5(0,1,0,0,0) = 0$ and $J_5(1,1,0,0,0) = 1$, while $J_5(1,0,0,0,0) = 0$). Hence $L^{+*}(\alpha) \ge 1 + 5 = 6$ by Theorem~\ref{thm:Lplus-base}(1) and Lemma~\ref{lem:basic-polarity}(2),(4). Similarly, $\beta|_{a=0,b=1}$ satisfies the weight-$1$/weight-$2$ hypothesis of Theorem~\ref{thm:Lplus-base}(1) and $\beta$ has a rising edge in $b$ at $Z = (1,1,1)$ (where $J_5(0,0,1,1,1) = 0$, $J_5(1,0,1,1,1) = 1$, and $J_5(0,1,1,1,1) = 1$), so $L^{+*}(\beta) \ge 1 + 5 = 6$. Therefore $|T| \ge 1 + 6 + 6 = 13 > 9$.
+
+For $J_6$, the $11$-leaf depth-$5$ monotone formula $(a \wedge (p \wedge q)) \vee ((a \vee (p \wedge q)) \wedge \MAJ_3(Z))$ yields $L(J_6) \le L_m(J_6) \le 11$. Let $T$ compute $J_6$. Restricting $(a,p,q) = (1,0,0)$ yields $c_T(Z) \ge 5$. If $c_T(a), c_T(p), c_T(q) \ge 2$, then $|T| \ge 2 + 2 + 2 + 5 = 11$. If $c_T(a) \le 1$, then $c_T^+(a) = 1$; applying Lemma~\ref{lem:pos-ancestor} at $w = a$, both $\alpha$ and $\beta$ have rising edges in $p$ and $q$ as well as a $\MAJ_3(Z)$ core, giving $L^{+*}(\alpha) \ge 1 + 1 + 5 = 7$ and $L^{+*}(\beta) \ge 1 + 1 + 5 = 7$, whence $|T| \ge 1 + 7 + 7 = 15 > 11$. If $c_T(p) \le 1$, restricting $q = 1$ yields a formula $T'$ computing $J_5(a, p, Z)$ with $c_{T'}(p) \le 1$, which by the $J_5$ argument above satisfies $|T| \ge |T'| \ge 13 > 11$. The case $c_T(q) \le 1$ is identical.
+
+(2) Write $B := p \wedge q$ and check the two values of $z_2$ directly.
+\begin{itemize}
+  \item When $z_2 = 0$, we have $\neg z_2 \vee z_3 = 1$, $a \wedge z_2 = 0$, $a \vee z_2 = a$, and $z_2 \vee z_3 = z_3$. The right disjunct of $T_{16}^{(4)}$ simplifies to $B \wedge a$, and the left disjunct simplifies to $((a \wedge z_1) \vee B) \wedge (a \vee z_1) \wedge z_3 = \MAJ_3(a, B, z_1) \wedge z_3$. Their disjunction is
+  \[
+    (a \wedge B) \vee \bigl(\MAJ_3(a, B, z_1) \wedge z_3\bigr) = \MAJ_3(a, B, z_1 \wedge z_3) = J_6|_{z_2 = 0}.
+  \]
+  \item When $z_2 = 1$, we have $z_2 \vee z_3 = 1$, $\neg z_2 \vee z_3 = z_3$, $a \wedge z_2 = a$, and $a \vee z_2 = 1$. The left disjunct simplifies to $((a \wedge z_1) \vee B) \wedge (a \vee z_1) = \MAJ_3(a, B, z_1)$, and the right disjunct simplifies to $(a \vee B) \wedge z_3$. Their disjunction is
+  \[
+    \MAJ_3(a, B, z_1) \vee \bigl((a \vee B) \wedge z_3\bigr) = \MAJ_3(a, B, z_1 \vee z_3) = J_6|_{z_2 = 1}.
+  \]
+\end{itemize}
+Hence $[T_{16}^{(4)}] = J_6$ with $d(T_{16}^{(4)}) = 4$. Since $L(J_6) = 11 > 8 = 2^3$, we have $d(J_6) = 4$. Passing to the dual formula $(T_{16}^{(4)})^d$ gives $d(J_6^d) = 4$.
+\end{proof}
+
+\subsection{Monotone depth \texorpdfstring{$5$}{5} for \texorpdfstring{$J_6$}{J6} and strict negation--depth separation}
+
+We now show that no monotone formula of depth at most $4$ computes $J_6$. Recall that the $7$ minterms (minimal $1$-inputs) of $J_6$ are the single term $apq$ together with two rows of three terms each:
+\[
+  R_a := \{a z_1 z_2,\ a z_1 z_3,\ a z_2 z_3\}, \qquad
+  R_{pq} := \{p q z_1 z_2,\ p q z_1 z_3,\ p q z_2 z_3\}.
+\]
+Dually, the $11$ minterms of $J_6^d$ are $ap$, $aq$, and the $3 \times 3$ grid $\{a, p, q\} \times \{z_1 z_2, z_1 z_3, z_2 z_3\}$. We say that a monotone formula $S$ \emph{covers} a minterm $m$ if $[S](m) = 1$ (identifying $m$ with its characteristic vector), and \emph{misses} $m$ if $[S](m) = 0$.
+
+Our proof proceeds in three steps: first we prove three purely combinatorial cherry-parity exclusion lemmas for depth-$3$ monotone subformulas; second we record two finite coverage-dichotomy lemmas verified by kernel-checked Pareto depth-$2$ dominance in Lean~4; third we combine them to rule out any depth-$4$ monotone formula for $J_6$.
+
+\begin{lemma}[Combinatorial cherry-parity exclusion for $J_6$ and $J_6^d$]
+\label{lem:j6-cherry-exclusion}
+Let $S$ be a monotone formula of depth at most $3$.
+\begin{enumerate}
+  \item If $S \le J_6$ and $S$ covers all three minterms in $R_a$, then $S$ misses $apq$ and misses all three minterms in $R_{pq}$.
+  \item If $S \le J_6$ and $S$ covers all three minterms in $R_{pq}$, then $S$ misses $apq$ and misses all three minterms in $R_a$.
+  \item If $S \le J_6^d$, then $S$ cannot simultaneously cover all three grid minterms in one row $r \in \{a, p, q\}$ and cover at least one grid minterm in each of the other two rows.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose for contradiction that $S \le J_6$ covers all of $R_a$ and also covers either $apq$ or some minterm in $R_{pq}$. Restricting $(a,p,q) = (1,0,0)$ yields $S|_{1,0,0} = \MAJ_3(Z)$ (since $S$ covers $R_a$ and $S \le J_6$), so $c_S(Z) \ge 5$. Moreover, $S$ depends essentially on $a$ (since $S(1,0,0,1,1,0) = 1$ while $J_6(0,0,0,1,1,0) = 0$) and on both $p$ and $q$ (at the extra covered minterm in $\{apq\} \cup R_{pq}$, flipping $p$ or $q$ to $0$ yields an input where $J_6$ vanishes). Thus $c_S(a), c_S(p), c_S(q) \ge 1$. Since $|S| \le 2^3 = 8$, we must have $|S| = 8$, $c_S(a) = c_S(p) = c_S(q) = 1$, and $c_S(Z) = 5$. By Lemma~\ref{lem:cherry}(1) applied to $U = Z$, $S$ contains a monotone mixed cherry $(u \star z)$ with $u \in \{a, p, q\}$ and $z \in Z$. We examine all choices of $(u, \star)$:
+\begin{itemize}
+  \item If $\star = \wedge$ and $u \in \{p, q\}$, then under the restriction $(a,p,q) = (1,0,0)$ the literal $u = 0$ absorbs $z$, so Lemma~\ref{lem:cherry}(2) yields $c_{S|_{1,0,0}}(Z) \le 4 < 5$, contradicting $S|_{1,0,0} = \MAJ_3(Z)$.
+  \item If $\star = \wedge$ and $u = a$, let $m \in R_a$ be the unique minterm of $R_a$ in which $z = 0$. Since $c_S(a) = 1$ and $z = 0 = \absorb(\wedge)$ on $m$, Lemma~\ref{lem:cherry}(3) yields $S(m[a \mapsto 0]) = S(m) = 1$, contradicting $S \le J_6$ because $J_6(m[a \mapsto 0]) = 0$.
+  \item If $\star = \vee$, choose the $(a,p,q)$-restriction $(1,0,0)$ when $u = a$, $(1,1,0)$ when $u = p$, and $(1,0,1)$ when $u = q$. In all three assignments, $J_6$ restricts to $\MAJ_3(Z)$ (so $S$ must also restrict to $\MAJ_3(Z)$, as $S$ is monotone and already covers $R_a$), while $u = 1 = \absorb(\vee)$ eliminates $z$ by Lemma~\ref{lem:cherry}(2), yielding $c_{S|_\rho}(Z) \le 4 < 5$, a contradiction.
+\end{itemize}
+
+(2) Suppose for contradiction that $S \le J_6$ covers all of $R_{pq}$ and also covers either $apq$ or some minterm $m' \in R_a$. Restricting $(a,p,q) = (0,1,1)$ yields $S|_{0,1,1} = \MAJ_3(Z)$, so $c_S(Z) \ge 5$, while essential dependence on $a, p, q$ gives $c_S(a) = c_S(p) = c_S(q) = 1$ and $c_S(Z) = 5$. By Lemma~\ref{lem:cherry}(1), $S$ contains a monotone mixed cherry $(u \star z)$ with $u \in \{a,p,q\}$ and $z \in Z$:
+\begin{itemize}
+  \item If $\star = \wedge$ and $u = a$, or if $\star = \vee$ and $u \in \{p, q\}$, then under the restriction $(a,p,q) = (0,1,1)$ the literal $u$ takes value $\absorb(\star)$, so Lemma~\ref{lem:cherry}(2) gives $c_{S|_{0,1,1}}(Z) \le 4 < 5$, contradicting $S|_{0,1,1} = \MAJ_3(Z)$.
+  \item If $\star = \wedge$ and $u \in \{p, q\}$, let $m \in R_{pq}$ be the unique minterm of $R_{pq}$ with $z = 0$. By Lemma~\ref{lem:cherry}(3) applied at $u$ on $m$, we obtain $S(m[u \mapsto 0]) = S(m) = 1$, contradicting $J_6(m[u \mapsto 0]) = 0$.
+  \item If $\star = \vee$ and $u = a$, we distinguish the two possibilities for the extra covered minterm. If $S$ covers $apq$, then by monotonicity $S$ evaluates to $1$ on the vector obtained from $apq$ by raising $z$ to $1$ (keeping the other two $Z$-variables at $0$). Since $z = 1 = \absorb(\vee)$, Lemma~\ref{lem:cherry}(3) at $a$ yields $S = 1$ after flipping $a$ to $0$, contradicting $J_6 = 0$ on that vector (which has weight $1$ in $Z$ and $a = 0$). If $S$ covers some $m' \in R_a$, then by monotonicity $S(1,0,0,1,1,1) = 1$; since $z = 1 = \absorb(\vee)$, Lemma~\ref{lem:cherry}(3) at $a$ gives $S(0,0,0,1,1,1) = 1$, contradicting $J_6(0,0,0,1,1,1) = 0$.
+\end{itemize}
+
+(3) Suppose for contradiction that $S \le J_6^d$ covers all three grid minterms in row $r \in \{a, p, q\}$ and at least one grid minterm in each of the other two rows. Restricting $r = 1$ and setting the other two variables in $\{a,p,q\}$ to $0$ yields $S|_{\rho_r} = \MAJ_3(Z)$, so $c_S(Z) \ge 5$, while essential dependence on all three of $a, p, q$ gives $c_S(a) = c_S(p) = c_S(q) = 1$ and $c_S(Z) = 5$. Let $(u \star z)$ be a monotone mixed cherry given by Lemma~\ref{lem:cherry}(1):
+\begin{itemize}
+  \item If ($u = r$ and $\star = \vee$) or ($u \ne r$ and $\star = \wedge$), then $u$ takes value $\absorb(\star)$ under $\rho_r$, so Lemma~\ref{lem:cherry}(2) yields $c_{S|_{\rho_r}}(Z) \le 4 < 5$, a contradiction.
+  \item If $u = r$ and $\star = \wedge$, then on the grid minterm $m$ in row $r$ with $z = 0$, Lemma~\ref{lem:cherry}(3) at $r$ gives $S(m[r \mapsto 0]) = S(m) = 1$, contradicting $J_6^d(m[r \mapsto 0]) = 0$.
+  \item If $u \ne r$ and $\star = \vee$, since $S$ covers some grid minterm in row $u$, monotonicity gives $S = 1$ on the vector with $u = 1$, the other two variables of $\{a,p,q\}$ equal to $0$, and $Z = (1,1,1)$. Since $z = 1 = \absorb(\vee)$, Lemma~\ref{lem:cherry}(3) at $u$ yields $S(0,0,0,1,1,1) = 1$, contradicting $J_6^d(0,0,0,1,1,1) = 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+To complete the depth-$4$ impossibility argument, we also need a coverage dichotomy for any depth-$3$ monotone subformula that covers the top minterm $apq$ (for $J_6$) or $ap$ (for $J_6^d$). Because every $6$-variable monotone formula $S$ of depth at most $3$ is built from depth-$1$ monotone subformulas via two layers of $\wedge$ and $\vee$ gates, we represent $S$ by its bitmask pair $(u, v)$, where $u$ records which minterms of the target function $S$ covers and $v$ records which maximal $0$-inputs of the target function $S$ violates ($S \le f$ holds if and only if $v = 0$). In the Lean~4 kernel, all $6$-variable monotone formulas of depth at most $1$ project to exactly $36$ distinct $(u, v)$ bitmask pairs. Every depth-$2$ monotone formula covering the distinguished minterm ($apq$ for $J_6$, or $ap$ for $J_6^d$) is dominated in the $(u, v)$ order (larger $u$, smaller $v$) by a finite Pareto table of size $70$ (for $J_6$) or $49$ (for $J_6^d$), while every depth-$2$ monotone formula satisfying $v = 0$ is dominated by a minterm table of size $7$ (for $J_6$) or $19$ (for $J_6^d$). Since the target dichotomy properties are downward-closed in $u$, checking eight finite bitwise propositions inside the Lean~4 kernel by \texttt{decide} (with no \texttt{native\_decide}) yields the following lemma.
+
+\begin{lemma}[Kernel-verified depth-$3$ coverage dichotomy]
+\label{lem:j6-coverage-dichotomy}
+Let $S$ be a monotone formula of depth at most $3$.
+\begin{enumerate}
+  \item If $S \le J_6$ and $S$ covers $apq$, then $S$ misses all three minterms in $R_a$ or misses all three minterms in $R_{pq}$.
+  \item If $S \le J_6^d$ and $S$ covers $ap$, then at least one of the following holds:
+  \begin{enumerate}
+    \item[(i)] $S$ misses all three grid minterms in some row $u \in \{a, p, q\}$ and misses at least one grid minterm in each of the other two rows; or
+    \item[(ii)] $S$ misses $aq$ and misses all grid minterms in at least two of the three $Z$-columns $\{z_1 z_2, z_1 z_3, z_2 z_3\}$.
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+Combining Lemmas~\ref{lem:j6-cherry-exclusion} and~\ref{lem:j6-coverage-dichotomy} now settles the monotone depth of $J_6$.
+
+\begin{theorem}[Monotone depth $5$ and separation on $J_6$]
+\label{thm:j6-mono-depth}
+The $6$-variable monotone function $J_6(a, p, q, z_1, z_2, z_3) = \MAJ_3(a, p \wedge q, \MAJ_3(z_1, z_2, z_3))$ satisfies
+\[
+  L(J_6) = L_m(J_6) = 11, \qquad d(J_6) = 4 < 5 = d_m(J_6).
+\]
+\end{theorem}
+
+\begin{proof}
+The size equalities and $d(J_6) = 4$ were proved in Proposition~\ref{prop:j5-j6-size-depth}, and the $11$-leaf monotone formula in that proof has depth $5$, giving $d_m(J_6) \le 5$. Suppose for contradiction that a monotone formula $T$ of depth at most $4$ computes $J_6$. Since $L(J_6) = 11 > 1$, we can write $T = A \star B$ where $A$ and $B$ are monotone formulas of depth at most $3$. If $\star = \vee$, then $A, B \le J_6$ and $A \vee B = J_6$. If $\star = \wedge$, then passing to the dual formula $T^d = A^d \vee B^d$ gives monotone depth-$3$ formulas $A^d, B^d \le J_6^d$ with $A^d \vee B^d = J_6^d$. We rule out both decompositions.
+
+\medskip
+\noindent\textbf{Case 1: $J_6 = A \vee B$ with $A, B \le J_6$ of monotone depth at most $3$.}
+Since $A \vee B$ covers $apq$, we may assume without loss of generality that $A$ covers $apq$. By Lemma~\ref{lem:j6-cherry-exclusion}(1) and~(2), $A$ misses at least one minterm in $R_a$ and at least one minterm in $R_{pq}$; hence $B$ covers at least one minterm in $R_a$ and at least one minterm in $R_{pq}$. On the other hand, by Lemma~\ref{lem:j6-coverage-dichotomy}(1), $A$ misses either all of $R_a$ or all of $R_{pq}$. If $A$ misses all of $R_a$, then $B$ must cover all of $R_a$ while also covering a minterm in $R_{pq}$, contradicting Lemma~\ref{lem:j6-cherry-exclusion}(1). If $A$ misses all of $R_{pq}$, then $B$ must cover all of $R_{pq}$ while also covering a minterm in $R_a$, contradicting Lemma~\ref{lem:j6-cherry-exclusion}(2).
+
+\medskip
+\noindent\textbf{Case 2: $J_6^d = A \vee B$ with $A, B \le J_6^d$ of monotone depth at most $3$.}
+Since $A \vee B$ covers $ap$, assume without loss of generality that $A$ covers $ap$, and apply Lemma~\ref{lem:j6-coverage-dichotomy}(2) to $A$.
+\begin{itemize}
+  \item If $A$ satisfies condition~(i), then $A$ misses an entire row $u \in \{a,p,q\}$ and misses at least one grid minterm in each of the other two rows. Consequently, $B$ covers all three grid minterms in row $u$ and at least one grid minterm in each of the other two rows, contradicting Lemma~\ref{lem:j6-cherry-exclusion}(3).
+  \item If $A$ satisfies condition~(ii), then $A$ misses $aq$ and misses at least two entire $Z$-columns of the $3 \times 3$ grid. Hence $B$ covers $aq$ and covers two entire $Z$-columns (six grid minterms, touching all three rows and two columns). Swapping the variables $p$ and $q$ in $B$ produces a monotone depth-$3$ formula $B' \le J_6^d$ (since $J_6^d$ is symmetric in $p$ and $q$) that covers $ap$ and still touches all three rows and two $Z$-columns. Thus $B'$ violates both~(i) and~(ii) of Lemma~\ref{lem:j6-coverage-dichotomy}(2), a contradiction.
+\end{itemize}
+Both cases lead to a contradiction, so $d_m(J_6) = 5$.
+\end{proof}
+
+\section{Lean~4 Formalization and Axiom Audit}
+\label{sec:lean}
+
+Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:prelim} through~\ref{sec:depth-barriers} has been formally mechanized and checked in standalone Lean~4 (\texttt{v4.37.0-rc1}) with zero external dependencies (no Mathlib), zero \texttt{sorry}, zero compiler warnings, and zero uses of \texttt{native\_decide}. Table~\ref{tab:lean-summary} summarizes the main formal results alongside their corresponding Lean~4 theorem names and external literature benchmarks where applicable.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Lean~4 verified results (33 top-level theorems audited in \texttt{Audit.lean}) and external $\Adv(f)^2$ benchmarks.}
+\label{tab:lean-summary}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Lean~4 Theorem(s) & Exact Value (vs.\ $\AdvSq$) \\
+\midrule
+Lem.~\ref{lem:pos-ancestor} & \texttt{positive\_leaf\_ancestor\_chain} & $1 + L^{+*}(\alpha) + L^{+*}(\beta) \le L^+(T)$ \\
+Thm.~\ref{thm:Lplus-base} & \texttt{L\_plus\_maj3/t34/t24} & $L^+ = 5, 8, 8$ ($4, 6, 6$) \\
+Thm.~\ref{thm:Lplus-mono-readonce} & \texttt{L\_plus\_comp\_monoReadOnce} & $L^+(h_m \diamond g) = m L^+(g)$ \\
+Thm.~\ref{thm:xor-split} & \texttt{formulaSize\_xor\_ge\_two\_L\_plus} & $L(f \oplus g) \ge 2L^+(f) + 2L^+(g)$ \\
+Cor.~\ref{cor:readonce-xor-maj3} & \texttt{litXorMaj3\_*}, \texttt{readOnce\_xor\_*} & $L=12, d=4$; $10+2m$ ($(\sqrt{m}+2)^2$) \\
+Thm.~\ref{thm:base-reverse} & \texttt{xor2\_comp\_maj3\_*}, \texttt{ip4\_*} & $L=20, d=5$; $L=40, d=6$ ($16, 32$) \\
+Thm.~\ref{thm:rev-maj3} & \texttt{revFamily\_maj3\_formula\_*} & $L=20mr$ ($16mr$); $d=5+k+l$ \\
+Thm.~\ref{thm:rev-t34} & \texttt{revFamily\_thr3\_4\_formula\_*} & $L=32mr$ ($24mr$); $d=5+k+l$ \\
+Prop.~\ref{prop:f6-barrier} & \texttt{maj3OrAndOr\_formula\_*} & $L(F_6) = 8 = 2^3$, $d(F_6) = 4$ \\
+Prop.~\ref{prop:j5-j6-size-depth} & \texttt{j5\_*}, \texttt{j6\_formula\_*}, \texttt{j6d\_*} & $L(J_5)=9$; $L(J_6)=L_m(J_6)=11$; $d=4$ \\
+Thm.~\ref{thm:j6-mono-depth} & \texttt{j6\_monoFormulaDepth}, \texttt{\_profile} & $d(J_6) = 4 < 5 = d_m(J_6)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Lean~4 codebase is structured into six acyclic modules:
+\begin{itemize}
+  \item \texttt{Defs.lean}: De Morgan and monotone formulas, $L$, $d$, $L_m$, $d_m$, $L^+$, $L^{+*}$, syntactic restriction, and target Boolean functions.
+  \item \texttt{Symmetry.lean}: antimonotonicity, rising-edge criterion, bipolar projection lower bounds, NPN and duality invariance, and right read-once multiplicativity.
+  \item \texttt{PositiveLeaves.lean}: Lemma~\ref{lem:pos-ancestor}, Theorems~\ref{thm:Lplus-base}, \ref{thm:Lplus-mono-readonce}, and~\ref{thm:xor-split}.
+  \item \texttt{ReverseFamilies.lean}: Corollary~\ref{cor:readonce-xor-maj3}, Theorems~\ref{thm:base-reverse}, \ref{thm:rev-maj3}, and~\ref{thm:rev-t34}.
+  \item \texttt{DepthBarriers.lean}: Lemma~\ref{lem:cherry}, Proposition~\ref{prop:f6-barrier}, Proposition~\ref{prop:j5-j6-size-depth}, Lemmas~\ref{lem:j6-cherry-exclusion} and~\ref{lem:j6-coverage-dichotomy}, and Theorem~\ref{thm:j6-mono-depth}.
+  \item \texttt{MainTheorems.lean} and \texttt{Audit.lean}: top-level exports and \texttt{\#print axioms} checks for all $33$ theorems.
+\end{itemize}
+Every theorem in \texttt{Audit.lean} depends solely on the standard Lean~4 kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}. As noted in Section~\ref{sec:depth-barriers}, only Lemma~\ref{lem:j6-coverage-dichotomy} uses kernel \texttt{decide} on finite Pareto bitmask tables; all other main theorems have purely combinatorial proofs.
+
+\appendix
+
+\section{Independent C++17 Exhaustive Computational Results}
+\label{app:cpp}
+
+The five computational statements collected in this appendix were verified by independent bit-parallel C++17 exhaustive search programs over complete truth-table spaces and are \emph{not} formalized in Lean~4. We record them separately to distinguish them from the kernel-verified theorems of Sections~\ref{sec:prelim} through~\ref{sec:depth-barriers} and to document the exact finite scope of each search.
+
+\begin{enumerate}
+  \item \emph{Exact KRW depth additivity for $\MAJ_3 \diamond \MAJ_3$.}
+  Although $L(\MAJ_3 \diamond \MAJ_3) = 25 \le 32 = 2^5$, so that $\lceil \log_2 L \rceil = 5$ cannot separate depth $5$ from depth $6$, an exhaustive branch search over all non-monotone depth-$3$ subformulas on the $9$-variable ($512$-bit) truth table, factored by the automorphism group $\operatorname{Aut}(\MAJ_3 \diamond \MAJ_3) = S_3 \wr S_3$ of order $1{,}296$ ($203$ orbits), establishes
+  \[
+    d(\MAJ_3 \diamond \MAJ_3) = d_m(\MAJ_3 \diamond \MAJ_3) = 6 = 3 + 3.
+  \]
+  In this exhaustive check, the $\vee$--$\vee$ and $\wedge$--$\vee$ top-layer cases cover at most $12$ of the $27$ minterms, and zero candidate pairs satisfy the half-coverage condition in the $\wedge$--$\wedge$ case.
+
+  \item \emph{Sharpness at $n \le 5$ for negation--depth separation.}
+  An exhaustive computation of both $d(f)$ and $d_m(f)$ across all $7{,}579$ non-constant monotone Boolean functions on at most $5$ variables verifies that $d(f) = d_m(f)$ holds without exception for $n \le 5$. Together with Theorem~\ref{thm:j6-mono-depth}, this shows that $J_6$ achieves the minimum possible arity ($n = 6$) and minimum possible negation count ($1$) for a strict separation $d(f) < d_m(f)$.
+
+  \item \emph{Exact size--depth trade-off on $J_6$.}
+  Exhaustive minimization of leaf count over all $6$-variable non-monotone depth-$4$ formulas computing $J_6$ gives $L_4(J_6) = 16 > 11 = L_5(J_6)$, showing that the $16$-leaf single-negation formula $T_{16}^{(4)}$ of Proposition~\ref{prop:j5-j6-size-depth} is leaf-optimal among all depth-$4$ formulas for $J_6$.
+
+  \item \emph{Exact depth of $7$-variable staircase extensions.}
+  Combining $L_4(J_6) = 16$ with an exhaustive depth-$4$ search on $7$-variable ($128$-bit) truth tables verifies that both $7$-variable staircase extensions
+  \begin{align*}
+    J_7^{\wedge\wedge} &:= \MAJ_3\bigl(x_2 \wedge x_3,\, y_2 \wedge y_3,\, \MAJ_3(Z)\bigr), \\
+    J_7^{\wedge\vee} &:= \MAJ_3\bigl(x_2 \wedge x_3,\, y_2 \vee y_3,\, \MAJ_3(Z)\bigr)
+  \end{align*}
+  satisfy $d(J_7^{\wedge\wedge}) = d(J_7^{\wedge\vee}) = 5$.
+
+  \item \emph{Simultaneous optimal size and depth of $\MAJ_5$.}
+  An exhaustive search over all $5$-variable non-monotone formulas of size at most $13$ on $32$-bit truth tables shows that $L(\MAJ_5) = L_m(\MAJ_5) = 14$ and $d(\MAJ_5) = d_m(\MAJ_5) = 5$, both achieved simultaneously by an explicit $14$-leaf depth-$5$ monotone formula.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
+

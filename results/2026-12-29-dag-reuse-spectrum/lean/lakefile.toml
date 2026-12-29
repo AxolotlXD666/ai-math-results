@@ -1,0 +1,9 @@
+name = "dag-reuse-spectrum"
+version = "0.1.0"
+defaultTargets = ["DagReuseSpectrum", "Audit"]
+
+[[lean_lib]]
+name = "DagReuseSpectrum"
+
+[[lean_lib]]
+name = "Audit"

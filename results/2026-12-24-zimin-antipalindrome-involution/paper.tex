@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\AP}{\operatorname{AP}}
+\newcommand{\nuTwo}{\nu_2}
+
+\title{\textbf{Antipalindromic Factors of Zimin Words\\ under Arbitrary Alphabet Involutions}}
+\author{Fangyu Kong\\[2pt]\small Produced with DeepSeek V4.1 Flash 1214 and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $k \ge 1$, let $Z_k$ be the $k$-th Zimin word over the alphabet $A_k = \{c_1,\dots,c_k\}$, defined recursively by $Z_1 = c_1$ and $Z_k = Z_{k-1} c_k Z_{k-1}$, and write $a = c_1$. Given an involution $\tau : A_k \to A_k$, we call a non-empty word $u = u_1\cdots u_\ell \in A_k^+$ a strict $\tau$-antipalindrome if every letter of $u$ is moved by $\tau$ and $u_t = \tau(u_{\ell+1-t})$ for all $1 \le t \le \ell$. We prove that for every $k \ge 2$ and every involution $\tau$ on $A_k$, the set $\AP_\tau(Z_k)$ of strict $\tau$-antipalindromic factors of $Z_k$ is equal to $\{a\,\tau(a), \tau(a)\,a\}$ when $\tau(a) \neq a$, and is empty when $\tau(a) = a$. The proof uses the $2$-adic ruler description of $Z_k$ to rule out all strict $\tau$-antipalindromic factors of length at least $4$, and is accompanied by a machine-checked Lean~4 formalization.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+The Zimin words $Z_k$ (also known as sesquipowers) play a fundamental role in the theory of unavoidable patterns in combinatorics on words, originating in Zimin's characterization of unavoidable patterns~\cite{Zimin1982}; see also Lothaire~\cite{Lothaire2002}. Over the ordered alphabet $A_k = \{c_1,\dots,c_k\}$, they are defined recursively by
+\[
+  Z_1 = c_1, \qquad Z_k = Z_{k-1} c_k Z_{k-1} \qquad (k \ge 2),
+\]
+so that $|Z_k| = 2^k - 1$. In parallel, symmetries of words under an involutory antimorphism, often called $\theta$-palindromes, pseudopalindromes, or antipalindromes, have been studied extensively in combinatorics on words; see de~Luca and De~Luca~\cite{deLucaDeLuca2006} and Guo, Shallit, and Shur~\cite{GuoShallitShur2015}.
+
+In this paper we determine the complete set of antipalindromic factors of $Z_k$ with respect to an arbitrary involution on $A_k$. Because a general involution on $A_k$ may have fixed points, we adopt the convention that fixed-point letters do not participate in antipalindromes. Equivalently, if $M_\tau = \{x \in A_k : \tau(x) \neq x\}$ denotes the set of letters moved by $\tau$, then $\tau$ restricts to a fixed-point-free involution on $M_\tau$, and we consider the non-empty factors of $Z_k$ lying in $M_\tau^+$ that are fixed by the antimorphic extension of $\tau|_{M_\tau}$.
+
+\begin{definition}[Strict $\tau$-antipalindrome]\label{def:antipal}
+Let $\tau : A_k \to A_k$ be an involution (that is, $\tau(\tau(x)) = x$ for all $x \in A_k$). A non-empty finite word $u = u_1 u_2 \cdots u_\ell \in A_k^+$ is a \emph{strict $\tau$-antipalindrome} if
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item $\tau(u_t) \neq u_t$ for every $1 \le t \le \ell$, and
+  \item $u_t = \tau(u_{\ell + 1 - t})$ for every $1 \le t \le \ell$.
+\end{enumerate}
+We write $\AP_\tau(Z_k)$ for the set of all contiguous factors of $Z_k$ that are strict $\tau$-antipalindromes.
+\end{definition}
+
+Writing $a = c_1$ for the first letter of $A_k$, our main result shows that $\AP_\tau(Z_k)$ depends solely on whether $\tau$ moves $a$, and whenever it is non-empty it consists of only two factors of length $2$.
+
+\begin{theorem}[Classification for arbitrary involutions]\label{thm:main}
+Let $k \ge 2$ be an integer, and let $\tau : A_k \to A_k$ be an involution. Then
+\[
+  \AP_\tau(Z_k) =
+  \begin{cases}
+    \{\,a\,\tau(a),\ \tau(a)\,a\,\}, & \text{if } \tau(a) \neq a,\\[2pt]
+    \varnothing, & \text{if } \tau(a) = a.
+  \end{cases}
+\]
+\end{theorem}
+
+Specializing Theorem~\ref{thm:main} to the transposition of the first two letters $a = c_1$ and $b = c_2$ yields a uniform constant count for all $k \ge 2$.
+
+\begin{corollary}\label{cor:swap}
+For every integer $k \ge 2$, let $\tau : A_k \to A_k$ be the involution exchanging $a = c_1$ and $b = c_2$ and fixing $c_3,\dots,c_k$. Then
+\[
+  \AP_\tau(Z_k) = \{ab, ba\}, \qquad |\AP_\tau(Z_k)| = 2.
+\]
+\end{corollary}
+
+\begin{remark}\label{rem:k1}
+When $k = 1$, we have $Z_1 = a$ over $A_1 = \{a\}$, so the only involution on $A_1$ is the identity $\tau(a) = a$. In this case $M_\tau = \varnothing$ and hence $\AP_\tau(Z_1) = \varnothing$, which agrees with the fixed-point branch of Theorem~\ref{thm:main}.
+\end{remark}
+
+The proof of Theorem~\ref{thm:main} relies on the classical identification of $Z_k$ with the $2$-adic ruler sequence (see Allouche and Shallit~\cite{AlloucheShallit2003}): the $j$-th letter of $Z_k$ is $c_{1 + \nuTwo(j)}$, where $\nuTwo(j)$ is the $2$-adic valuation of $j$. From this identity we obtain two elementary arithmetic constraints. First, the letter $a$ occurs precisely at odd positions, so $Z_k$ alternates strictly between $a$ and non-$a$ letters. Second, any two even positions at distance $2$ have distinct $2$-adic valuations, so no non-$a$ letter can recur at distance $2$. Together, these two constraints show that no strict $\tau$-antipalindromic factor of $Z_k$ can have length $4$ or more, reducing the classification to length-$2$ factors.
+
+\medskip
+\noindent\textbf{Organization.}
+In Section~\ref{sec:ruler} we establish the $2$-adic ruler formula for $Z_k$ and derive the parity alternation of length-$2$ factors and the distance-$2$ separation of even positions. In Section~\ref{sec:classification} we prove the length bound $|u| = 2$ for strict $\tau$-antipalindromic factors and complete the proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:swap}. Section~\ref{sec:verification} summarizes the accompanying Lean~4 formalization and independent Python verification.
+
+\medskip
+\noindent\textbf{Conventions and notation.}
+Throughout the paper, $A_k = \{c_1,\dots,c_k\}$ is a finite alphabet of size $k \ge 1$, with $a = c_1$ and, when $k \ge 2$, $b = c_2$. Positions in a non-empty word $w$ of length $n$ are $1$-indexed from $1$ to $n$, and we denote the $j$-th letter of $w$ by $w_j$. A \emph{factor} of $w$ is a contiguous subword $w_i w_{i+1}\cdots w_{i+\ell-1}$ with $1 \le i$ and $i + \ell - 1 \le n$. For a positive integer $n$, we denote by $\nuTwo(n)$ the $2$-adic valuation of $n$, that is, the largest integer $e \ge 0$ such that $2^e \mid n$.
+
+\section{The Ruler Identity and Local Obstructions}
+\label{sec:ruler}
+
+In this section we record the $2$-adic valuation formula for the letters of $Z_k$ and extract the two local obstructions that control antipalindromic factors. Both obstructions follow directly from elementary properties of $\nuTwo$.
+
+\begin{lemma}[Ruler identity]\label{lem:ruler}
+For every integer $k \ge 1$ and every $1 \le j \le 2^k - 1$,
+\begin{equation}\label{eq:ruler}
+  (Z_k)_j = c_{1 + \nuTwo(j)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $k$. For $k = 1$, the only index is $j = 1$, and since $\nuTwo(1) = 0$ we have $(Z_1)_1 = c_1 = c_{1 + \nuTwo(1)}$.
+
+Assume now that $k \ge 2$ and that~\eqref{eq:ruler} holds for $k - 1$. By definition, $Z_k = Z_{k-1} c_k Z_{k-1}$ with $|Z_{k-1}| = 2^{k-1} - 1$. For $1 \le j \le 2^k - 1$, there are three cases:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $1 \le j \le 2^{k-1} - 1$.} Then $(Z_k)_j = (Z_{k-1})_j = c_{1 + \nuTwo(j)}$ by the induction hypothesis.
+  \item \emph{Case 2: $j = 2^{k-1}$.} Then $(Z_k)_j = c_k$, and since $\nuTwo(2^{k-1}) = k - 1$, we have $c_{1 + \nuTwo(j)} = c_k$.
+  \item \emph{Case 3: $2^{k-1} < j \le 2^k - 1$.} Write $j = 2^{k-1} + r$ with $1 \le r \le 2^{k-1} - 1$. Since $r < 2^{k-1}$, we have $2^{k-1} \nmid r$, so $\nuTwo(r) < k - 1 = \nuTwo(2^{k-1})$. Consequently $\nuTwo(2^{k-1} + r) = \nuTwo(r)$. By the induction hypothesis,
+  \[
+    (Z_k)_j = (Z_{k-1})_r = c_{1 + \nuTwo(r)} = c_{1 + \nuTwo(j)}.
+  \]
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+From Lemma~\ref{lem:ruler} we immediately determine all positions occupied by the letter $a = c_1$, which in turn characterizes the length-$2$ factors of $Z_k$.
+
+\begin{lemma}[Parity alternation]\label{lem:alt}
+For every $k \ge 1$ and every $1 \le j \le 2^k - 1$, we have $(Z_k)_j = a$ if and only if $j$ is odd. In particular, for $k \ge 2$, every factor of $Z_k$ of length $2$ has the form $a c_r$ or $c_r a$ for some $2 \le r \le k$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:ruler}, the equality $(Z_k)_j = c_1 = a$ is equivalent to $\nuTwo(j) = 0$, which holds if and only if $j$ is odd. For any adjacent positions $j$ and $j + 1$ in $Z_k$, one index is odd and the other is even, so one letter is $a$ and the other is $c_r$ for some $r \ge 2$.
+\end{proof}
+
+Next we show that two even positions at distance $2$ in $Z_k$ always carry distinct letters. This prevents any non-$a$ letter from appearing twice at distance $2$.
+
+\begin{lemma}[Distance-$2$ separation]\label{lem:dist2}
+For every integer $k \ge 2$ and every even integer $j$ with $2 \le j \le 2^k - 3$, we have
+\[
+  (Z_k)_j \neq (Z_k)_{j+2}.
+\]
+In particular, for every $b = c_r$ with $2 \le r \le k$, neither $abab$ nor $baba$ is a factor of $Z_k$.
+\end{lemma}
+
+\begin{proof}
+Write $j = 2m$ with $m \ge 1$, so that $j + 2 = 2(m + 1)$. Then
+\[
+  \nuTwo(j) = 1 + \nuTwo(m), \qquad \nuTwo(j + 2) = 1 + \nuTwo(m + 1).
+\]
+Of the two consecutive positive integers $m$ and $m + 1$, one is odd and the other is even; hence one of $\nuTwo(m)$ and $\nuTwo(m + 1)$ is $0$ while the other is at least $1$. Thus $\nuTwo(j) \neq \nuTwo(j + 2)$, and Lemma~\ref{lem:ruler} gives $(Z_k)_j \neq (Z_k)_{j+2}$.
+
+If $abab$ or $baba$ occurred as a factor of $Z_k$ for some $b = c_r$ ($r \ge 2$), then by Lemma~\ref{lem:alt} both occurrences of $b$ would lie at even positions at distance $2$, contradicting $(Z_k)_j \neq (Z_k)_{j+2}$.
+\end{proof}
+
+\section{Length Bound and Classification}
+\label{sec:classification}
+
+Using the two local obstructions from Section~\ref{sec:ruler}, we now show that every strict $\tau$-antipalindromic factor of $Z_k$ has length $2$, and then prove Theorem~\ref{thm:main} and Corollary~\ref{cor:swap}.
+
+\begin{lemma}[Length bound]\label{lem:len}
+Let $k \ge 2$, let $\tau : A_k \to A_k$ be an involution, and let $u \in \AP_\tau(Z_k)$. Then $|u| = 2$.
+\end{lemma}
+
+\begin{proof}
+Write $\ell = |u| \ge 1$, and suppose that $u$ occurs in $Z_k$ starting at position $i \ge 1$, so that $i + \ell - 1 \le 2^k - 1$ and $u_t = (Z_k)_{i + t - 1}$ for all $1 \le t \le \ell$.
+
+We first observe that $\ell$ must be even. If $\ell$ were odd, then the middle index $m = (\ell + 1)/2$ would satisfy $u_m = \tau(u_{\ell + 1 - m}) = \tau(u_m)$, contradicting condition~(i) of Definition~\ref{def:antipal}.
+
+Suppose for contradiction that $\ell$ is even and $\ell \ge 4$. For every $1 \le t \le \ell$, consider the position $p = i + t - 1$ and its mirror position $q = i + (\ell + 1 - t) - 1 = i + \ell - t$. Because
+\[
+  p + q = 2i + \ell - 1
+\]
+is odd, the integers $p$ and $q$ have opposite parity. Whenever $p$ is even, its mirror position $q$ is odd, so $(Z_k)_q = a$ by Lemma~\ref{lem:alt}, and therefore condition~(ii) of Definition~\ref{def:antipal} gives
+\begin{equation}\label{eq:even-forced}
+  (Z_k)_p = u_t = \tau(u_{\ell + 1 - t}) = \tau((Z_k)_q) = \tau(a).
+\end{equation}
+We distinguish two cases according to the parity of $i$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $i$ is even.} Since $\ell \ge 4$, both $p = i$ and $p = i + 2$ are even positions within the occurrence of $u$. Applying~\eqref{eq:even-forced} to both gives $(Z_k)_i = \tau(a) = (Z_k)_{i+2}$, contradicting Lemma~\ref{lem:dist2}.
+  \item \emph{Case 2: $i$ is odd.} Since $\ell \ge 4$, both $p = i + 1$ and $p = i + 3$ are even positions within the occurrence of $u$. Applying~\eqref{eq:even-forced} to both gives $(Z_k)_{i+1} = \tau(a) = (Z_k)_{i+3}$, again contradicting Lemma~\ref{lem:dist2}.
+\end{itemize}
+Hence $\ell$ is a positive even integer strictly less than $4$, so $\ell = 2$.
+\end{proof}
+
+With Lemma~\ref{lem:len} in hand, the classification of $\AP_\tau(Z_k)$ reduces to checking which length-$2$ factors of $Z_k$ are strict $\tau$-antipalindromes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $u \in \AP_\tau(Z_k)$. By Lemma~\ref{lem:len}, we have $|u| = 2$, and by Lemma~\ref{lem:alt}, one letter of $u$ is $a$ and the other is $c_r$ for some $2 \le r \le k$. By condition~(ii) of Definition~\ref{def:antipal}, the two letters of $u$ are $\tau$-images of each other, so the non-$a$ letter must be $\tau(a)$, and by condition~(i), we must have $\tau(a) \neq a$.
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $\tau(a) = a$.} By the preceding paragraph, no factor of $Z_k$ can satisfy Definition~\ref{def:antipal}, so $\AP_\tau(Z_k) = \varnothing$.
+  \item \emph{Case 2: $\tau(a) \neq a$.} Write $b = \tau(a) = c_r$ with $2 \le r \le k$. The argument above shows that $\AP_\tau(Z_k) \subseteq \{ab, ba\}$. For the reverse inclusion, set $j = 2^{r-1}$. Since $2 \le r \le k$, we have $2 \le j \le 2^{k-1} \le 2^k - 2$, so both $j - 1 \ge 1$ and $j + 1 \le 2^k - 1$ are valid positions in $Z_k$. By Lemma~\ref{lem:ruler},
+  \[
+    (Z_k)_j = c_{1 + \nuTwo(2^{r-1})} = c_r = b.
+  \]
+  Because $j$ is even, both $j - 1$ and $j + 1$ are odd, and Lemma~\ref{lem:alt} gives $(Z_k)_{j-1} = (Z_k)_{j+1} = a$. Thus $ab$ occurs in $Z_k$ at positions $(j - 1, j)$ and $ba$ occurs at positions $(j, j + 1)$. Since $\tau(a) = b \neq a$ and $\tau(b) = \tau(\tau(a)) = a \neq b$, both $a$ and $b$ are moved by $\tau$, and both $ab$ and $ba$ satisfy condition~(ii) of Definition~\ref{def:antipal}. Therefore $\{ab, ba\} \subseteq \AP_\tau(Z_k)$, and hence $\AP_\tau(Z_k) = \{ab, ba\}$.
+\end{itemize}
+This completes the proof.
+\end{proof}
+
+Corollary~\ref{cor:swap} follows immediately from Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:swap}]
+For the transposition exchanging $a = c_1$ and $b = c_2$, we have $\tau(a) = b \neq a$. Theorem~\ref{thm:main} gives $\AP_\tau(Z_k) = \{ab, ba\}$, and since $a \neq b$, the two factors are distinct, so $|\AP_\tau(Z_k)| = 2$.
+\end{proof}
+
+\section{Formal Verification and Computational Check}
+\label{sec:verification}
+
+The results of this paper are accompanied by a machine-checked Lean~4/Mathlib formalization in \texttt{lean/} and an independent zero-dependency Python script \texttt{verify.py}.
+
+The Lean~4 formalization uses Lean~\texttt{v4.37.0-rc1} and Mathlib~\texttt{v4.37.0-rc1}. The main proofs reside in \path{lean/Problems/P95.lean}, importing the $2$-adic valuation helpers from \path{lean/Problems/P94.lean}, and compile with zero \texttt{sorry} and zero use of \texttt{native\_decide}. The axiom audit in \path{lean/Audit.lean} confirms that all exported theorems depend only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean-map} summarizes the correspondence between the results in this paper and the main Lean declarations. Note that \texttt{corollary\_ab} and \texttt{corollary\_ab\_exists} instantiate the transposition $1 \leftrightarrow 2$ at $k = 2$, while the general $k \ge 2$ case of Corollary~\ref{cor:swap} follows directly from \texttt{main\_set}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll}
+\toprule
+Result in paper & Lean~4 declaration in \texttt{Problems.P95} \\
+\midrule
+Lemma~\ref{lem:ruler} (Ruler identity) & \texttt{zimin\_getElem?} \\
+Lemma~\ref{lem:alt} (Parity alternation) & \texttt{entry\_adj\_alt}, \texttt{entry\_eq\_one\_iff} \\
+Lemma~\ref{lem:dist2} (Distance-$2$ separation) & \texttt{entry\_dist2\_ne} \\
+Lemma~\ref{lem:len} (Length bound) & \texttt{APAt\_len\_le\_two}, \texttt{APAt\_classify} \\
+Theorem~\ref{thm:main} (Arbitrary involutions, $k \ge 2$) & \texttt{main\_classification}, \texttt{main\_set} \\
+Corollary~\ref{cor:swap} ($1 \leftrightarrow 2$ at $k = 2$) & \texttt{corollary\_ab}, \texttt{corollary\_ab\_exists} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the paper's statements and Lean~4 declarations.}
+\label{tab:lean-map}
+\end{table}
+
+Independently, \texttt{verify.py} checks the ruler identity, parity alternation, distance-$2$ separation, witness positions $j = 2^{r-1}$, and Corollary~\ref{cor:swap} for $k \le 10$, and exhaustively verifies Theorem~\ref{thm:main} over all $350$ alphabet involutions on $A_k$ for $2 \le k \le 7$ with zero violations.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

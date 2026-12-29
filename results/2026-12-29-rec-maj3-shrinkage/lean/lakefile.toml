@@ -1,0 +1,9 @@
+name = "rec-maj3-shrinkage"
+version = "0.1.0"
+defaultTargets = ["RecMaj3Shrinkage", "Audit"]
+
+[[lean_lib]]
+name = "RecMaj3Shrinkage"
+
+[[lean_lib]]
+name = "Audit"

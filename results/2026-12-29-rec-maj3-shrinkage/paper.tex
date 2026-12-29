@@ -1,0 +1,874 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\MAJ}{\mathrm{MAJ}_3}
+\newcommand{\BRecMAJ}{\mathrm{BRecMAJ}_3}
+\newcommand{\PARITY}{\mathrm{PARITY}}
+\newcommand{\Adv}{\operatorname{Adv}^{\pm}}
+\newcommand{\DKW}{D^{\mathrm{KW}}}
+\newcommand{\restr}{\operatorname{restr}}
+\newcommand{\evalLit}{\operatorname{evalLit}}
+\newcommand{\absg}{\operatorname{abs}}
+\newcommand{\neug}{\operatorname{neu}}
+\newcommand{\absIn}{\operatorname{absInput}}
+\newcommand{\LocalMin}{\mathrm{LocalMin}}
+\newcommand{\Adm}{\mathrm{Admissible}}
+\newcommand{\FULL}{\mathrm{FULL}}
+\newcommand{\COND}{\mathrm{COND}}
+\newcommand{\SINGLE}{\mathrm{SINGLE}}
+\newcommand{\CONST}{\mathrm{CONST}}
+\newcommand{\EMPTY}{\mathrm{EMPTY}}
+\newcommand{\nextd}{\operatorname{next}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+
+\title{\textbf{Super-Spectral Exponential De Morgan Formula Lower Bounds for Balanced Recursive Majority-of-3 via Closed Block-Restriction Shrinkage}}
+\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $L(f)$ and $L_m(f)$ denote the minimum leaf size of a De Morgan formula and a monotone formula, respectively, computing a non-constant Boolean function $f$.
+We introduce a block-restriction shrinkage method closed on a five-type family of three-variable block distributions and prove that $L(f \diamond \MAJ) \ge \frac{9}{2} L(f)$ for every non-constant $f$, and $L_m(f \diamond \MAJ) \ge \frac{9}{2} L_m(f)$ when $f$ is monotone.
+We also show that the underlying $2/9$ shrinkage constant is exact.
+Iterating this bound for the $h$-level balanced recursive majority-of-3 function $\BRecMAJ^h$ gives $L(\BRecMAJ^h) \ge 5(9/2)^{h-1}$ for all $h \ge 1$, breaking the $4^h$ quantum adversary spectral barrier exponentially and separating Karchmer--Wigderson depth from $2h$.
+Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3} are formalized in Lean~4; Theorem~\ref{thm:sharpness}(2) and~(3) and Section~\ref{sec:ueno} (auditing Ueno, STACS~2009) are proved here and checked by \texttt{verify.py}.
+\end{abstract}
+
+\section{Introduction}
+
+Understanding how the De Morgan formula size $L(f)$ behaves under Boolean function composition $f \diamond g$ is a central question at the intersection of formula complexity, quantum query complexity, and Karchmer--Wigderson communication complexity \cite{KarchmerWigderson1990}.
+For Boolean functions $f \colon \{0,1\}^n \to \{0,1\}$ and $g \colon \{0,1\}^m \to \{0,1\}$, their disjoint-block composition $f \diamond g \colon \{0,1\}^{nm} \to \{0,1\}$ is defined by
+\[
+  (f \diamond g)\bigl(X^{(1)}, \dots, X^{(n)}\bigr)
+  := f\bigl(g(X^{(1)}), \dots, g(X^{(n)})\bigr),
+\]
+where $X^{(1)}, \dots, X^{(n)} \in \{0,1\}^m$ act on $n$ pairwise disjoint blocks of variables.
+Taking the three-variable majority function
+\[
+  \MAJ(x_0, x_1, x_2) := (x_0 \wedge x_1) \vee \bigl(x_2 \wedge (x_0 \vee x_1)\bigr),
+\]
+we define the $h$-level balanced recursive majority-of-3 function on $N = 3^h$ variables inductively by
+\[
+  \BRecMAJ^0(x) := x,
+  \qquad
+  \BRecMAJ^{h+1} := \BRecMAJ^h \diamond \MAJ.
+\]
+This function serves as the amplification gadget in Valiant's probabilistic construction of $O(n^{5.3})$-size monotone formulas for majority \cite{Valiant1984}, and it has become a standard benchmark for testing whether spectral bounds capture classical De Morgan formula size.
+
+By the spectral lower bound theorems of Laplante, Lee, and Szegedy \cite{LaplanteLeeSzegedy2006} and H{\o}yer, Lee, and {\v{S}}palek \cite{HoyerLeeSpalek2007}, every Boolean function $f$ satisfies $L(f) \ge \Adv(f)^2$, where $\Adv(f)$ is the generalized (negative-weight) quantum adversary bound.
+Combining this with the span-program and composition characterization of Reichardt and {\v{S}}palek \cite{ReichardtSpalek2012,Reichardt2011}, one obtains the exact spectral values (with $N = 3^h$)
+\[
+  \Adv(\MAJ) = 2,
+  \qquad
+  \Adv(\BRecMAJ^h)^2 = 4^h = N^{\log_3 4} \approx N^{1.26186}.
+\]
+In the opposite direction, substituting the optimal $5$-leaf formula for $\MAJ$ recursively gives the elementary upper bound
+\[
+  L(\BRecMAJ^h) \le L_m(\BRecMAJ^h) \le 5^h = N^{\log_3 5} \approx N^{1.46497}.
+\]
+Although the single-level ratio $L(\MAJ)/\Adv(\MAJ)^2 = 5/4$ strictly exceeds $1$, a super-spectral gap at height $1$ does not automatically persist exponentially under iteration.
+For instance, three-variable parity satisfies $L(\PARITY_3) = 10 > 9 = \Adv(\PARITY_3)^2$, yet Yablonskii \cite{Yablonskii1954} proved that $L(\PARITY_9) \le 88 < 100$ for $\PARITY_9 = \PARITY_3 \diamond \PARITY_3$, and asymptotically $L(\PARITY_{3^h}) = \Theta(9^h)$, so the super-spectral ratio collapses back to the spectral base $9$.
+Determining whether $L(\BRecMAJ^h)$ and $L_m(\BRecMAJ^h)$ grow with an exponential base strictly greater than $4$ has therefore remained a natural open problem.
+
+Prior work on $\BRecMAJ^h$ focused on monotone submatrices of the Karchmer--Wigderson communication game or on exact analysis at small heights.
+Ueno \cite{Ueno2012} strengthened the fractional-cover linear program of Karchmer, Kushilevitz, and Nisan \cite{KarchmerKushilevitzNisan1995} with clique and rank constraints on a $3^h \times 3^h$ monotone submatrix $S_h^{\mathrm{mon}}$, claiming $L_m(\BRecMAJ^2) \ge 20$ and $L_m(\BRecMAJ^h) \ge 4^h + \frac{13}{36}(8/3)^h = (1 + o(1))4^h$.
+This bound remains asymptotically stuck at the spectral base $4$, and Ueno explicitly left the general non-monotone De Morgan case open because minterms and maxterms no longer share singleton intersections in the non-monotone game.
+Moreover, as we show in Section~\ref{sec:ueno}, the submatrix $S_2^{\mathrm{mon}}$ itself admits a $24$-leaf protocol (strictly below the true formula size $25$), and equation~(6.2) of the STACS~2009 conference version \cite{Ueno2012} violates dual feasibility for every $h \ge 3$.
+
+We resolve the exponential separation problem for all heights $h$ and for general non-monotone De Morgan formulas by a different mechanism: conditional shrinkage under a balanced block restriction.
+Whereas Subbotovskaya \cite{Subbotovskaya1961} and H{\aa}stad \cite{Hastad1998} analyze independent single-bit random restrictions, we restrict each three-variable block $B_i = \{x_{i,0}, x_{i,1}, x_{i,2}\}$ according to the uniform balanced distribution $\FULL$, which chooses one variable uniformly at random to remain free and assigns opposite constants $\{0,1\}$ to the other two variables.
+Every outcome in $\FULL$ projects $\MAJ(B_i)$ exactly to the identity function on its unique surviving variable.
+Peeling a leaf literal at the root of a locally minimal formula and conditioning on the non-absorbing event breaks uniformity within that block.
+Our key observation is that when we track this conditioning inductively down the formula tree, all reachable block distributions close inside a finite family $\mathcal{D}_5$ of just five types.
+Across this entire closed family, locally minimal formulas of size at least $2$ obey a universal $1/4$ expected leaf shrinkage bound, which sharpens in one step at the top-level product distribution $\FULL^n$ to an exact $2/9$ shrinkage bound.
+
+\subsection{Main results}
+
+We now state our three principal theorems.
+First, the $2/9$ shrinkage bound on $\FULL^n$ yields a universal multiplicative composition lower bound for $\MAJ$ that holds for both non-monotone and monotone De Morgan formulas.
+
+\begin{theorem}[Universal $9/2$ composition lower bound]
+\label{thm:composition}
+Let $n \ge 1$ and let $f \colon \{0,1\}^n \to \{0,1\}$ be any non-constant Boolean function.
+Then the De Morgan formula size of $f \diamond \MAJ$ satisfies
+\[
+  L(f \diamond \MAJ) \ge \frac{9}{2}\, L(f),
+  \qquad\text{that is,}\qquad
+  9\, L(f) \le 2\, L(f \diamond \MAJ).
+\]
+Furthermore, if $f$ is non-constant and monotone, then the monotone formula size satisfies
+\[
+  L_m(f \diamond \MAJ) \ge \frac{9}{2}\, L_m(f),
+  \qquad\text{that is,}\qquad
+  9\, L_m(f) \le 2\, L_m(f \diamond \MAJ).
+\]
+\end{theorem}
+
+The constant $2/9$ in the shrinkage lemma behind Theorem~\ref{thm:composition} is not an artifact of our analysis.
+Our second theorem constructs explicit read-once monotone formulas showing that $2/9$ is sharp for single-level balanced block restrictions, and that $(2/9)^h$ is the exact asymptotic limit for top-down nested balanced projections across all heights $h$.
+
+\begin{theorem}[Sharpness of the $2/9$ shrinkage constant and multi-level limit]
+\label{thm:sharpness}
+Let $\restr(T,\rho)$ denote the syntactic constant-propagation restriction of a formula $T$ by a partial assignment $\rho$, and let $|\restr(T,\rho)|_0$ denote its resulting leaf count (defined to be $0$ when $\restr(T,\rho)$ collapses to a constant).
+\begin{enumerate}
+  \item For every integer $k \ge 1$, the monotone read-once formula
+  \[
+    T_k := \bigwedge_{i=0}^{k-1} \bigl(u_i \vee (v_i \wedge w_i)\bigr)
+  \]
+  on $3k$ variables has leaf size $|T_k| = 3k$, is locally minimal, and achieves exact equality in Lemma~\ref{lem:shrink-29}:
+  \[
+    \E_{\rho \sim \FULL^k}\bigl[|\restr(T_k,\rho)|_0\bigr]
+    = \frac{2}{3}\, k
+    = \frac{2}{9}\, |T_k|.
+  \]
+  \item Even among formulas that never collapse to a constant under any of the $6^{k+1}$ outcomes of $\FULL^{k+1}$, the monotone formula
+  \[
+    M_k := \MAJ(B_0) \wedge \bigwedge_{i=1}^{k} \bigl(u_i \vee (v_i \wedge w_i)\bigr)
+  \]
+  of size $5 + 3k$ satisfies $\E_{\rho \sim \FULL^{k+1}}[|\restr(M_k,\rho)|_0] = 1 + \frac{2}{3}k$, whose ratio to $|M_k|$ tends to $2/9$ as $k \to \infty$.
+  \item For every height $h \ge 1$, let $A^{(h)}$ be the $h$-fold iterated composition of $A(u,v,w) := u \vee (v \wedge w)$, a monotone read-once formula of size $|A^{(h)}| = 3^h$.
+  Under the top-down nested balanced distribution $\FULL_{\mathrm{top}}^{\otimes h}$ (defined in Section~\ref{sec:sharpness}) that projects $\BRecMAJ^h$ in one step to a single free variable, we have
+  \[
+    \E_{\rho \sim \FULL_{\mathrm{top}}^{\otimes h}}\bigl[|\restr(A^{(h)},\rho)|_0\bigr]
+    = \left(\frac{2}{3}\right)^h
+    = \left(\frac{2}{9}\right)^h |A^{(h)}|.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Applying Theorem~\ref{thm:composition} inductively to $\BRecMAJ^h$ yields an unconditional exponential separation between De Morgan formula size and the generalized quantum adversary spectral bound $4^h$, together with a super-linear separation in formula depth $d(f) = \DKW(f)$.
+
+\begin{theorem}[Super-spectral exponential lower bounds for $\BRecMAJ^h$]
+\label{thm:brecmaj3}
+Let $d(f)$ denote the minimum binary gate depth of a De Morgan formula computing $f$, and let $\DKW(f) = d(f)$ denote the deterministic Karchmer--Wigderson communication complexity of $f$.
+\begin{enumerate}
+  \item We have $L(\MAJ) = L_m(\MAJ) = 5$, and for every $h \ge 1$ (with $N = 3^h$ variables),
+  \[
+    L_m(\BRecMAJ^h)
+    \ge L(\BRecMAJ^h)
+    \ge 5 \cdot \left(\frac{9}{2}\right)^{h-1}
+    = \frac{10}{9}\, N^{\log_3(9/2)}.
+  \]
+  In particular, $L(\BRecMAJ^2) \ge 23$, $L(\BRecMAJ^3) \ge 104$, and
+  \[
+    d(\BRecMAJ^3) = \DKW(\BRecMAJ^3) \ge 7 > 6 = 2 \cdot 3.
+  \]
+  \item For every $K \in \mathbb{N}$ and every $C \in \mathbb{N}$, there exists $h \in \mathbb{N}$ such that
+  \begin{gather*}
+    L(\BRecMAJ^h) > K \cdot 4^h = K \cdot \Adv(\BRecMAJ^h)^2, \\
+    d(\BRecMAJ^h) > 2h + C.
+  \end{gather*}
+  Asymptotically, the super-spectral ratio satisfies
+  \[
+    \frac{L(\BRecMAJ^h)}{\Adv(\BRecMAJ^h)^2} = \Omega\bigl((9/8)^h\bigr) = \Omega\bigl(N^{\log_3(9/8)}\bigr),
+  \]
+  and the depth gain satisfies $d(\BRecMAJ^h) - 2h = \Omega\bigl((\log_2(9/2) - 2)h\bigr)$.
+  \item Assuming $L(\BRecMAJ^2) \ge 25$ (as established by the exact two-level value $L(\BRecMAJ^2) = 25$), we obtain for every $h \ge 2$ the sharpened bound
+  \[
+    L(\BRecMAJ^h) \ge 25 \cdot \left(\frac{9}{2}\right)^{h-2} = \frac{100}{81}\left(\frac{9}{2}\right)^h,
+  \]
+  which yields the concrete lower bounds
+  \[
+    L(\BRecMAJ^3) \ge 113,\;
+    L(\BRecMAJ^4) \ge 509,\;
+    L(\BRecMAJ^5) \ge 2291.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\paragraph*{Organization.}
+In Section~\ref{sec:prelim} we recall De Morgan formulas, syntactic constant-propagation restrictions, and Subbotovskaya local minimality, and prove that minimum-size formulas are locally minimal.
+In Section~\ref{sec:block-dist} we define the closed five-type family $\mathcal{D}_5$ of block distributions, verify closure and exact peeling budgets across all $96$ transitions, and establish tight bounds for two-leaf cherries.
+In Section~\ref{sec:shrinkage} we prove the universal $1/4$ shrinkage lemma on $\mathcal{D}_5$, deduce the $2/9$ shrinkage lemma on $\FULL^n$, and prove Theorem~\ref{thm:composition}.
+In Section~\ref{sec:sharpness} we prove Theorem~\ref{thm:sharpness} and contrast top-down nested restrictions with bottom-up sequential restrictions.
+In Section~\ref{sec:brecmaj3} we prove Theorem~\ref{thm:brecmaj3}, tabulate the numerical bounds for $h = 1$ to $10$, and audit Ueno's monotone submatrix method from the STACS~2009 conference version \cite{Ueno2012}.
+Finally, Section~\ref{sec:formalization} documents the Lean~4 formalization and the independent rational-arithmetic verification script \texttt{verify.py}.
+
+\paragraph*{Conventions and notation.}
+Throughout the paper, $\mathbb{N} = \{0, 1, 2, \dots\}$ denotes the non-negative integers.
+For a finite variable set $V$, a Boolean function is a map $f \colon \{0,1\}^V \to \{0,1\}$, and we write $\{0,1\}^n$ when $V = \{0, \dots, n-1\}$.
+
+We work with constant-free binary De Morgan formulas over the basis $\{\wedge, \vee, \neg\}$, where negations appear only at leaves as literals $(v,\sigma)$ with $v \in V$ and $\sigma \in \{0,1\}$ ($\sigma = 1$ denotes the positive literal $v$, and $\sigma = 0$ denotes $\neg v$).
+A formula is \emph{monotone} if every leaf has $\sigma = 1$.
+For a formula $T$, $|T|$ denotes its number of leaves, $d(T)$ denotes its binary gate depth, and $c_T(v)$ denotes the number of leaf occurrences of variable $v$ in $T$ (of either polarity).
+For a non-constant function $f$, $L(f)$ and $L_m(f)$ denote the minimum leaf size of a De Morgan formula and (when $f$ is monotone) a monotone formula computing $f$, respectively.
+
+A partial assignment is a map $\rho \colon V \to \{0,1,*\}$, where $*$ denotes an unassigned (free) variable.
+When $V = \{0, \dots, n-1\} \times \{0,1,2\}$, we refer to $B_i = \{(i,0), (i,1), (i,2)\}$ as block $i$.
+All expectations $\E_{\rho \sim D}[\cdot]$ are taken over finite uniform product spaces $O(D)$ and correspond directly to denominator-free integer inequalities in the Lean~4 formalization.
+
+\section{Preliminaries and local minimality}
+\label{sec:prelim}
+
+To carry out conditional shrinkage inductively down a formula tree, we need a syntactic restriction operator with clean subadditivity and leaf-peeling properties, together with the guarantee that a leaf literal does not share its variable with its sibling subtree.
+In this section we formalize syntactic constant propagation and prove that minimum-size formulas (both non-monotone and monotone) automatically satisfy Subbotovskaya's local minimality condition.
+
+Let $\mathcal{F}(V)$ denote the set of constant-free De Morgan formulas over a finite variable set $V$.
+An atomic formula is a literal $\ell = (v,\sigma)$ with $v \in V$ and $\sigma \in \{0,1\}$, and a compound formula has the form $L \star R$ with $\star \in \{\wedge, \vee\}$.
+For a gate $\star \in \{\wedge, \vee\}$, we define its \emph{absorbing element} $\absg(\star)$ and \emph{neutral element} $\neug(\star)$ by
+\[
+  \absg(\wedge) = 0, \quad \neug(\wedge) = 1;
+  \qquad
+  \absg(\vee) = 1, \quad \neug(\vee) = 0.
+\]
+We write $\evalLit(\sigma, b) \in \{0,1\}$ for the value of a literal of polarity $\sigma$ on bit $b \in \{0,1\}$ (namely $b$ if $\sigma = 1$, and $1-b$ if $\sigma = 0$), and $[T](\alpha) \in \{0,1\}$ for the evaluation of $T \in \mathcal{F}(V)$ on a total assignment $\alpha \colon V \to \{0,1\}$.
+Leaf size and depth satisfy $|(v,\sigma)| = 1$, $|L \star R| = |L| + |R|$, $d(v,\sigma) = 0$, and $d(L \star R) = 1 + \max\{d(L), d(R)\}$; by structural induction, $|T| \le 2^{d(T)}$ for every $T \in \mathcal{F}(V)$.
+
+Given a partial assignment $\rho \colon V \to \{0,1,*\}$, we define the \emph{syntactic constant-propagation restriction} $\restr(T,\rho) \in \{0,1\} \cup \mathcal{F}(V)$ recursively:
+\begin{itemize}
+  \item If $T = (v,\sigma)$, then $\restr(T,\rho) = (v,\sigma)$ when $\rho(v) = *$, and $\restr(T,\rho) = \evalLit(\sigma, b)$ when $\rho(v) = b \in \{0,1\}$.
+  \item If $T = L \star R$, let $L' = \restr(L,\rho)$ and $R' = \restr(R,\rho)$.
+  If $L', R' \in \{0,1\}$, then $\restr(T,\rho) = L' \star R'$.
+  If $L' = b \in \{0,1\}$ and $R' \in \mathcal{F}(V)$, then $\restr(T,\rho) = \absg(\star)$ when $b = \absg(\star)$, and $\restr(T,\rho) = R'$ when $b = \neug(\star)$.
+  The case $L' \in \mathcal{F}(V)$ and $R' = c \in \{0,1\}$ is defined symmetrically.
+  Finally, if $L', R' \in \mathcal{F}(V)$, then $\restr(T,\rho) = L' \star R'$.
+\end{itemize}
+We define the restricted leaf size $|\restr(T,\rho)|_0$ to be $0$ if $\restr(T,\rho) \in \{0,1\}$, and $|\restr(T,\rho)|$ if $\restr(T,\rho) \in \mathcal{F}(V)$.
+Inspecting the four branches of the definition yields two immediate syntactic inequalities:
+\begin{enumerate}
+  \item[(S1)] \emph{Subadditivity:} for every internal node $L \star R$ and every $\rho$,
+  \[
+    |\restr(L \star R, \rho)|_0 \le |\restr(L,\rho)|_0 + |\restr(R,\rho)|_0.
+  \]
+  \item[(S2)] \emph{Leaf peeling:} for every literal $\ell = (v,\sigma)$, every formula $R \in \mathcal{F}(V)$, and every $\rho$,
+  \begin{align*}
+    &|\restr(\ell \star R, \rho)|_0 \\
+    &\quad \le
+    \begin{cases}
+      1 + |\restr(R,\rho)|_0, & \rho(v) = *, \\
+      0, & \rho(v) = b,\; \evalLit(\sigma,b) = \absg(\star), \\
+      |\restr(R,\rho)|_0, & \rho(v) = b,\; \evalLit(\sigma,b) = \neug(\star).
+    \end{cases}
+  \end{align*}
+  The mirror inequality for $R \star \ell$ holds symmetrically.
+\end{enumerate}
+Moreover, $\restr(T,\rho)$ depends only on the values of $\rho$ on $\{v \in V : c_T(v) > 0\}$, agrees semantically with $T$ on every total assignment compatible with $\rho$, and preserves monotonicity whenever $T$ is monotone and $\restr(T,\rho) \in \mathcal{F}(V)$.
+
+\begin{definition}[Subbotovskaya local minimality]
+\label{def:localmin}
+A formula $T \in \mathcal{F}(V)$ is \emph{locally minimal}, written $\LocalMin(T)$, if for every internal node $L \star R$ of $T$ the following two conditions hold:
+\begin{enumerate}
+  \item if $L = (v,\sigma)$ is a single leaf, then $c_R(v) = 0$;
+  \item if $R = (v,\sigma)$ is a single leaf, then $c_L(v) = 0$.
+\end{enumerate}
+\end{definition}
+
+When a formula has minimum size for a non-constant function, local minimality holds automatically, as we verify next.
+
+\begin{lemma}[Minimum-size formulas are locally minimal]
+\label{lem:localmin}
+Let $f \colon \{0,1\}^V \to \{0,1\}$ be a non-constant Boolean function.
+If $T \in \mathcal{F}(V)$ computes $f$ with $|T| = L(f)$, then $\LocalMin(T)$ holds.
+Similarly, if $f$ is monotone and $T \in \mathcal{F}(V)$ is a monotone formula computing $f$ with $|T| = L_m(f)$, then $\LocalMin(T)$ holds.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $\LocalMin(T)$ fails.
+Then $T$ contains an internal subformula $S$ of the form $\ell \star R$ (or symmetrically $R \star \ell$), where $\ell = (v,\sigma)$ is a leaf and $c_R(v) > 0$.
+Let $b_0 \in \{0,1\}$ be the unique bit such that $\evalLit(\sigma, b_0) = \neug(\star)$, and define the single-variable partial assignment $\rho_0 \colon V \to \{0,1,*\}$ by $\rho_0(v) = b_0$ and $\rho_0(w) = *$ for all $w \neq v$.
+
+Consider replacing the subformula $S = \ell \star R$ in $T$ by $\ell \star \restr(R, \rho_0)$ (followed by syntactic constant propagation upward if $\restr(R,\rho_0)$ is a constant).
+For any total assignment $\alpha \colon V \to \{0,1\}$, if $\alpha(v) \neq b_0$, then $\evalLit(\sigma, \alpha(v)) = \absg(\star)$, so both $S$ and the replacement evaluate to $\absg(\star)$ on $\alpha$.
+If instead $\alpha(v) = b_0$, then $\alpha$ is compatible with $\rho_0$, so $[\restr(R,\rho_0)](\alpha) = [R](\alpha)$, and again both subformulas evaluate to the same value on $\alpha$.
+Thus the replacement preserves the Boolean function computed by $T$.
+
+We now examine the two possibilities for $\restr(R,\rho_0)$.
+\begin{itemize}
+  \item \emph{Case 1: $\restr(R,\rho_0) = c \in \{0,1\}$ is a constant.}
+  If $c = \neug(\star)$, then $S$ simplifies to the single leaf $\ell$, reducing the leaf count strictly from $1 + |R| \ge 2$ to $1$.
+  If $c = \absg(\star)$, then $S$ collapses to the constant $\absg(\star)$.
+  Propagating this constant upward to the root cannot collapse the entire formula to a constant because $f$ is non-constant, and it eliminates at least all leaves of $S$.
+  In either subcase, we obtain a formula $T'$ computing $f$ with $|T'| < |T|$.
+  \item \emph{Case 2: $\restr(R,\rho_0) = R' \in \mathcal{F}(V)$ is a formula.}
+  Since $c_R(v) > 0$ and $\rho_0(v) = b_0$, structural induction on $R$ shows that at least one leaf labelled by $v$ is eliminated, so $|R'| < |R|$.
+  Replacing $S$ by $\ell \star R'$ therefore yields a formula $T'$ computing $f$ with $|T'| < |T|$.
+\end{itemize}
+In both cases, syntactic constant propagation introduces no negative literals, so if $T$ is monotone then $T'$ is also monotone.
+This contradicts the minimality of $|T|$.
+\end{proof}
+
+\section{The closed five-type block distribution family}
+\label{sec:block-dist}
+
+Having established local minimality, we now build the probabilistic framework for block restrictions on $n$ disjoint three-variable blocks.
+Let $V = \{0, \dots, n-1\} \times \{0,1,2\}$, where block $i$ consists of the three coordinates $0, 1, 2$.
+We define a family $\mathcal{D}_5$ of five types of single-block distributions on $\{0,1,*\}^3$, comprising $16$ non-empty distributions together with one zero-mass absorbing state.
+Each non-empty distribution $d \in \mathcal{D}_5^{\neq \emptyset}$ is specified by a finite list of equiprobable outcomes $O(d) \subseteq \{0,1,*\}^3$ and an \emph{allowed coordinate set} $A(d) \subseteq \{0,1,2\}$:
+
+\begin{enumerate}
+  \item \textbf{Type 1: $\FULL$} ($1$ distribution, $|O| = 6$, $A = \{0,1,2\}$).
+  Its six equiprobable outcomes are all permutations of $(*,0,1)$:
+  \[
+    O(\FULL) = \bigl\{(*,0,1),\, (*,1,0),\, (0,*,1),\, (0,1,*),\, (1,*,0),\, (1,0,*)\bigr\}.
+  \]
+  Every $o \in O(\FULL)$ has a unique coordinate $z \in \{0,1,2\}$ with $o_z = *$, and setting that coordinate to any bit $b \in \{0,1\}$ yields $\MAJ = b$.
+
+  \item \textbf{Type 2: $\COND(x,c)$} ($x \in \{0,1,2\}$, $c \in \{0,1\}$; $6$ distributions, $|O| = 4$, $A = \{0,1,2\} \setminus \{x\}$).
+  This is the uniform distribution on the four outcomes of $O(\FULL)$ satisfying $o_x \neq c$.
+  For each $y \in A$, direct counting gives the marginal probabilities
+  \[
+    \Prb[o_y = *] = \frac{1}{4},
+    \qquad
+    \Prb[o_y = c] = \frac{1}{2},
+    \qquad
+    \Prb[o_y = 1-c] = \frac{1}{4}.
+  \]
+
+  \item \textbf{Type 3: $\SINGLE(x)$} ($x \in \{0,1,2\}$; $3$ distributions, $|O| = 3$, $A = \{x\}$).
+  On its sole allowed coordinate $x$, the outcome is uniform on $\{*,0,1\}$, each with probability $1/3$.
+
+  \item \textbf{Type 4: $\CONST(x,b)$} ($x \in \{0,1,2\}$, $b \in \{0,1\}$; $6$ distributions, $|O| = 1$, $A = \{x\}$).
+  On its sole allowed coordinate $x$, the outcome takes the constant value $b$ with probability $1$.
+
+  \item \textbf{Type 5: $\EMPTY$} (zero-mass state, $A = \emptyset$).
+  This represents an absorbing branch of probability $0$, contributing $0$ to all expectation sums.
+\end{enumerate}
+
+For a global block-distribution configuration $D \colon \{0,\dots,n-1\} \to \mathcal{D}_5^{\neq \emptyset}$, the blocks are mutually independent, and the total sample space $O(D) := \prod_{i=0}^{n-1} O(D_i)$ has cardinality $|D| := \prod_{i=0}^{n-1} |O(D_i)|$.
+We say that a formula $T \in \mathcal{F}(V)$ is \emph{$D$-admissible}, written $\Adm(D,T)$, if every variable $(i,x)$ occurring in $T$ (that is, $c_T(i,x) > 0$) satisfies $x \in A(D_i)$.
+In particular, since $A(\FULL) = \{0,1,2\}$, every formula is $\FULL^n$-admissible.
+We define the unnormalized restriction sum
+\[
+  S(D,T) := \sum_{\rho \in O(D)} |\restr(T,\rho)|_0,
+\]
+so that $\E_{\rho \sim D}[|\restr(T,\rho)|_0] = S(D,T)/|D|$.
+
+\subsection{Closure and exact peeling budgets}
+\label{sec:peeling}
+
+We next analyze what happens when a leaf literal is peeled at the root of a locally minimal $D$-admissible formula.
+Let $T = \ell \star R$ be $D$-admissible and locally minimal, where $\ell = (i,x,\sigma)$ is a single leaf.
+Then $x \in A(D_i)$ and $c_R(i,x) = 0$ by local minimality.
+Let $c_{\mathrm{abs}} := \absIn(\sigma, \star) \in \{0,1\}$ denote the unique bit satisfying $\evalLit(\sigma, c_{\mathrm{abs}}) = \absg(\star)$.
+For $d = D_i$, set
+\[
+  p_{\mathrm{surv}} := \Prb_{o \sim d}[o_x = *],
+  \qquad
+  p_{\mathrm{na}} := \Prb_{o \sim d}[o_x \neq c_{\mathrm{abs}}].
+\]
+Since $c_R(i,x) = 0$, the restriction $\restr(R,\rho)$ does not depend on the coordinate $(i,x)$, and blocks $k \neq i$ are independent of block $i$.
+Conditioning block $i$ on the non-absorbing event $\{o_x \neq c_{\mathrm{abs}}\}$ induces a conditional marginal distribution $d' = \nextd(d, x, \sigma, \star)$ on the remaining allowed coordinates $A(d) \setminus \{x\}$, defining a new global configuration $D' := D[i \mapsto d']$.
+Summing the leaf-peeling inequality~(S2) over $O(D)$ yields the conditional decomposition
+\begin{equation}
+\label{eq:peel-decomp}
+  \E_{D}\bigl[|\restr(\ell \star R, \rho)|_0\bigr]
+  \le p_{\mathrm{surv}} + p_{\mathrm{na}}\, \E_{D'}\bigl[|\restr(R,\rho)|_0\bigr].
+\end{equation}
+
+The next proposition shows that $\mathcal{D}_5$ is closed under all $96$ possible peeling transitions and gives the exact budget parameters needed for our induction.
+
+\begin{proposition}[Closure and peeling budgets on $\mathcal{D}_5$]
+\label{prop:closure}
+For every non-empty distribution $d \in \mathcal{D}_5^{\neq \emptyset}$, every $x \in A(d)$, every polarity $\sigma \in \{0,1\}$, and every gate $\star \in \{\wedge, \vee\}$ (a total of $1 \cdot 12 + 6 \cdot 8 + 3 \cdot 4 + 6 \cdot 4 = 96$ transitions), the conditional distribution $d' = \nextd(d,x,\sigma,\star)$ belongs to $\mathcal{D}_5$ and satisfies $A(d) \setminus \{x\} \subseteq A(d')$.
+Consequently, $R$ remains $D'$-admissible whenever $d' \neq \EMPTY$.
+Moreover, in all $96$ cases we have $p_{\mathrm{na}} \le 1$ and $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} \le \frac{2}{3} < \frac{3}{4}$, as summarized in Table~\ref{tab:transitions}.
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llllccc@{}}
+\toprule
+State $d$ ($|O|$) & Peeled coordinate & $p_{\mathrm{surv}}$ & $p_{\mathrm{na}}$ & Next state $d'$ & $p_{\mathrm{surv}} + \frac{1}{2}p_{\mathrm{na}}$ & vs.\ $3/4$ \\
+\midrule
+$\FULL$ ($6$) & any $x$ & $1/3$ & $2/3$ & $\COND(x, c_{\mathrm{abs}})$ & $2/3$ & $< 3/4$ \\
+$\COND(y,c)$ ($4$) & $x \neq y$, $c_{\mathrm{abs}} = c$ & $1/4$ & $1/2$ & $\CONST(z,c)$ & $1/2$ & $< 3/4$ \\
+$\COND(y,c)$ ($4$) & $x \neq y$, $c_{\mathrm{abs}} = 1-c$ & $1/4$ & $3/4$ & $\SINGLE(z)$ & $5/8$ & $< 3/4$ \\
+$\SINGLE(x)$ ($3$) & unique $x$ & $1/3$ & $2/3$ & any valid & $2/3$ & $< 3/4$ \\
+$\CONST(x,b)$ ($1$) & $b = c_{\mathrm{abs}}$ & $0$ & $0$ & $\EMPTY$ & $0$ & $< 3/4$ \\
+$\CONST(x,b)$ ($1$) & $b \neq c_{\mathrm{abs}}$ & $0$ & $1$ & any valid & $1/2$ & $< 3/4$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact transition table for all $96$ peeling moves in $\mathcal{D}_5$, where $z$ denotes the third coordinate of the block distinct from $x$ and $y$, and $c_{\mathrm{abs}} = \absIn(\sigma,\star)$.}
+\label{tab:transitions}
+\end{table}
+
+\begin{proof}
+We verify each type of $d \in \mathcal{D}_5^{\neq \emptyset}$ in turn.
+\begin{itemize}
+  \item \emph{Case 1: $d = \FULL$.}
+  For any coordinate $x \in \{0,1,2\}$, among the six outcomes of $O(\FULL)$, exactly two satisfy $o_x = *$, two satisfy $o_x = c_{\mathrm{abs}}$, and two satisfy $o_x = 1 - c_{\mathrm{abs}}$.
+  Hence $p_{\mathrm{surv}} = 2/6 = 1/3$ and $p_{\mathrm{na}} = 4/6 = 2/3$.
+  The four non-absorbing outcomes are precisely $O(\COND(x, c_{\mathrm{abs}}))$, with allowed set $\{0,1,2\} \setminus \{x\} = A(\FULL) \setminus \{x\}$.
+  Here $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} = 2/3 < 3/4$.
+
+  \item \emph{Case 2: $d = \COND(y,c)$ with $x \neq y$.}
+  Let $z$ be the remaining coordinate of $\{0,1,2\} \setminus \{x,y\}$.
+  By symmetry under coordinate permutations and bit negation, we may assume $(y,x,z) = (0,1,2)$ and $c = 0$, so that
+  \[
+    O(\COND(0,0)) = \bigl\{(*,0,1),\, (*,1,0),\, (1,*,0),\, (1,0,*)\bigr\}.
+  \]
+  If $c_{\mathrm{abs}} = c = 0$, removing the outcomes with $o_1 = 0$ leaves $(*,1,0)$ and $(1,*,0)$, so $p_{\mathrm{surv}} = 1/4$ and $p_{\mathrm{na}} = 2/4 = 1/2$.
+  Both remaining outcomes have $o_2 = 0 = c$, so the conditional marginal on coordinate $z = 2$ is $\CONST(z,c)$, and $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} = 1/2 < 3/4$.
+  If instead $c_{\mathrm{abs}} = 1 - c = 1$, removing the outcome with $o_1 = 1$ leaves $(*,0,1)$, $(1,*,0)$, and $(1,0,*)$, so $p_{\mathrm{surv}} = 1/4$ and $p_{\mathrm{na}} = 3/4$.
+  On coordinate $z = 2$, these three outcomes take the values $1$, $0$, and $*$ with equal probability, giving $\SINGLE(z)$, and $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} = 5/8 < 3/4$.
+
+  \item \emph{Case 3: $d = \SINGLE(x)$ or $d = \CONST(x,b)$.}
+  In both cases $A(d) = \{x\}$, so $A(d) \setminus \{x\} = \emptyset$.
+  Since $c_R(i,x) = 0$ and $R$ is $D$-admissible, $R$ contains no variable from block $i$.
+  For $\SINGLE(x)$, we have $p_{\mathrm{surv}} = 1/3$ and $p_{\mathrm{na}} = 2/3$, giving $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} = 2/3 < 3/4$, and we may set $d'$ to any valid state (for instance $\CONST(x,0)$) without affecting $\E_{D'}[|\restr(R,\rho)|_0]$.
+  For $\CONST(x,b)$, if $b = c_{\mathrm{abs}}$ then $p_{\mathrm{surv}} = p_{\mathrm{na}} = 0$ and $d' = \EMPTY$; if $b \neq c_{\mathrm{abs}}$ then $p_{\mathrm{surv}} = 0$ and $p_{\mathrm{na}} = 1$, giving $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} = 1/2 < 3/4$, and again block $i$ does not appear in $R$.
+\end{itemize}
+All four non-empty types have been checked, completing the proof.
+\end{proof}
+
+\subsection{Exact bounds for two-leaf cherries}
+\label{sec:cherries}
+
+The base case of our structural induction consists of two-leaf subformulas $\ell_1 \star \ell_2$ (which we call \emph{cherries}).
+We establish both the universal $1/2$ upper bound across $\mathcal{D}_5$ and the sharper $4/9$ bound at $\FULL^n$.
+
+\begin{proposition}[Cherry bounds on $\mathcal{D}_5$ and $\FULL^n$]
+\label{prop:cherry}
+Let $T = \ell_1 \star \ell_2$ be a $D$-admissible locally minimal formula of size $2$, where $\ell_1 = (i_1, x_1, \sigma_1)$ and $\ell_2 = (i_2, x_2, \sigma_2)$ have distinct underlying variables $(i_1, x_1) \neq (i_2, x_2)$.
+\begin{enumerate}
+  \item For every configuration $D \colon \{0,\dots,n-1\} \to \mathcal{D}_5^{\neq \emptyset}$,
+  \[
+    \E_{\rho \sim D}\bigl[|\restr(\ell_1 \star \ell_2, \rho)|_0\bigr]
+    \le \frac{1}{2}
+    = \frac{1}{4}\, |T|.
+  \]
+  \item When $D \equiv \FULL$, we have the sharper bound
+  \[
+    \E_{\rho \sim \FULL^n}\bigl[|\restr(\ell_1 \star \ell_2, \rho)|_0\bigr]
+    \le \frac{4}{9}
+    = \frac{2}{9}\, |T|,
+  \]
+  with expectation at most $1/3$ when $i_1 = i_2$ and exact equality $4/9$ when $i_1 \neq i_2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $g(\rho) := |\restr(\ell_1 \star \ell_2, \rho)|_0$.
+We distinguish whether the two leaves lie in the same block or in different blocks.
+
+\begin{itemize}
+  \item \emph{Case 1: Same block ($i_1 = i_2 = i$ and $x_1 \neq x_2$).}
+  Since $x_1, x_2 \in A(D_i)$ are distinct, $|A(D_i)| \ge 2$, so $D_i$ must be either $\FULL$ or $\COND(y,c)$ with $y \notin \{x_1, x_2\}$.
+  In every outcome $o \in O(\FULL)$, at most one coordinate equals $*$, so $g(\rho) \in \{0,1\}$.
+  If $D_i = \FULL$, then $g(\rho) = 1$ holds only when $o_{x_1} = *$ and $\evalLit(\sigma_2, o_{x_2}) = \neug(\star)$ (at most one outcome), or symmetrically when $o_{x_2} = *$ and $\evalLit(\sigma_1, o_{x_1}) = \neug(\star)$ (at most one outcome).
+  Thus at most $2$ of the $6$ outcomes give $g(\rho) = 1$, so $\E_D[g] \le 2/6 = 1/3 < 4/9 < 1/2$.
+  If $D_i = \COND(y,c)$, then among the $4$ outcomes of $O(D_i)$, exactly one satisfies $o_{x_1} = *$ and exactly one satisfies $o_{x_2} = *$, so at most $2$ outcomes give $g(\rho) = 1$, yielding $\E_D[g] \le 2/4 = 1/2$.
+
+  \item \emph{Case 2: Different blocks ($i_1 \neq i_2$).}
+  The blocks $i_1$ and $i_2$ are independent.
+  For $r \in \{1,2\}$, let $p_r := \Prb_{D_{i_r}}[o_{x_r} = *]$ and $q_r := \Prb_{D_{i_r}}[o_{x_r} \neq \absIn(\sigma_r,\star)]$.
+  Leaf $\ell_1$ contributes $1$ to $g(\rho)$ precisely when $\ell_1$ survives (probability $p_1$) and $\ell_2$ does not absorb the gate (probability $q_2$); symmetrically, $\ell_2$ contributes $p_2 q_1$.
+  Hence
+  \[
+    \E_D[g] = p_1 q_2 + p_2 q_1.
+  \]
+  From the definitions of the four non-empty types in $\mathcal{D}_5$, we have $(p,q) = (1/3, 2/3)$ for $\FULL$ and $\SINGLE$; $p = 1/4$ and $q \in \{1/2, 3/4\}$ for $\COND$; and $p = 0$, $q \in \{0,1\}$ for $\CONST$.
+  We check all unordered pairs of types:
+  \begin{enumerate}
+    \item[(a)] If one block has type $\CONST$ (say $p_1 = 0$, $q_1 \le 1$), then $p_1 q_2 + p_2 q_1 = p_2 q_1 \le p_2 \le 1/3 < 1/2$.
+    \item[(b)] If both blocks lie in $\{\FULL, \SINGLE\}$, then $p_1 q_2 + p_2 q_1 = \frac{1}{3}\cdot\frac{2}{3} + \frac{1}{3}\cdot\frac{2}{3} = \frac{4}{9} < \frac{1}{2}$.
+    \item[(c)] If one block is $\COND$ ($p_1 = 1/4, q_1 \le 3/4$) and the other lies in $\{\FULL, \SINGLE\}$ ($p_2 = 1/3, q_2 = 2/3$), then $p_1 q_2 + p_2 q_1 \le \frac{1}{4}\cdot\frac{2}{3} + \frac{1}{3}\cdot\frac{3}{4} = \frac{5}{12} < \frac{1}{2}$.
+    \item[(d)] If both blocks are $\COND$, then $p_1 q_2 + p_2 q_1 \le 2 \cdot \frac{1}{4} \cdot \frac{3}{4} = \frac{3}{8} < \frac{1}{2}$.
+  \end{enumerate}
+\end{itemize}
+Both (1) and (2) follow immediately from these two cases, with exact equality $4/9$ in subcase~(b) when $D \equiv \FULL$.
+\end{proof}
+
+\section{Block-restriction shrinkage and the \texorpdfstring{$9/2$}{9/2} composition lower bound}
+\label{sec:shrinkage}
+
+With closure, peeling budgets, and cherry bounds in place, we can now prove our two shrinkage lemmas by strong induction on formula size and deduce Theorem~\ref{thm:composition}.
+To align with the Lean~4 formalization, we record both the expectation form and the equivalent denominator-free integer inequality in each lemma.
+
+\begin{lemma}[Universal $1/4$ shrinkage on $\mathcal{D}_5$]
+\label{lem:shrink-14}
+Let $n \ge 1$, let $D \colon \{0,\dots,n-1\} \to \mathcal{D}_5^{\neq \emptyset}$ be any configuration, and let $T \in \mathcal{F}(\{0,\dots,n-1\} \times \{0,1,2\})$ be a $D$-admissible locally minimal formula with $|T| \ge 2$.
+Then
+\begin{gather*}
+  \E_{\rho \sim D}\bigl[|\restr(T,\rho)|_0\bigr] \le \frac{1}{4}\, |T|, \\
+  \text{equivalently,}\qquad
+  4\, S(D,T) \le |D| \cdot |T|.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $s = |T| \ge 2$.
+Since $s \ge 2$, we may write $T = L \star R$, where both $L$ and $R$ are $D$-admissible and locally minimal.
+There are three exhaustive cases according to the sizes of $L$ and $R$.
+\begin{itemize}
+  \item \emph{Case 1: $|L| \ge 2$ and $|R| \ge 2$.}
+  By subadditivity~(S1) and the induction hypothesis applied to $L$ and $R$,
+  \begin{align*}
+    \E_D\bigl[|\restr(T,\rho)|_0\bigr]
+    &\le \E_D\bigl[|\restr(L,\rho)|_0\bigr] + \E_D\bigl[|\restr(R,\rho)|_0\bigr] \\
+    &\le \frac{1}{4}|L| + \frac{1}{4}|R|
+    = \frac{1}{4}|T|.
+  \end{align*}
+
+  \item \emph{Case 2: $|L| = |R| = 1$.}
+  By local minimality, $L$ and $R$ have distinct underlying variables.
+  Hence Proposition~\ref{prop:cherry}(1) yields $\E_D[|\restr(T,\rho)|_0] \le \frac{1}{2} = \frac{1}{4}|T|$.
+
+  \item \emph{Case 3: $|L| = 1$ and $|R| \ge 2$ (or symmetrically $|L| \ge 2$ and $|R| = 1$).}
+  By symmetry, assume $L = (i,x,\sigma)$ and $|R| = s - 1 \ge 2$.
+  Local minimality gives $c_R(i,x) = 0$.
+  By Proposition~\ref{prop:closure}, the conditional configuration $D' = D[i \mapsto \nextd(D_i, x, \sigma, \star)]$ lies in $\mathcal{D}_5$ and $R$ is $D'$-admissible (when $\nextd \neq \EMPTY$; if $\nextd = \EMPTY$, then $p_{\mathrm{surv}} = p_{\mathrm{na}} = 0$ and~\eqref{eq:peel-decomp} already gives $0 \le \frac{1}{4}|T|$).
+  Applying the induction hypothesis to $(D', R)$ gives $\E_{D'}[|\restr(R,\rho)|_0] \le \frac{1}{4}|R|$.
+  Substituting this bound into~\eqref{eq:peel-decomp} and using $p_{\mathrm{na}} \le 1$, $p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}} \le \frac{3}{4}$ (from Proposition~\ref{prop:closure}), and $|R| \ge 2$, we obtain
+  \begin{align*}
+    \E_D\bigl[|\restr(T,\rho)|_0\bigr]
+    &\le p_{\mathrm{surv}} + \frac{1}{4}\, p_{\mathrm{na}}\, |R| \\
+    &= \left(p_{\mathrm{surv}} + \frac{1}{2} p_{\mathrm{na}}\right) + \frac{1}{4}\, p_{\mathrm{na}}\, (|R| - 2) \\
+    &\le \frac{3}{4} + \frac{1}{4}(|R| - 2)
+    = \frac{1}{4}(|R| + 1)
+    = \frac{1}{4}|T|.
+  \end{align*}
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+At the uniform top-level distribution $\FULL^n$, every leaf peeling move starts from $\FULL$, where $p_{\mathrm{surv}} = 1/3$ and $p_{\mathrm{na}} = 2/3$.
+Combining this one-step bound with Lemma~\ref{lem:shrink-14} on the conditioned subtree tightens the shrinkage factor from $1/4$ to $2/9$.
+
+\begin{lemma}[Sharp $2/9$ shrinkage on $\FULL^n$]
+\label{lem:shrink-29}
+Let $n \ge 1$ and let $T \in \mathcal{F}(\{0,\dots,n-1\} \times \{0,1,2\})$ be a locally minimal formula with $|T| \ge 2$.
+Then
+\begin{gather*}
+  \E_{\rho \sim \FULL^n}\bigl[|\restr(T,\rho)|_0\bigr] \le \frac{2}{9}\, |T|, \\
+  \text{equivalently,}\qquad
+  9\, S(\FULL^n, T) \le 2 \cdot 6^n \cdot |T|.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+We again argue by strong induction on $s = |T| \ge 2$ and write $T = L \star R$.
+\begin{itemize}
+  \item \emph{Case 1: $|L| \ge 2$ and $|R| \ge 2$.}
+  By subadditivity~(S1) and the induction hypothesis for this lemma,
+  \[
+    \E_{\FULL^n}\bigl[|\restr(T,\rho)|_0\bigr]
+    \le \frac{2}{9}|L| + \frac{2}{9}|R|
+    = \frac{2}{9}|T|.
+  \]
+
+  \item \emph{Case 2: $|L| = |R| = 1$.}
+  By local minimality, the two leaves have distinct variables, so Proposition~\ref{prop:cherry}(2) yields $\E_{\FULL^n}[|\restr(T,\rho)|_0] \le \frac{4}{9} = \frac{2}{9}|T|$.
+
+  \item \emph{Case 3: $|L| = 1$ and $|R| \ge 2$ (or symmetrically $|L| \ge 2$ and $|R| = 1$).}
+  Assume $L = (i,x,\sigma)$ with $c_R(i,x) = 0$.
+  By Proposition~\ref{prop:closure}, peeling $L$ at $D \equiv \FULL$ gives $p_{\mathrm{surv}} = 1/3$, $p_{\mathrm{na}} = 2/3$, and the conditioned configuration $D' = \FULL^n[i \mapsto \COND(x, c_{\mathrm{abs}})]$, for which $R$ is $D'$-admissible and locally minimal.
+  Applying Lemma~\ref{lem:shrink-14} to $(D', R)$ yields $\E_{D'}[|\restr(R,\rho)|_0] \le \frac{1}{4}|R|$.
+  Substituting this into~\eqref{eq:peel-decomp} and using $|R| \ge 2$, we conclude that
+  \begin{align*}
+    \E_{\FULL^n}\bigl[|\restr(T,\rho)|_0\bigr]
+    &\le \frac{1}{3} + \frac{2}{3} \cdot \frac{1}{4}|R|
+    = \frac{1}{3} + \frac{1}{6}|R| \\
+    &= \frac{2}{9}(|R| + 1) - \frac{1}{18}(|R| - 2) \\
+    &\le \frac{2}{9}(|R| + 1)
+    = \frac{2}{9}|T|.
+  \end{align*}
+\end{itemize}
+Note that equality occurs in Case~3 precisely when $|R| = 2$, where $\frac{1}{3} + \frac{1}{6}\cdot 2 = \frac{2}{3} = \frac{2}{9}\cdot 3$.
+This completes the proof.
+\end{proof}
+
+We now deduce Theorem~\ref{thm:composition} from Lemma~\ref{lem:localmin} and Lemma~\ref{lem:shrink-29}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:composition}]
+Let $f \colon \{0,1\}^n \to \{0,1\}$ be non-constant (hence $n \ge 1$).
+Since $\MAJ$ is surjective onto $\{0,1\}$, the composition $f \diamond \MAJ$ is also non-constant.
+Let $T$ be a minimum-size De Morgan formula computing $f \diamond \MAJ$, so that $|T| = L(f \diamond \MAJ)$.
+
+We first verify that $|T| \ge 2$.
+If $|T| = 1$, then $T = (v,\sigma)$ for a single variable $v = (i,x)$, so flipping $v$ flips $[T]$ on every input.
+However, if we set the other two variables in block $i$ to $0$, then flipping $v$ leaves $\MAJ(B_i) = 0$ unchanged and hence leaves $f \diamond \MAJ$ unchanged, a contradiction.
+
+By Lemma~\ref{lem:localmin}, $T$ is locally minimal, so Lemma~\ref{lem:shrink-29} gives
+\[
+  \E_{\rho \sim \FULL^n}\bigl[|\restr(T,\rho)|_0\bigr] \le \frac{2}{9}\, |T|.
+\]
+On the other hand, for every outcome $\rho \in O(\FULL^n)$, each block $i \in \{0,\dots,n-1\}$ has a unique free coordinate $z_i$ and opposite constants on its other two coordinates, so $\MAJ(B_i)$ reduces to the identity function on $(i, z_i)$.
+Renaming each surviving variable $(i, z_i)$ in $\restr(T,\rho)$ to the outer variable $i$ therefore produces a De Morgan formula computing $f$.
+Because $f$ is non-constant, $\restr(T,\rho)$ cannot collapse to a constant, and its leaf size satisfies $|\restr(T,\rho)|_0 \ge L(f)$.
+Averaging over all $6^n$ outcomes $\rho \in O(\FULL^n)$ yields
+\[
+  L(f) \le \E_{\rho \sim \FULL^n}\bigl[|\restr(T,\rho)|_0\bigr] \le \frac{2}{9}\, L(f \diamond \MAJ),
+\]
+which rearranges to $9\, L(f) \le 2\, L(f \diamond \MAJ)$.
+
+When $f$ is monotone, let $T$ be a minimum-size monotone formula computing $f \diamond \MAJ$, so that $|T| = L_m(f \diamond \MAJ)$.
+By Lemma~\ref{lem:localmin}, $T$ is locally minimal, and both syntactic constant propagation and variable renaming preserve monotonicity.
+Hence every $\rho \in O(\FULL^n)$ yields a monotone formula computing $f$, so $|\restr(T,\rho)|_0 \ge L_m(f)$, and the same averaging argument gives $9\, L_m(f) \le 2\, L_m(f \diamond \MAJ)$.
+\end{proof}
+
+\section{Exact sharpness and multi-level shrinkage limits}
+\label{sec:sharpness}
+
+As noted at the end of the proof of Lemma~\ref{lem:shrink-29}, equality in the peeling step occurs at size $3$, suggesting the three-leaf gadget $A(u,v,w) := u \vee (v \wedge w)$.
+In this section we prove Theorem~\ref{thm:sharpness}, showing that $2/9$ is the exact optimal constant for Lemma~\ref{lem:shrink-29} and that $(2/9)^h$ is the exact asymptotic limit for top-down nested balanced projections.
+
+Before proving part~(3) of Theorem~\ref{thm:sharpness}, we define the \emph{top-down nested balanced distribution} $\FULL_{\mathrm{top}}^{\otimes h}$ on $3^h$ variables inductively.
+For $h = 0$, $\FULL_{\mathrm{top}}^{\otimes 0}$ leaves the single variable free with probability $1$.
+For $h \ge 1$, $\FULL_{\mathrm{top}}^{\otimes h}$ draws a triple $o = (o_0, o_1, o_2) \in O(\FULL)$ uniformly at random, fixes all $3^{h-1}$ variables in the subtree with $o_j = 0$ to $0$, fixes all $3^{h-1}$ variables in the subtree with $o_j = 1$ to $1$, and applies $\FULL_{\mathrm{top}}^{\otimes (h-1)}$ recursively to the unique subtree with $o_j = *$.
+Thus $\FULL_{\mathrm{top}}^{\otimes h}$ has $6^h$ equiprobable outcomes, each projecting $\BRecMAJ^h$ directly to a single free variable.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+\medskip\noindent\textbf{(1)}
+For each block $i \in \{0,\dots,k-1\}$, set $A_i := u_i \vee (v_i \wedge w_i)$, where $(u_i, v_i, w_i) = ((i,0), (i,1), (i,2))$.
+Evaluating $\restr(A_i, o)$ directly on all six outcomes $o \in O(\FULL)$ gives:
+\begin{align*}
+  (*,0,1) &\mapsto u_i \;\text{(size $1$)}, &
+  (*,1,0) &\mapsto u_i \;\text{(size $1$)}, &
+  (0,*,1) &\mapsto v_i \;\text{(size $1$)}, \\
+  (0,1,*) &\mapsto w_i \;\text{(size $1$)}, &
+  (1,*,0) &\mapsto 1 \;\text{(size $0$)}, &
+  (1,0,*) &\mapsto 1 \;\text{(size $0$)}.
+\end{align*}
+Two properties follow immediately: first, $\E_{\FULL}[|\restr(A_i,\rho)|_0] = 4/6 = 2/3$; second, $\restr(A_i, o)$ never collapses to the constant $0$ (it produces either a single leaf or the constant $1$, which is the neutral element of $\wedge$).
+Consequently, in the conjunction $T_k = \bigwedge_{i=0}^{k-1} A_i$, no conjunct ever absorbs the top-level $\wedge$ gates under any $\rho \in O(\FULL^k)$, so the exact additive identity
+\[
+  |\restr(T_k, \rho)|_0 = \sum_{i=0}^{k-1} |\restr(A_i, \rho)|_0
+\]
+holds pointwise for every $\rho \in O(\FULL^k)$.
+Taking expectations yields $\E_{\FULL^k}[|\restr(T_k,\rho)|_0] = \frac{2}{3}k = \frac{2}{9}(3k) = \frac{2}{9}|T_k|$.
+Since $T_k$ is monotone and read-once, it is also locally minimal.
+
+\medskip\noindent\textbf{(2)}
+Consider $M_k = \MAJ(B_0) \wedge \bigwedge_{i=1}^k A_i$ on $k+1$ disjoint blocks, which has size $|M_k| = 5 + 3k$.
+For every outcome $\rho \in O(\FULL^{k+1})$, the left conjunct $\MAJ(B_0)$ simplifies to the single free variable of block $0$ (size $1$, never a constant), while the right conjunct $\bigwedge_{i=1}^k A_i$ never evaluates to $0$.
+Hence $M_k$ never collapses to a constant under any of the $6^{k+1}$ outcomes of $\FULL^{k+1}$, and $|\restr(M_k,\rho)|_0 = 1 + \sum_{i=1}^k |\restr(A_i,\rho)|_0$.
+Taking expectations gives $\E_{\FULL^{k+1}}[|\restr(M_k,\rho)|_0] = 1 + \frac{2}{3}k$, so the ratio $(1 + \frac{2}{3}k)/(5 + 3k)$ tends to $2/9$ as $k \to \infty$.
+
+\medskip\noindent\textbf{(3)}
+Define $A^{(0)}(x) := x$ and $A^{(h)} := A(A^{(h-1)}_0, A^{(h-1)}_1, A^{(h-1)}_2)$ on three disjoint blocks of $3^{h-1}$ variables.
+By induction, $A^{(h)}$ is a monotone read-once formula of size $3^h$ satisfying $A^{(h)}(0,\dots,0) = 0$ and $A^{(h)}(1,\dots,1) = 1$.
+Under a top-level draw $o = (o_0, o_1, o_2) \in O(\FULL)$ in $\FULL_{\mathrm{top}}^{\otimes h}$, the subtree fixed to all $0$'s collapses to the constant $0$, the subtree fixed to all $1$'s collapses to the constant $1$, and the free subtree remains $A^{(h-1)}$.
+By the same six-outcome count as in part~(1), exactly $2$ outcomes (those with $o_0 = 1$) collapse $A^{(h)}$ to the constant $1$ (size $0$), while the remaining $4$ outcomes simplify $A^{(h)}$ to $A^{(h-1)}$ on the unique free subtree.
+Therefore, for every $h \ge 1$,
+\begin{align*}
+  \E_{\rho \sim \FULL_{\mathrm{top}}^{\otimes h}}\bigl[|\restr(A^{(h)},\rho)|_0\bigr]
+  &= \frac{4}{6}\, \E_{\rho \sim \FULL_{\mathrm{top}}^{\otimes (h-1)}}\bigl[|\restr(A^{(h-1)},\rho)|_0\bigr] \\
+  &= \left(\frac{2}{3}\right)^h
+  = \left(\frac{2}{9}\right)^h |A^{(h)}|.
+\end{align*}
+Thus no purely syntactic shrinkage theorem for $\FULL_{\mathrm{top}}^{\otimes h}$ can achieve an exponential factor smaller than $(2/9)^h$.
+\end{proof}
+
+\begin{remark}[Top-down nested versus bottom-up sequential restrictions]
+\label{rem:sequential}
+It is instructive to compare $\FULL_{\mathrm{top}}^{\otimes h}$ with the \emph{bottom-up sequential} restriction, which at $h = 2$ first applies independent $\FULL$ restrictions to the three bottom blocks (leaving $3$ free variables) and then applies a second $\FULL$ restriction to those three surviving variables.
+Exact rational computation in \texttt{verify.py} shows that under this bottom-up sequential distribution, $\E_{\mathrm{seq}}[|\restr(A^{(2)},\rho)|_0] = 8/27 < 4/9$; even after replacing the first child by its dual $A^*(u,v,w) := u \wedge (v \vee w)$ to form $A(A^*, A, A)$, the sequential expectation is $32/81 < 36/81 = 4/9$.
+Whether a bottom-up sequential analysis, or a hybrid argument incorporating semantic properties of $\MAJ$, can push the exponential base above $9/2$ toward $5$ remains an open direction.
+\end{remark}
+
+\section{Exponential lower bounds for \texorpdfstring{$\BRecMAJ^h$}{BRecMAJ3\textasciicircum h} and audit of Ueno's method}
+\label{sec:brecmaj3}
+
+We now apply Theorem~\ref{thm:composition} to $\BRecMAJ^h$ to prove Theorem~\ref{thm:brecmaj3}, tabulate the resulting bounds for small heights, and explain why Ueno's monotone submatrix method cannot yield a comparable exponential separation.
+
+\subsection{Proof of Theorem~\ref{thm:brecmaj3}}
+\label{sec:proof-brecmaj3}
+
+We establish the three parts of Theorem~\ref{thm:brecmaj3} in order, using denominator-free integer inequalities so that each step matches the Lean~4 proof directly.
+
+\begin{proof}[Proof of Theorem~\ref{thm:brecmaj3}]
+\medskip\noindent\textbf{(1)}
+At $h = 0$, we have $L(\BRecMAJ^0) = 1$ for the identity function.
+By Theorem~\ref{thm:composition}, $9 \cdot 1 \le 2\, L(\MAJ)$, so $L(\MAJ) \ge 5$.
+Together with the explicit $5$-leaf monotone formula $(x_0 \wedge x_1) \vee (x_2 \wedge (x_0 \vee x_1))$, this establishes $L(\MAJ) = L_m(\MAJ) = 5$.
+
+Using $L(\BRecMAJ^1) = 5$ as the base case and iterating the recurrence $9\, L(\BRecMAJ^h) \le 2\, L(\BRecMAJ^{h+1})$ from Theorem~\ref{thm:composition}, we obtain by induction on $h \ge 1$ that
+\[
+  5 \cdot 9^{h-1} \le 2^{h-1}\, L(\BRecMAJ^h) \le 2^{h-1}\, L_m(\BRecMAJ^h),
+\]
+that is, $L(\BRecMAJ^h) \ge 5 \cdot (9/2)^{h-1} = \frac{10}{9} N^{\log_3(9/2)}$.
+Taking ceilings iteratively from $L(\BRecMAJ^1) = 5$ gives
+\[
+  L(\BRecMAJ^2) \ge \left\lceil \frac{45}{2} \right\rceil = 23,
+  \qquad
+  L(\BRecMAJ^3) \ge \left\lceil \frac{207}{2} \right\rceil = 104.
+\]
+Since any binary formula of depth $d$ has at most $2^d$ leaves,
+\[
+  2^{d(\BRecMAJ^3)} \ge L(\BRecMAJ^3) \ge 104 > 64 = 2^6,
+\]
+and hence $d(\BRecMAJ^3) \ge 7 > 6 = 2 \cdot 3$.
+By the Karchmer--Wigderson theorem \cite{KarchmerWigderson1990}, $\DKW(\BRecMAJ^3) = d(\BRecMAJ^3) \ge 7$.
+
+\medskip\noindent\textbf{(2)}
+Observe that $9^6 = 531441 > 524288 = 2 \cdot 8^6$, so induction on $r \in \mathbb{N}$ gives $2^r \cdot 8^{6r} \le 9^{6r}$.
+Given $K \in \mathbb{N}$, set $m = 6(4K) = 24K$ and $h = m + 1$.
+Since $4K < 2^{4K}$, we have
+\begin{align*}
+  2^m \cdot (K \cdot 4^{m+1})
+  &= (4K) \cdot 8^m
+  < 2^{4K} \cdot 8^{6(4K)} \\
+  &\le 9^m
+  \le 5 \cdot 9^m
+  \le 2^m \cdot L(\BRecMAJ^{m+1}).
+\end{align*}
+Canceling $2^m > 0$ yields $K \cdot 4^h < L(\BRecMAJ^h)$.
+Similarly, given $C \in \mathbb{N}$, setting $K = 2^C$ produces an integer $h$ with
+\[
+  2^{2h + C} = 2^C \cdot 4^h < L(\BRecMAJ^h) \le 2^{d(\BRecMAJ^h)},
+\]
+whence $d(\BRecMAJ^h) > 2h + C$.
+The stated asymptotic rates follow directly from $L(\BRecMAJ^h) \ge \frac{10}{9}(9/2)^h$ and $d(\BRecMAJ^h) \ge \log_2 L(\BRecMAJ^h)$.
+
+\medskip\noindent\textbf{(3)}
+Assuming $L(\BRecMAJ^2) \ge 25$, induction on $h \ge 2$ using the recurrence $9\, L(\BRecMAJ^h) \le 2\, L(\BRecMAJ^{h+1})$ yields
+\begin{gather*}
+  25 \cdot 9^{h-2} \le 2^{h-2}\, L(\BRecMAJ^h), \\
+  \text{that is,}\qquad
+  L(\BRecMAJ^h) \ge 25 \cdot \left(\frac{9}{2}\right)^{h-2} = \frac{100}{81}\left(\frac{9}{2}\right)^h.
+\end{gather*}
+Iterating ceilings from $25$ yields
+\[
+  L(\BRecMAJ^3) \ge 113,
+  \quad
+  L(\BRecMAJ^4) \ge 509,
+  \quad
+  L(\BRecMAJ^5) \ge 2291. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:bounds} summarizes the numerical comparison between the spectral bound $4^h$, our lower bounds from Theorem~\ref{thm:brecmaj3}, the recursive upper bound $5^h$, and the resulting depth lower bounds for $h = 1$ to $10$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$h$ & $N = 3^h$ & Spectral $4^h$ & Thm.~\ref{thm:brecmaj3}(1) & Thm.~\ref{thm:brecmaj3}(3) & Upper $5^h$ & Depth lb vs.\ $2h$ \\
+\midrule
+$1$ & $3$ & $4$ & $5$ & $5$ & $5$ & $3$ vs.\ $2$ \\
+$2$ & $9$ & $16$ & $23$ & $25$ & $25$ & $5$ vs.\ $4$ \\
+$3$ & $27$ & $64$ & $104$ & $113$ & $125$ & $7$ vs.\ $6$ \\
+$4$ & $81$ & $256$ & $468$ & $509$ & $625$ & $9$ vs.\ $8$ \\
+$5$ & $243$ & $1024$ & $2106$ & $2291$ & $3125$ & $12$ vs.\ $10$ \\
+$6$ & $729$ & $4096$ & $9477$ & $10310$ & $15625$ & $14$ vs.\ $12$ \\
+$7$ & $2187$ & $16384$ & $42647$ & $46395$ & $78125$ & $16$ vs.\ $14$ \\
+$8$ & $6561$ & $65536$ & $191912$ & $208778$ & $390625$ & $18$ vs.\ $16$ \\
+$9$ & $19683$ & $262144$ & $863604$ & $939501$ & $1953125$ & $20$ vs.\ $18$ \\
+$10$ & $59049$ & $1048576$ & $3886218$ & $4227755$ & $9765625$ & $22$ vs.\ $20$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact lower and upper bounds for $L(\BRecMAJ^h)$ and binary gate depth $d(\BRecMAJ^h)$ for $h = 1$ to $10$, all cross-checked by \texttt{verify.py}.}
+\label{tab:bounds}
+\end{table}
+
+\subsection{Audit of Ueno's monotone submatrix method}
+\label{sec:ueno}
+
+To explain why refining Ueno's monotone communication submatrix $S_h^{\mathrm{mon}}$ \cite{Ueno2012} (the $3^h \times 3^h$ submatrix spanned by the $3^h$ structurally uniform minterms and $3^h$ structurally uniform maxterms of $\BRecMAJ^h$) cannot yield an exponential breakthrough like Theorem~\ref{thm:brecmaj3}, we record two structural findings verified independently in \texttt{verify.py}.
+
+\medskip\noindent\textbf{1. A $24$-leaf protocol ceiling for $S_2^{\mathrm{mon}}$.}
+At height $h = 2$, the $9 \times 9$ monotone submatrix $S_2^{\mathrm{mon}}$ (Figure~3 of the STACS~2009 conference version \cite{Ueno2012}) admits a valid deterministic Karchmer--Wigderson protocol tree with only $24$ monochromatic rectangle leaves (an explicit $24$-leaf certificate is included and verified across all $81$ entries in \texttt{verify.py}).
+Consequently, the exact protocol leaf complexity of $S_2^{\mathrm{mon}}$ satisfies
+\[
+  \mathrm{KW}(S_2^{\mathrm{mon}}) \le 24 < 25 = L_m(\BRecMAJ^2).
+\]
+Hence no linear program, semidefinite program, or exact integer program restricted to $S_2^{\mathrm{mon}}$ can prove a lower bound exceeding $24$.
+This loss arises because $S_2^{\mathrm{mon}}$ discards minterms and maxterms whose bottom blocks have mixed shapes (the full set of minterms has size $3 \cdot 3^2 = 27$, rather than $9$).
+
+\medskip\noindent\textbf{2. Dual feasibility gap in equation~(6.2) of the STACS~2009 version for $h \ge 3$.}
+Our second audit point concerns specifically Theorem~6.2 and equation~(6.2) on page~695 of the STACS~2009 conference version of Ueno \cite{Ueno2012} (we have not separately checked whether the TCS~2012 journal version modifies these parameters).
+In that construction, Ueno starts from the Karchmer--Kushilevitz--Nisan dual weights
+\[
+  a = \frac{2 \cdot 6^h - 4^h}{9^h},
+  \qquad
+  b = -\frac{4^h}{9^h},
+\]
+replaces the weight $b$ by $0$ on all non-singleton entries inside each $S_2$ sub-block, adds $12$ clique constraints of weight $c$ and one rank constraint $g$ (built from $18$ antipodal pairs of singleton entries) of weight $d$ per $S_2$ sub-block, and sets $c = d = 2b$ to claim $4^h + \frac{13}{36}(8/3)^h$.
+
+Consider, however, the full $4 \times 4$ monochromatic rectangle $R_1$ corresponding to variable $1$ inside a single $S_2$ sub-block, which contains $4$ singleton entries $\{5, 15, 35, 45\}$ and $12$ zeroed non-singleton entries.
+Checking the $12$ cliques and the subgraph $g$ listed on pages~693 and~694 of the STACS~2009 conference version shows that $R_1$ intersects exactly $4$ clique constraints ($\{5,15\}$, $\{35,45\}$, $\{5,35\}$, $\{15,45\}$) and $1$ rank constraint $g$ (via the diagonal pairs $(5,45)$ and $(15,35)$).
+The total compensating weight is therefore $4c + d = 10b$, rather than the $12b$ removed by zeroing the $12$ non-singleton entries, leaving a deficit of $2|b|$ in negative weight.
+
+Extending this to a monochromatic rectangle $R_{h,m}$ that takes the full $4 \times 4$ block in each of $m$ independent $S_2$ sub-blocks (for $1 \le m \le 2^{h-2}$, containing $k = 4m$ singleton entries), the left-hand side of the dual constraint evaluates exactly to
+\[
+  \mathrm{LHS}(R_{h,m})
+  = k a + (k^2 - k) b - 2m b
+  = 1 + \left(\frac{4}{9}\right)^h \Bigl(2m - \bigl(4m - (3/2)^h\bigr)^2\Bigr).
+\]
+At $h = 2$, $m = 1$ gives $64/81 \le 1$, so the constraint remains feasible.
+At $h = 3$, $m = 1$ already gives $832/729 > 1$, and at $h = 4$, $m = 1$ gives $6784/6561 > 1$.
+For every $h \ge 5$, choosing the integer $m \ge 2$ closest to $(3/2)^h/4$ satisfies $|4m - (3/2)^h| \le 2$, whence $2m \ge 4 \ge (4m - (3/2)^h)^2$, and in fact strictly $2m > (4m - (3/2)^h)^2$ for every $h \ge 5$ (since $(3/2)^h$ is never an integer).
+Thus equation~(6.2) with $c = d = 2b$ violates dual feasibility ($\le 1$) for every $h \ge 3$.
+Even if one adjusts $c$ and $d$ (for instance to $c = d = \frac{12}{5}b$) to restore feasibility, the contribution of all $S_2$ sub-blocks remains $O((8/3)^h)$ and cannot move the asymptotic base above $4$.
+By contrast, our closed five-type block-restriction method avoids the $S_h^{\mathrm{mon}}$ bottleneck altogether, applies directly to non-monotone De Morgan formulas, and raises the exponential base from $4$ to $9/2$.
+
+\section{Lean 4 formalization and independent verification}
+\label{sec:formalization}
+
+To guarantee the soundness of the combinatorial case analyses and inductive steps, we formalized the core theorems of this paper in pure Lean~4 (toolchain \texttt{v4.37.0-rc1}) with zero external dependencies (no Mathlib), zero \texttt{sorry}, and zero warnings.
+The audit file \texttt{Audit.lean} checks via \texttt{\#print axioms} that all $27$ exported theorems depend only on the standard Lean~4 kernel axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+Table~\ref{tab:lean} records the exact correspondence between the results in this manuscript and their formalized counterparts.
+To be explicit about verification scope: Theorems~\ref{thm:composition}, \ref{thm:sharpness}(1), and~\ref{thm:brecmaj3} (together with Lemma~\ref{lem:localmin}, Propositions~\ref{prop:closure} and~\ref{prop:cherry}, and Lemmas~\ref{lem:shrink-14} and~\ref{lem:shrink-29}) are fully mechanized in Lean~4.
+Theorem~\ref{thm:sharpness}(2) and~(3), Remark~\ref{rem:sequential}, Table~\ref{tab:bounds}, and the Section~\ref{sec:ueno} audit of Ueno (STACS~2009) are proved in this manuscript and independently cross-checked using exact rational arithmetic in the standalone Python script \texttt{verify.py} (which also re-verifies all $96$ peeling transitions, all same-block and cross-block cherries, $T_1$ to $T_4$, $M_1$ to $M_3$, $A^{(1)}$ to $A^{(3)}$, the $24$-leaf protocol certificate for $S_2^{\mathrm{mon}}$, and the dual evaluations of equation~(6.2) for $h = 2$ to $10$).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript result & Lean 4 theorem name(s) & Module \\
+\midrule
+Restriction, (S1) and (S2) & \texttt{Formula}, \texttt{restrict}, \texttt{restrSize\_node\_le} & \texttt{Defs.lean} \\
+Lemma~\ref{lem:localmin} & \texttt{localMin\_of\_min\_formula}, & \texttt{LocalMin.lean} \\
+ & \texttt{localMin\_of\_min\_mono\_formula} & \\
+Props.~\ref{prop:closure} and~\ref{prop:cherry} & \texttt{peel\_budget\_quarter}, \texttt{peelBlock\_sum\_le}, & \texttt{BlockDist.lean} \\
+ & \texttt{sameBlock\_cherry\_sum\_le}, \texttt{diffBlock\_cherry\_sum\_le} & \\
+Lemmas~\ref{lem:shrink-14}, \ref{lem:shrink-29} & \texttt{sumRestrSize\_le\_quarter}, \texttt{sumRestrSize\_full\_le} & \texttt{Shrinkage.lean} \\
+Theorem~\ref{thm:composition} & \texttt{formulaSize\_comp\_maj3\_ge}, & \texttt{Shrinkage.lean} \\
+ & \texttt{monoFormulaSize\_comp\_maj3\_ge} & \\
+Theorem~\ref{thm:sharpness}(1) & \texttt{Tk\_size}, \texttt{Tk\_isMonotone}, & \texttt{Sharpness.lean} \\
+ & \texttt{Tk\_localMin}, \texttt{sharpness\_Tk\_exact} & \\
+Theorem~\ref{thm:brecmaj3}(1) & \texttt{maj3\_formulaSize}, \texttt{brecMaj3\_formulaSize\_ge}, & \texttt{BRecMaj3.lean} \\
+ & \texttt{brecMaj3\_2\_ge\_23}, \texttt{brecMaj3\_3\_ge\_104}, & \\
+ & \texttt{brecMaj3\_3\_depth\_ge\_7} & \\
+Theorem~\ref{thm:brecmaj3}(2) & \texttt{brecMaj3\_super\_spectral}, & \texttt{BRecMaj3.lean} \\
+ & \texttt{brecMaj3\_depth\_super\_linear} & \\
+Theorem~\ref{thm:brecmaj3}(3) & \texttt{brecMaj3\_formulaSize\_ge\_from2}, & \texttt{BRecMaj3.lean} \\
+ & \texttt{brecMaj3\_3\_ge\_113}, \texttt{brecMaj3\_4\_ge\_509}, & \\
+ & \texttt{brecMaj3\_5\_ge\_2291} & \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between manuscript results and Lean~4 theorems under \texttt{RecMaj3Shrinkage/}. In \texttt{BlockDist.lean}, the zero-mass state $\EMPTY$ is represented by \texttt{dead}.}
+\label{tab:lean}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "M03",
+  "result_dir": "2026-12-29-negation-tight-formulas",
+  "title": "Exact monotone decomposition, double-shadow connectivity, and cubic parity blow-up at the negation threshold",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNIQUE",
+  "source": "standalone:M03",
+  "date": "2026-12-29",
+  "theorems": [
+    "NegationTightFormulas.double_shadow_connected",
+    "NegationTightFormulas.double_shadow_diameter_le_two_n",
+    "NegationTightFormulas.chainTight_negBudget_formulaSize_eq",
+    "NegationTightFormulas.symmetric_negBudget_formulaSize_eq",
+    "NegationTightFormulas.khrapchenko_threshold_mono",
+    "NegationTightFormulas.parity_negBudget_cubic_lower",
+    "NegationTightFormulas.one_not_circuit_exact_zero_zero",
+    "NegationTightFormulas.xor3_one_not_circuit_ge_seven"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "NegationTightFormulas"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

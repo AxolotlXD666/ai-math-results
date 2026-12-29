@@ -1,0 +1,9 @@
+name = "negation-tight-formulas"
+version = "0.1.0"
+defaultTargets = ["NegationTightFormulas", "Audit"]
+
+[[lean_lib]]
+name = "NegationTightFormulas"
+
+[[lean_lib]]
+name = "Audit"

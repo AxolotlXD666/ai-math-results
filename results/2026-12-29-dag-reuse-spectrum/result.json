@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "M05",
+  "result_dir": "2026-12-29-dag-reuse-spectrum",
+  "title": "Exact general DAG Boolean circuit complexity and the wire-split reuse spectrum",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNIQUE",
+  "source": "standalone:M05",
+  "date": "2026-12-29",
+  "theorems": [
+    "DagReuseSpectrum.Circuit.exists_deadFree",
+    "DagReuseSpectrum.Circuit.euler_wire_split",
+    "DagReuseSpectrum.universal_reuse_lifting_circuit",
+    "DagReuseSpectrum.universal_reuse_lifting",
+    "DagReuseSpectrum.restrict_drop_1",
+    "DagReuseSpectrum.restrict_drop_2",
+    "DagReuseSpectrum.restrict_drop_3"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "DagReuseSpectrum"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

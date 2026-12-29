@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\XOR}{\mathrm{XOR}}
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\outdeg}{\mathrm{out}}
+\newcommand{\Win}{W_{\mathrm{in}}}
+\newcommand{\Wint}{W_{\mathrm{int}}}
+\newcommand{\vars}{\mathrm{vars}}
+\newcommand{\LCA}{\mathrm{LCA}}
+\newcommand{\Bm}{B_m}
+\newcommand{\DM}{DM_0}
+\newcommand{\Utwo}{U_2}
+\newcommand{\Btwo}{B_2}
+
+\title{\textbf{Exact General DAG Boolean Circuit Complexity and the Wire-Split Reuse Spectrum}}
+\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We investigate exact gate complexity for fan-in-$2$ Boolean circuits across the bases $\Bm \subseteq \DM \subseteq \Utwo \subseteq \Btwo$ and introduce the wire-split reuse budget $R(C) = \sum_{g} \max(\outdeg_C(g)-1, 0)$, which interpolates between tree formulas ($R = 0$) and unrestricted circuits ($R = \infty$).
+We prove that every read-once tree $T$ built from $m$ $\MAJ_3$-nodes, $x_\oplus$ $\XOR_2$-nodes, and $a$ $\{\AND_2, \OR_2\}$-nodes has exact unrestricted $\Utwo$-complexity $4m + 3x_\oplus + a$, yielding $C_{\Utwo}(\MAJ_3^{\diamond h}) = 2(3^h - 1)$ for all $h \ge 1$.
+We establish the Euler wire-split identity $s(C)+1 = \Win(C) + R(C)$ and a universal $R$-reuse projection lifting theorem, both mechanically verified in Lean~4.
+As applications, we determine exact reuse spectra for infinite families, including an asymptotically sharp factor-$2$ separation between $\DM$ and $\Utwo$ and a two-phase piecewise-linear spectrum over $\Utwo$ whose second phase vanishes over $\DM$.
+\end{abstract}
+
+\section{Introduction}
+
+Determining the exact combinational complexity of explicit Boolean functions over fan-in-$2$ bases is a classical problem in circuit complexity \cite{Wegener1987,Jukna2012}.
+Over the De Morgan basis with free wire negations $\Utwo$, the best asymptotic lower bounds for explicit functions reach $5n - o(n)$ \cite{Zwick1991,IwamaMorizumi2002}, while over the full dyadic basis $\Btwo$ they reach $3.1n - o(n)$ \cite{Paul1977,Blum1984,DemenkovKulikov2011,FindGolovnevHirschKulikov2016,LiYang2022}.
+Exact, zero-error-term circuit sizes for infinite families remain rare; the canonical benchmark over $\Utwo$ is still the parity formula $C_{\Utwo}(\XOR_n) = 3(n-1)$ due to Red'kin \cite{Redkin1973} and Schnorr \cite{Schnorr1974}.
+
+A complementary structural question asks how circuit size decreases as internal gate outputs are permitted to fan out.
+A single-output fan-in-$2$ circuit with no internal branching is a rooted binary tree, so its gate count equals $L(f)-1$, where $L(f)$ is the De Morgan formula leaf size.
+At the opposite extreme lies unrestricted directed acyclic graph (DAG) computation, where internal gates may be reused arbitrarily often.
+To interpolate smoothly between these regimes, we associate to every fan-in-$2$ circuit $C$ its \emph{wire-split reuse}
+\[
+R(C) := \sum_{g \in G(C)} \max(\outdeg_C(g) - 1, 0),
+\]
+where $\outdeg_C(g)$ counts all internal gate pins fed by $g$, plus $1$ when $g$ supplies the circuit output wire.
+For each basis $\mathcal{B} \in \{\Bm, \DM, \Utwo, \Btwo\}$ and each integer budget $R \ge 0$, we define $C_{\mathcal{B}, R}(f)$ to be the minimum number of gates in a $\mathcal{B}$-circuit computing $f$ with $R(C) \le R$, and write $C_{\mathcal{B}}(f) := C_{\mathcal{B}, \infty}(f)$.
+
+In this paper we develop a unified combinatorial framework for exact unrestricted $\Utwo$-complexity and exact reuse spectra $R \mapsto C_{\mathcal{B}, R}(f)$.
+Our first main result (Theorem~\ref{thm:ro-u2}) determines the exact unrestricted $\Utwo$-circuit size of every read-once tree $T$ composed from $\MAJ_3$, $\XOR_2$, $\AND_2$, and $\OR_2$ gates with arbitrary leaf polarities:
+\[
+C_{\Utwo}(T) = 4\,m(T) + 3\,x_\oplus(T) + a(T),
+\]
+where $m(T)$, $x_\oplus(T)$, and $a(T)$ count the $\MAJ_3$, $\XOR_2$, and $\{\AND_2, \OR_2\}$ nodes of $T$, respectively.
+In particular, iterated ternary majority $\MAJ_3^{\diamond h}$ satisfies $C_{\Bm}(\MAJ_3^{\diamond h}) = C_{\DM}(\MAJ_3^{\diamond h}) = C_{\Utwo}(\MAJ_3^{\diamond h}) = 2(3^h - 1)$ for every $h \ge 1$, while $\MAJ_3^{\diamond h} \diamond \XOR_2$ satisfies $C_{\DM} = C_{\Utwo} = 5 \cdot 3^h - 2$, and Red'kin and Schnorr's theorem $C_{\Utwo}(\XOR_n) = 3(n-1)$ appears as the special case $m(T) = a(T) = 0$.
+
+Our second main result (Theorem~\ref{thm:lifting}) connects wire counts, reuse budgets, and block composition $f \diamond g$.
+For every dead-free circuit $C$ of size $s(C) \ge 0$, double-counting yields the \emph{Euler wire-split identity}
+\[
+s(C) + 1 = \Win(C) + R(C),
+\]
+where $\Win(C)$ counts primary-input literal wires (including $+1$ when the circuit output wire is itself a primary literal, so the identity holds uniformly at $s(C) = 0$ and $s(C) \ge 1$).
+Tracking the monotone simplification potential $\Phi(D) := W_U(D) + R(D)$ through DAG restriction yields a universal $R$-reuse projection lifting theorem: for any non-constant $f : \{0,1\}^n \to \{0,1\}$, any $g : \{0,1\}^m \to \{0,1\}$ depending essentially on all $m$ variables, and any integer $R \ge 0$,
+\[
+C_{\mathcal{B}, R}(f \diamond g) \ge \min_{0 \le r \le R} \Bigl( m \cdot C_{\mathcal{B}, r}(f) - (m - 1)(r - 1) \Bigr),
+\]
+valid for $\mathcal{B} \in \{\DM, \Utwo, \Btwo\}$ (and for $\mathcal{B} = \Bm$ when $g$ is monotone).
+Both the Euler wire-split identity and this lifting theorem, together with dead-free reduction and the $1$-, $2$-, and $3$-gate restriction lemmas, have been mechanically verified in Lean~4 with zero external dependencies and no unproven axioms beyond the standard Lean~4 foundation.
+
+Combining Theorem~\ref{thm:ro-u2} and Theorem~\ref{thm:lifting} with two targeted structural analyses yields complete reuse spectra for several infinite families.
+First (Theorem~\ref{thm:gm-sep}), for any read-once De Morgan formulas $h_{m_1}(X)$ and $h_{m_2}(Y)$ on disjoint variable sets, the function $G_{m_1, m_2} := h_{m_1}(X) \oplus h_{m_2}(Y)$ exhibits zero reuse reduction over $\DM$ (where negations are restricted to primary inputs), whereas over $\Utwo$ it drops in two exact steps from $2(m_1+m_2)-1$ at $R=0$ to $m_1+m_2+\min(m_1,m_2)$ at $R=1$ and $m_1+m_2+1$ for $R \ge 2$.
+For $m_1 = m_2 = m$, the ratio $C_{\DM}(G_m) / C_{\Utwo}(G_m) = (4m-1)/(2m+1)$ tends to $2$, asymptotically matching the universal dual-rail ceiling $C_{\DM}(f) \le 2\,C_{\Utwo}(f)$ \cite{Wegener1987,Jukna2012}.
+Second (Theorem~\ref{thm:h6m}), a pure Subbotovskaya \cite{Subbotovskaya1961} and cherry-triangle analysis establishes $C_{\Utwo, 1}(\MAJ_3 \diamond \XOR_2) = C_{\DM, 1}(\MAJ_3 \diamond \XOR_2) = 16$.
+Lifting this base value determines the exact spectrum of $H_{6m} := (\MAJ_3 \diamond \XOR_2) \diamond h_m$ for every $m \ge 1$ and every $R \ge 0$: over $\Utwo$ it exhibits two distinct linear phases (slope $-(4m-1)$ on $R \in \{0,1,2\}$ and slope $-(m-1)$ on $2 \le R \le 8$) before saturating at $6m+7$, whereas over $\DM$ the second phase disappears completely and the spectrum saturates at $12m+1$ for all $R \ge 2$.
+Finally (Section~\ref{sec:b2}), we prove exact $\Btwo$ additivity under right-composition for functions depending essentially on all coordinates (Proposition~\ref{prop:b2-add}), record the resulting $1$-gate bracket $2 \cdot 3^h - 3 \le C_{\Btwo}(\MAJ_3^{\diamond h}) \le 2(3^h - 1)$ via Schnorr's theorem \cite{Schnorr1976}, and report finite-scope exact computational ground truth isolating the sole obstacle to closing that $1$-gate gap.
+
+\paragraph*{Organization}
+Section~\ref{sec:prelim} defines the four circuit bases, wire counts, reuse budgets, and block composition, and records the scope of our Lean~4 formalization.
+Section~\ref{sec:ro-u2} proves Theorem~\ref{thm:ro-u2} and derives its infinite-family corollaries.
+Section~\ref{sec:lifting} proves the Euler wire-split identity and the universal $R$-reuse projection lifting theorem (Theorem~\ref{thm:lifting}).
+Section~\ref{sec:gm-sep} establishes the sharp factor-$2$ separation between $\DM$ and $\Utwo$ and the full reuse spectrum of $G_{m_1, m_2}$ (Theorem~\ref{thm:gm-sep}).
+Section~\ref{sec:h6m} proves the $R=1$ rigidity theorem for $\MAJ_3 \diamond \XOR_2$ and derives the two-phase spectrum of $H_{6m}$ (Theorem~\ref{thm:h6m}).
+Section~\ref{sec:b2} treats exact $\Btwo$ right-composition additivity, the $1$-gate bracket for iterated majority, and the finite-scope computational barrier analysis.
+
+\paragraph*{Conventions and notation}
+\emph{Boolean functions and restrictions.}
+Variables range over $\{0,1\}$, with $\neg x$ or $\bar{x}$ denoting negation, $\wedge$ conjunction, $\vee$ disjunction, and $\oplus$ addition modulo $2$.
+For a Boolean function $f : \{0,1\}^n \to \{0,1\}$, we say that $f$ \emph{depends essentially} on $v$ if there exists an assignment to the remaining variables such that $f|_{v=0} \neq f|_{v=1}$.
+A variable $v$ is \emph{binetic} in $f$ if $f$ admits both a strictly increasing $1$-variable restriction ($0 \mapsto 0, 1 \mapsto 1$) and a strictly decreasing $1$-variable restriction ($0 \mapsto 1, 1 \mapsto 0$) in $v$.
+The \emph{disjoint block composition} of $f : \{0,1\}^n \to \{0,1\}$ and $g : \{0,1\}^m \to \{0,1\}$ is $(f \diamond g)(X_1, \dots, X_n) := f(g(X_1), \dots, g(X_n))$ on $nm$ variables; we write $f^{\diamond h}$ for the $h$-fold iterated composition of $f$ with itself.
+
+\emph{Standard target functions.}
+We use the following explicit target functions throughout:
+\begin{align*}
+  \MAJ_3(x,y,z) &:= (x \wedge y) \vee (z \wedge (x \vee y)), &
+  \IP_4(x_1,x_2,x_3,x_4) &:= (x_1 \wedge x_2) \oplus (x_3 \wedge x_4), \\
+  M_5(a,u,v,y,z) &:= \MAJ_3(a, u \oplus v, y \oplus z), &
+  K_5(a,b,z_1,z_2,z_3) &:= \MAJ_3(a, b, \MAJ_3(z_1,z_2,z_3)),
+\end{align*}
+together with $K_7(a, Y, Z) := \MAJ_3(a, \MAJ_3(Y), \MAJ_3(Z))$.
+Throughout, $h_m$ denotes an arbitrary read-once De Morgan formula on $m \ge 1$ variables, and $L(f)$ denotes the minimum number of leaves in a De Morgan formula computing $f$.
+
+\section{Preliminaries and Circuit Model}\label{sec:prelim}
+
+To treat single-literal circuits ($s = 0$) and multi-gate DAG circuits ($s \ge 1$) without separate bookkeeping, we formulate fan-in-$2$ circuits with an explicit output wire.
+This convention matches our Lean~4 formalization and keeps all wire-counting identities uniform across $s \ge 0$.
+
+\begin{definition}[Fan-in-$2$ DAG circuits and bases]\label{def:circuit}
+Let $V$ be a finite set of $n$ Boolean variables.
+A single-output fan-in-$2$ DAG circuit $C$ over a basis $\mathcal{B} \in \{\Bm, \DM, \Utwo, \Btwo\}$ consists of a topologically ordered sequence of $s = s(C) \ge 0$ internal binary gates $g_0, \dots, g_{s-1}$ together with an output wire $\mathrm{out}(C)$.
+Each gate $g_i$ has two input signals $l_i, r_i$, each of which is either a primary literal $(v, \sigma) \in V \times \{0,1\}$ (representing $x_v$ if $\sigma = 1$ and $\neg x_v$ if $\sigma = 0$) or the output of an earlier gate $g_k$ ($0 \le k < i$).
+The output wire $\mathrm{out}(C)$ is either a primary literal $(v, \sigma)$ (the only possibility when $s = 0$) or a signed gate output $(g_k, \sigma)$ ($0 \le k < s$).
+The four bases form the inclusion chain $\Bm \subseteq \DM \subseteq \Utwo \subseteq \Btwo$ defined as follows:
+\begin{enumerate}[label=(\roman*)]
+\item $\Bm$: positive primary literals only, positive output polarity, internal gates in $\{\wedge, \vee\}$.
+\item $\DM$: arbitrary primary literals, positive gate-output polarity, internal gates in $\{\wedge, \vee\}$.
+\item $\Utwo$: arbitrary primary literals and output polarity, internal gates of the form $(u \oplus a) \wedge (v \oplus b)$ or $(u \oplus a) \vee (v \oplus b)$ with $a,b \in \{0,1\}$ (equivalently $\{\wedge, \vee\}$ with free wire inversions).
+\item $\Btwo$: all $\Utwo$ gates together with $(u \oplus v) \oplus c$ for $c \in \{0,1\}$ (all $16$ binary gates).
+\end{enumerate}
+\end{definition}
+
+We next define the wire counts and the wire-split reuse budget of a circuit.
+
+\begin{definition}[Wire counts, dead-freeness, and reuse budget]\label{def:reuse}
+For a circuit $C$ with $s = s(C)$ gates:
+\begin{enumerate}[label=(\roman*)]
+\item For each variable $v \in V$, let $c_C(v)$ be the number of internal gate-input pins carrying $v$ (in either polarity), plus $1$ if $\mathrm{out}(C)$ is a primary literal of $v$.
+The \emph{primary-input wire count} is $\Win(C) := \sum_{v \in V} c_C(v)$.
+\item For each internal gate $g_k$ ($0 \le k < s$), its \emph{out-degree} $\outdeg_C(g_k)$ is the number of internal gate-input pins fed by $g_k$, plus $1$ if $\mathrm{out}(C)$ references $g_k$.
+\item The circuit $C$ is \emph{dead-free} if $\outdeg_C(g_k) \ge 1$ for every $0 \le k < s$ (vacuously true when $s = 0$).
+\item The \emph{wire-split reuse} of $C$ is
+\[
+R(C) := \sum_{k=0}^{s-1} \max(\outdeg_C(g_k) - 1, 0).
+\]
+\item For a Boolean function $f : \{0,1\}^n \to \{0,1\}$ and an integer $R \ge 0$, the \emph{$R$-reuse complexity} over $\mathcal{B}$ is
+\[
+C_{\mathcal{B}, R}(f) := \min \{ s(C) : C \text{ computes } f \text{ over } \mathcal{B} \text{ and } R(C) \le R \},
+\]
+and the unrestricted complexity is $C_{\mathcal{B}}(f) := C_{\mathcal{B}, \infty}(f)$.
+\end{enumerate}
+\end{definition}
+
+Deleting any dead gate ($\outdeg_C(g_k) = 0$) strictly decreases $s(C)$ without increasing $R(C)$.
+Hence every minimum-size circuit for $C_{\mathcal{B}, R}(f)$ is dead-free.
+Moreover, when $R(C) = 0$ and $C$ is dead-free, every internal gate has $\outdeg_C(g_k) = 1$, so the DAG is a rooted binary tree; by De Morgan's laws, $C_{\DM, 0}(f) = C_{\Utwo, 0}(f) = L(f) - 1$ for every non-constant function $f$.
+
+\begin{remark}[Scope of mechanical verification]\label{rem:lean-scope}
+Our companion Lean~4 library (Lean~4 \texttt{v4.37.0-rc1}, zero external dependencies, zero \texttt{sorry}, verified against only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) mechanically formalizes seven core theorems: dead-free reduction, Theorem~\ref{thm:lifting}(a) (the Euler wire-split identity), the $1$-, $2$-, and $3$-gate restriction drop lemmas, and Theorem~\ref{thm:lifting}(b) (both circuit-level and complexity-level forms of the universal $R$-reuse projection lifting theorem).
+Theorems~\ref{thm:ro-u2}, \ref{thm:gm-sep}, \ref{thm:h6m}, and Proposition~\ref{prop:b2-add} are proved purely combinatorially in Sections~\ref{sec:ro-u2} through~\ref{sec:b2}, and an independent zero-dependency Python script (\texttt{verify.py}) exhaustively verifies the small-scale explicit circuit constructions and lifting tables.
+\end{remark}
+
+\section{Exact Unrestricted \texorpdfstring{$\Utwo$}{U2}-Complexity of Read-Once Trees}\label{sec:ro-u2}
+
+We now establish our exact unrestricted $\Utwo$-circuit size theorem for read-once trees over $\{\MAJ_3, \XOR_2, \AND_2, \OR_2\}$.
+The argument combines a $3$-gate elimination lemma over $\Utwo$ with a structural analysis of the lowest common ancestor of the two inputs to the first gate of an optimal circuit.
+
+Let $\mathcal{T}$ be the class of read-once trees $T$ inductively generated by: (i) leaves $\ell = (v, \sigma) \in V \times \{0,1\}$; (ii) binary nodes $\AND_2(L, R)$, $\OR_2(L, R)$, $\XOR_2(L, R)$ on disjoint variable sets; and (iii) ternary nodes $\MAJ_3(A, B, C)$ on three pairwise disjoint variable sets.
+Write $[T]$ for the Boolean function computed by $T$, and let $m(T)$, $x_\oplus(T)$, and $a(T)$ denote the numbers of $\MAJ_3$, $\XOR_2$, and $\{\AND_2, \OR_2\}$ nodes in $T$, respectively, so that $T$ has $n(T) = 2m(T) + x_\oplus(T) + a(T) + 1$ variables.
+
+Two elementary properties of $\mathcal{T}$ will be used repeatedly.
+First, $\mathcal{T}$ is closed under negation without changing $(m, x_\oplus, a)$: pushing negation down via $\neg(L \wedge R) = \neg L \vee \neg R$, $\neg(L \vee R) = \neg L \wedge \neg R$, $\neg\MAJ_3(A,B,C) = \MAJ_3(\neg A, \neg B, \neg C)$, and $\neg(L \oplus R) = (\neg L) \oplus R$ produces a tree $\neg T \in \mathcal{T}$ with identical node counts.
+Second, every $T \in \mathcal{T}$ is non-constant; consequently, for any internal node $u$ of $T$, there is a partial assignment to $V \setminus \vars(u)$ under which $[T]$ restricts to $[u]$ or $\neg [u]$, obtained along the root-to-$u$ path by setting the sibling of an $\AND_2$ to $1$, of an $\OR_2$ to $0$, of an $\XOR_2$ to $0$, and the two siblings of a $\MAJ_3$ to $(0, 1)$.
+
+Before proving the main theorem of this section, we record two local gate-elimination lemmas for minimum-size $\Utwo$-circuits.
+
+\begin{lemma}[No-reapplication in $\Utwo$]\label{lem:no-reapp}
+In a minimum-size $\Utwo$-circuit $C$, no gate $g_1$ with $\outdeg_C(g_1) = 1$ feeds a gate $g_2$ that also takes one of the inputs of $g_1$ as its other input.
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that $g_1$ has $\outdeg_C(g_1) = 1$ and feeds $g_2$, with both gates taking a common input signal $x$.
+Using free wire inversions in $\Utwo$, we may write $g_1 = (x \oplus a_1) \wedge (w \oplus b_1)$ and $g_2 = (x \oplus a_2) \wedge (g_1 \oplus b_2)$ for some $a_1, a_2, b_1, b_2 \in \{0,1\}$.
+Evaluating the four cases of $(a_1 \oplus a_2, b_2)$ yields:
+\begin{itemize}
+\item if $a_2 = a_1$ and $b_2 = 0$, then $g_2 = (x \oplus a_1) \wedge (w \oplus b_1)$;
+\item if $a_2 = a_1$ and $b_2 = 1$, then $g_2 = (x \oplus a_1) \wedge (w \oplus \bar{b}_1)$;
+\item if $a_2 = \bar{a}_1$ and $b_2 = 0$, then $g_2 \equiv 0$;
+\item if $a_2 = \bar{a}_1$ and $b_2 = 1$, then $g_2 = x \oplus \bar{a}_1$.
+\end{itemize}
+In each case, $g_2$ can be replaced by at most one $\Utwo$-gate (or a constant or unary wire) and $g_1$ deleted since $\outdeg_C(g_1) = 1$, strictly decreasing $s(C)$ and contradicting minimality.
+\end{proof}
+
+\begin{lemma}[Three-gate elimination in $\Utwo$]\label{lem:three-gate}
+Let $C$ be a minimum-size $\Utwo$-circuit computing $f$.
+If a variable $x$ satisfies $c_C(x) \ge 2$ and both restrictions $f|_{x=0}$ and $f|_{x=1}$ are non-constant, then there exists $\varepsilon \in \{0,1\}$ such that $C_{\Utwo}(f|_{x=\varepsilon}) \le s(C) - 3$.
+\end{lemma}
+
+\begin{proof}
+By minimality of $C$, no gate takes $x$ on both inputs, and $C$ has $s(C) \ge 1$ so $\mathrm{out}(C)$ is not a primary literal of $x$; thus $x$ feeds at least $c_C(x)$ distinct internal gates.
+If $c_C(x) \ge 3$, then setting $x := 0$ supplies a constant input to at least three distinct gates, so forward constant and unary propagation eliminates at least three gates and yields $C_{\Utwo}(f|_{x=0}) \le s(C) - 3$.
+
+Assume therefore that $c_C(x) = 2$, and let $g_1, g_2$ be the two distinct gates fed by $x$, with $g_1$ preceding $g_2$ in topological order.
+Choose $\varepsilon \in \{0,1\}$ to be the blocking value of $x$ for $g_1$, so that $g_1|_{x=\varepsilon}$ is constant.
+Since $f|_{x=\varepsilon}$ is non-constant, $g_1$ is not the output gate of $C$, so every outgoing wire from $g_1$ enters an internal gate (and by minimality no gate receives $g_1$ twice).
+If $\outdeg_C(g_1) = 1$, then by Lemma~\ref{lem:no-reapp} the unique gate $h$ fed by $g_1$ cannot be $g_2$; if $\outdeg_C(g_1) \ge 2$, then $g_1$ feeds at least two distinct internal gates, so again some consumer $h$ of $g_1$ satisfies $h \neq g_2$.
+Hence $g_1$, $g_2$, and $h$ are three distinct gates.
+Under the restriction $x := \varepsilon$, forward constant and unary propagation emits $0$ gates for $g_1$, $g_2$, and $h$, and at most $1$ gate for each remaining gate (as free wire inversions absorb polarity flips), giving $C_{\Utwo}(f|_{x=\varepsilon}) \le s(C) - 3$.
+\end{proof}
+
+We can now prove the master theorem for read-once trees over $\Utwo$.
+
+\begin{theorem}\label{thm:ro-u2}
+For every read-once tree $T \in \mathcal{T}$,
+\[
+C_{\Utwo}([T]) = 4\,m(T) + 3\,x_\oplus(T) + a(T).
+\]
+\end{theorem}
+
+\begin{proof}
+For the upper bound, structural induction on $T$ uses $0$ gates for a leaf, $1$ gate for $\AND_2$ or $\OR_2$, $3$ gates for $\XOR_2(L, R) = (L \vee R) \wedge \neg(L \wedge R)$, and $4$ gates for $\MAJ_3(A, B, C) = (A \wedge B) \vee (C \wedge (A \vee B))$.
+This gives $C_{\Utwo}([T]) \le 4m(T) + 3x_\oplus(T) + a(T)$.
+
+We prove the matching lower bound by induction on the variable count $n(T) = 2m(T) + x_\oplus(T) + a(T) + 1$.
+When $n(T) = 1$, we have $m(T) = x_\oplus(T) = a(T) = 0$ and the bound $C_{\Utwo}([T]) \ge 0$ is trivial.
+Now suppose $n(T) \ge 2$ and let $C$ be a minimum-size $\Utwo$-circuit computing $[T]$.
+Since $[T]$ depends essentially on $n(T) \ge 2$ variables, we have $s(C) \ge 1$.
+Consider the topologically first gate $g_0$ of $C$; its inputs are two primary variables $x, y \in V$, with $x \neq y$ by minimality.
+We divide the argument into two exhaustive cases according to whether both $x$ and $y$ have primary wire count $1$.
+
+\begin{itemize}
+\item \emph{Case 1: $c_C(x) = c_C(y) = 1$.}
+In this case $[T]$ depends on $(x, y)$ solely through the single $\Utwo$-gate $g_0(x, y) = (x \oplus \alpha) \wedge (y \oplus \beta)$ (up to output negation).
+Consequently, among the four cofactors of $[T]$ on $V \setminus \{x, y\}$, three are identically equal and distinct from the fourth (a $3$-versus-$1$ partition).
+Let $v := \LCA_T(x, y)$, with distinct children $c_1$ containing $x$ and $c_2$ containing $y$.
+We determine the structure of $T$ between $v$ and the leaves of $x$ and $y$.
+\begin{enumerate}[label=(\alph*)]
+\item The node $v$ cannot be $\XOR_2$: propagating $[v]$ to the root, $x \oplus \sigma_x$ to $c_1$, and $y \oplus \sigma_y$ to $c_2$ restricts $[T]$ to $x \oplus y \oplus \sigma$, whose four values split $2$-versus-$2$, contradicting the $3$-versus-$1$ partition of $g_0$.
+\item The node $v$ cannot be $\MAJ_3$: propagating as above and setting the third child $c_3$ of $v$ to $0$ and $1$ yields $(x \oplus \sigma_x) \wedge (y \oplus \sigma_y)$ and $(x \oplus \sigma_x) \vee (y \oplus \sigma_y)$, which exhibit three pairwise distinct cofactors of $(x, y)$ and cannot factor through the $1$-bit output of $g_0$.
+\item Thus $v \in \{\AND_2, \OR_2\}$; by duality we assume $v = \AND_2$.
+Suppose that some internal node strictly on the path from $v$ to $x$ is not an $\AND_2$-node, and let $u_r \in \{\OR_2, \MAJ_3, \XOR_2\}$ be the highest such node (closest to $v$).
+Propagating $[v]$ to the root, setting all $\AND_2$-siblings strictly between $v$ and $u_r$ to $1$, propagating $y \oplus \sigma_y$ to $c_2$, and propagating $x \oplus \sigma_x$ to the child $u_{r+1}$ of $u_r$ containing $x$, we obtain the restriction $[u_r] \wedge (y \oplus \sigma_y)$.
+Varying the remaining child or children $B$ of $u_r$ yields two functions of $(x, y)$:
+for $u_r = \OR_2(u_{r+1}, B)$, $B \in \{0, 1\}$ yields $(x \oplus \sigma_x) \wedge (y \oplus \sigma_y)$ and $y \oplus \sigma_y$, taking three distinct output pairs $(1,1), (0,1), (0,0)$ on $(x,y)$;
+for $u_r = \MAJ_3(u_{r+1}, B_1, B_2)$, $(B_1, B_2) \in \{(0,1), (1,1)\}$ yields the same three pairs;
+for $u_r = \XOR_2(u_{r+1}, B)$, $B \in \{0, 1\}$ yields $(x \oplus \sigma_x) \wedge (y \oplus \sigma_y)$ and $\neg(x \oplus \sigma_x) \wedge (y \oplus \sigma_y)$, taking three distinct pairs $(1,0), (0,1), (0,0)$.
+Each case contradicts the $2$-value range of $g_0(x, y)$.
+By symmetry, every internal node strictly between $v$ and $y$ is also an $\AND_2$-node.
+\end{enumerate}
+Hence the leaves $\ell_x, \ell_y$ lie in a maximal connected $\AND_2$-cluster rooted at $v$, computing $\ell_x \wedge \ell_y \wedge \bigwedge_{i=3}^k S_i$.
+The $3$-versus-$1$ cofactor partition uniquely identifies $g_0(x, y) \in \{\ell_x \wedge \ell_y, \neg(\ell_x \wedge \ell_y)\}$.
+Replacing $g_0$ in $C$ by a fresh primary variable $t$ (absorbing any negation into downstream $\Utwo$-gates or the output polarity) produces a $\Utwo$-circuit $C'$ of size $s(C) - 1$ computing the read-once tree $T' \in \mathcal{T}$ obtained by replacing $\ell_x \wedge \ell_y$ in the cluster with the positive leaf $t$.
+Since $(m(T'), x_\oplus(T'), a(T')) = (m(T), x_\oplus(T), a(T) - 1)$, the induction hypothesis gives $s(C) - 1 \ge 4m(T) + 3x_\oplus(T) + a(T) - 1$, and therefore $s(C) \ge 4m(T) + 3x_\oplus(T) + a(T)$.
+
+\item \emph{Case 2: $c_C(x) \ge 2$ (or symmetrically $c_C(y) \ge 2$).}
+Let $p$ be the parent of the leaf $\ell_x = (x, \sigma)$ in $T$.
+We consider the three possible gate types of $p$:
+\begin{enumerate}[label=(\alph*)]
+\item If $p = \MAJ_3(\ell_x, B, C)$, then for both $\varepsilon \in \{0, 1\}$ the restricted tree $T|_{x=\varepsilon} \in \mathcal{T}$ replaces $p$ by $B \wedge C$ or $B \vee C$, which is non-constant with parameters $(m-1, x_\oplus, a+1)$ (target drops by $3$).
+By Lemma~\ref{lem:three-gate} and the induction hypothesis, $s(C) \ge 3 + (4m + 3x_\oplus + a - 3) = 4m + 3x_\oplus + a$.
+\item If $p = \XOR_2(\ell_x, B)$, then for both $\varepsilon \in \{0, 1\}$ the restricted tree $T|_{x=\varepsilon}$ replaces $p$ by $B$ or $\neg B$, which lies in $\mathcal{T}$ by negation closure and is non-constant with parameters $(m, x_\oplus - 1, a)$ (target drops by $3$).
+By Lemma~\ref{lem:three-gate} and the induction hypothesis, $s(C) \ge 4m + 3x_\oplus + a$.
+\item If $p = \AND_2(\ell_x, B)$ or $p = \OR_2(\ell_x, B)$, we choose $\varepsilon \in \{0,1\}$ so that $\ell_x(\varepsilon)$ is the neutral element of $p$ ($1$ for $\AND_2$, $0$ for $\OR_2$).
+Then $T|_{x=\varepsilon} \in \mathcal{T}$ replaces $p$ by $B$, with parameters $(m, x_\oplus, a - 1)$ (target drops by $1$).
+In $C$, all $c_C(x) \ge 2$ distinct gates fed by $x$ receive a constant input and are eliminated, so the induction hypothesis gives $s(C) \ge 2 + (4m + 3x_\oplus + a - 1) > 4m + 3x_\oplus + a$. \qedhere
+\end{enumerate}
+\end{itemize}
+\end{proof}
+
+Theorem~\ref{thm:ro-u2} yields exact unrestricted complexities for several canonical infinite families with zero lower-order error terms.
+
+\begin{corollary}\label{cor:ro-families}
+For every integer $h \ge 1$ and every $n \ge 1$:
+\begin{enumerate}[label=(\arabic*)]
+\item $C_{\Bm}(\MAJ_3^{\diamond h}) = C_{\DM}(\MAJ_3^{\diamond h}) = C_{\Utwo}(\MAJ_3^{\diamond h}) = 2(3^h - 1)$.
+\item $C_{\DM}(\MAJ_3^{\diamond h} \diamond \XOR_2) = C_{\Utwo}(\MAJ_3^{\diamond h} \diamond \XOR_2) = 5 \cdot 3^h - 2$.
+\item $C_{\Utwo}(\MAJ_3^{\diamond h} \diamond \IP_4) = 7 \cdot 3^h - 2$ and $C_{\Utwo}(\XOR_2 \diamond \MAJ_3^{\diamond h}) = 4 \cdot 3^h - 1$.
+\item $C_{\Utwo}(\XOR_n) = 3(n - 1)$ \cite{Redkin1973,Schnorr1974}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Each equality over $\Utwo$ follows immediately from Theorem~\ref{thm:ro-u2} by substituting the node counts $(m, x_\oplus, a)$: respectively $((3^h-1)/2, 0, 0)$, $((3^h-1)/2, 3^h, 0)$, $((3^h-1)/2, 3^h, 2\cdot 3^h)$, $(3^h-1, 1, 0)$, and $(0, n-1, 0)$.
+For (1), $\MAJ_3^{\diamond h}$ is monotone and the inductive upper bound uses only monotone gates, giving $C_{\Bm} \le 2(3^h-1)$.
+For (2), because $\MAJ_3^{\diamond h}$ is monotone, each bottom $\XOR_2$ is required only in positive polarity, so the $3$-gate $\DM$-realization of $\XOR_2$ gives $C_{\DM} \le 5 \cdot 3^h - 2$.
+\end{proof}
+
+\section{Euler Wire-Split Identity and Universal \texorpdfstring{$R$}{R}-Reuse Lifting}\label{sec:lifting}
+
+We now turn from unrestricted circuits ($R = \infty$) to the entire wire-split reuse spectrum $R \in \{0, 1, 2, \dots\}$.
+In this section we prove the Euler wire-split identity and the universal $R$-reuse projection lifting theorem, which together transfer reuse-bounded lower bounds from a base function $f$ to any block composition $f \diamond g$.
+Both parts of Theorem~\ref{thm:lifting} are mechanically verified in our Lean~4 library.
+
+\begin{theorem}\label{thm:lifting}
+Let $\mathcal{B} \in \{\Bm, \DM, \Utwo, \Btwo\}$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Euler wire-split identity.)} For every dead-free circuit $C$ over $\mathcal{B}$ of size $s(C) \ge 0$,
+\[
+s(C) + 1 = \Win(C) + R(C).
+\]
+\item \emph{(Universal $R$-reuse projection lifting.)} Suppose $\mathcal{B} \in \{\DM, \Utwo, \Btwo\}$, or $\mathcal{B} = \Bm$ with $g$ monotone.
+If $f : \{0,1\}^n \to \{0,1\}$ is non-constant, $g : \{0,1\}^m \to \{0,1\}$ ($m \ge 1$) depends essentially on all $m$ variables, and $R \ge 0$ is an integer, then
+\[
+C_{\mathcal{B}, R}(f \diamond g) \ge \min_{0 \le r \le R} \Bigl( m \cdot C_{\mathcal{B}, r}(f) - (m - 1)(r - 1) \Bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove parts (a) and (b) in order.
+
+\medskip\noindent\textbf{(a)}
+A circuit $C$ of size $s = s(C)$ has $2s$ internal gate-input pins and $1$ external output wire, giving $2s + 1$ signal sinks in total.
+Each sink is connected either to a primary-input literal or to an internal gate output $g_k$ ($0 \le k < s$).
+Double-counting therefore yields the wire balance identity
+\[
+\sum_{k=0}^{s-1} \outdeg_C(g_k) + \Win(C) = 2s + 1.
+\]
+Since $C$ is dead-free, every $0 \le k < s$ satisfies $\outdeg_C(g_k) \ge 1$, so $\sum_{k=0}^{s-1} \outdeg_C(g_k) = s + \sum_{k=0}^{s-1} (\outdeg_C(g_k) - 1) = s + R(C)$.
+Substituting this into the wire balance identity gives $s + R(C) + \Win(C) = 2s + 1$, and rearranging yields $s(C) + 1 = \Win(C) + R(C)$.
+When $s = 0$, the output wire is a primary literal, so $\Win(C) = 1$, $R(C) = 0$, and the identity holds as $0 + 1 = 1 + 0$.
+
+\medskip\noindent\textbf{(b)}
+Let $C$ be a dead-free $\mathcal{B}$-circuit computing $f \diamond g$ with size $s = s(C)$ and reuse $r = R(C) \le R$.
+By part~(a), $\Win(C) = s + 1 - r$.
+In each block $i \in \{1, \dots, n\}$, choose a variable $x_{i, j_i}$ minimizing $c_C(x_{i, j_i})$, and set $U := \{x_{1, j_1}, \dots, x_{n, j_n}\}$.
+By averaging over each block of size $m$,
+\[
+W_U(C) := \sum_{i=1}^n c_C(x_{i, j_i}) \le \frac{1}{m} \Win(C) = \frac{s + 1 - r}{m}.
+\]
+Because $g$ depends essentially on all $m$ variables, for each $i$ there exists a partial assignment $\rho_i$ to the $m - 1$ variables of block $i$ outside $\{x_{i, j_i}\}$ such that $g|_{\rho_i}(x_{i, j_i}) = x_{i, j_i} \oplus \sigma_i$ (with $\sigma_i = 0$ if $g$ is monotone).
+Let $\rho := \bigcup_{i=1}^n \rho_i$.
+Then $(f \diamond g)|_\rho = f^\sigma$ differs from $f$ only by input polarities, so $C_{\mathcal{B}, r'}(f^\sigma) = C_{\mathcal{B}, r'}(f)$ for every $r' \ge 0$ (as $\sigma = 0$ in the monotone case).
+
+We substitute $\rho$ into $C$, replacing all primary literals outside $U$ by constants in $\{0,1\}$, and iteratively simplify the resulting DAG until no dead gates, no constant-input gates, and no duplicate-input gates remain.
+For any intermediate DAG $D$, let $W_U(D)$ count all primary wires carrying variables in $U$ (including $+1$ if the output wire is a literal in $U$), and define the \emph{wire-reuse potential}
+\[
+\Phi(D) := W_U(D) + R(D), \qquad R(D) := \sum_{g \in G(D)} \max(\outdeg_D(g) - 1, 0).
+\]
+Initially $\Phi(D_0) = W_U(C) + r \le (s + 1 - r)/m + r$.
+We verify that each of the four simplification moves satisfies $\Delta R \le 0$ and $\Delta \Phi \le 0$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Dead-gate deletion ($\outdeg(g) = 0$):} removing $g$ and its two incoming wires gives $\Delta W_U \le 0$, $\Delta R \le 0$, and $\Delta \Phi \le 0$.
+\item \emph{Constant-gate collapse ($g \equiv c$):} replacing $g$ by $c$ at its consumers and removing $g$ with its two incoming wires gives $\Delta W_U \le 0$, $\Delta R \le 0$, and $\Delta \Phi \le 0$.
+\item \emph{Unary-gate bypass ($g \equiv u$ or $\neg u$ with $\outdeg(g) \ge 1$, from one constant input and wire $u$):} in $\Bm$ and $\DM$, internal gates are $\wedge, \vee$ so a constant input never produces $\neg u$; in $\Utwo$ and $\Btwo$, any negation is absorbed into downstream gates or the output polarity.
+Redirecting the $\outdeg(g)$ outgoing wires of $g$ to $u$ and deleting $g$ with the wire $(u \to g)$ yields:
+if $u \in U$, then $\Delta W_U = \outdeg(g) - 1$ and $\Delta R = -(\outdeg(g) - 1) \le 0$, so $\Delta \Phi = 0$;
+if $u \in G(D)$, then $\outdeg(u) \ge 1$ changes to $\outdeg(u) - 1 + \outdeg(g) \ge 1$, so the increase $+(\outdeg(g) - 1)$ at $u$ cancels the removal $-(\outdeg(g) - 1)$ at $g$, giving $\Delta W_U = 0$, $\Delta R = 0$, and $\Delta \Phi = 0$.
+\item \emph{Duplicate-input collapse ($g(u, u) \equiv u$ or $\neg u$, $\outdeg(g) \ge 1$):} deleting both incoming wires from $u$ and redirecting $\outdeg(g)$ wires to $u$ yields $\Delta W_U = \outdeg(g) - 2$, $\Delta R = -(\outdeg(g) - 1) \le 0$, and $\Delta \Phi = -1$ if $u \in U$; if $u \in G(D)$, then $\outdeg(u) \ge 2$ becomes $\outdeg(u) - 2 + \outdeg(g) \ge 1$, giving $\Delta R = (\outdeg(g) - 2) - (\outdeg(g) - 1) = -1$ and $\Delta \Phi = -1$.
+\end{enumerate}
+
+At termination, we obtain a dead-free $\mathcal{B}$-circuit $C'$ computing $f^\sigma$ with $r' := R(C') \le r \le R$.
+Applying part~(a) to $C'$ gives
+\begin{align*}
+C_{\mathcal{B}, r}(f) + 1
+  &\le C_{\mathcal{B}, r'}(f) + 1
+   \le s(C') + 1 \\
+  &= W_U(C') + R(C')
+   = \Phi(C')
+   \le \Phi(D_0)
+   \le \frac{s + 1 - r}{m} + r.
+\end{align*}
+Multiplying by $m$ and rearranging yields $s \ge m \cdot C_{\mathcal{B}, r}(f) - (m - 1)(r - 1)$.
+Taking the minimum over $0 \le r \le R$ completes the proof.
+\end{proof}
+
+At $R = 0$, Theorem~\ref{thm:lifting}(b) recovers the classical formula-size multiplicativity $L(f \diamond g) \ge m L(f)$; at $R = 1$, it gives exact multiplicativity $C_{\mathcal{B}, 1}(f \diamond g) \ge m \cdot C_{\mathcal{B}, 1}(f)$ whenever $C_{\mathcal{B}, 1}(f) \le C_{\mathcal{B}, 0}(f)$.
+
+\section{Sharp Factor-\texorpdfstring{$2$}{2} Separation Between \texorpdfstring{$\DM$}{DM0} and \texorpdfstring{$\Utwo$}{U2}}\label{sec:gm-sep}
+
+In this section we compare $\DM$ (negations restricted to primary inputs) with $\Utwo$ (free wire inversions) across the entire reuse spectrum.
+By dual-rail simulation, every Boolean function satisfies $C_{\DM}(f) \le 2\,C_{\Utwo}(f)$ \cite{Wegener1987,Jukna2012}.
+We show that the family $G_{m_1, m_2} := h_{m_1}(X) \oplus h_{m_2}(Y)$ asymptotically attains this ceiling with zero lower-order error, while exhibiting completely different reuse behavior in the two bases.
+
+\begin{theorem}\label{thm:gm-sep}
+Let $h_{m_1}(X)$ and $h_{m_2}(Y)$ be read-once De Morgan formulas on disjoint variable sets $X$ and $Y$ with $|X| = m_1 \ge 1$ and $|Y| = m_2 \ge 1$, and define $G_{m_1, m_2}(X, Y) := h_{m_1}(X) \oplus h_{m_2}(Y)$.
+\begin{enumerate}[label=(\arabic*)]
+\item For every $R \in \{0, 1, 2, \dots, \infty\}$, internal fan-out provides zero savings over $\DM$:
+\[
+C_{\DM, R}(G_{m_1, m_2}) = C_{\DM}(G_{m_1, m_2}) = 2(m_1 + m_2) - 1.
+\]
+\item For every $R \in \{0, 1, 2, \dots, \infty\}$, the exact $\Utwo$ reuse spectrum is
+\[
+C_{\Utwo, R}(G_{m_1, m_2}) = \begin{cases}
+2(m_1 + m_2) - 1, & R = 0, \\
+m_1 + m_2 + \min(m_1, m_2), & R = 1, \\
+m_1 + m_2 + 1, & R \ge 2.
+\end{cases}
+\]
+\end{enumerate}
+In particular, for $G_m := G_{m, m}$, we have $C_{\DM}(G_m) / C_{\Utwo}(G_m) = (4m - 1)/(2m + 1) \to 2$ as $m \to \infty$.
+\end{theorem}
+
+\begin{proof}
+We establish parts (1) and (2) in order.
+
+\medskip\noindent\textbf{(1)}
+Every variable $v \in X \cup Y$ is binetic in $G_{m_1, m_2}$, because setting the opposite block to $0$ or $1$ yields a strictly increasing or strictly decreasing restriction in $v$.
+Since every internal gate of a $\DM$-circuit is monotone ($\wedge$ or $\vee$), both positive and negated primary literals of $v$ must appear, so $c_C(v) \ge 2$ for every $v \in X \cup Y$ and thus $\Win(C) \ge 2(m_1 + m_2)$.
+For any dead-free $\DM$-circuit $C$ computing $G_{m_1, m_2}$, Theorem~\ref{thm:lifting}(a) gives
+\[
+s(C) = \Win(C) + R(C) - 1 \ge 2(m_1 + m_2) - 1 + R(C) \ge 2(m_1 + m_2) - 1.
+\]
+The tree formula $(h_{m_1}(X) \vee h_{m_2}(Y)) \wedge (\neg h_{m_1}(X) \vee \neg h_{m_2}(Y))$ realizes this bound with $2(m_1 + m_2) - 1$ gates at $R = 0$.
+
+\medskip\noindent\textbf{(2)}
+At $R = 0$, every variable is binetic, so $L(G_{m_1, m_2}) \ge 2(m_1 + m_2)$ and hence $C_{\Utwo, 0}(G_{m_1, m_2}) = 2(m_1 + m_2) - 1$.
+For $R \ge 2$, Theorem~\ref{thm:ro-u2} (with $m = 0$, $x_\oplus = 1$, and $a = (m_1 - 1) + (m_2 - 1)$) gives $C_{\Utwo}(G_{m_1, m_2}) = m_1 + m_2 + 1$, which is achieved at $R = 2$ by sharing both $h_{m_1}(X)$ and $h_{m_2}(Y)$ across the $3$-gate $\Utwo$-realization of $\XOR_2$.
+
+It remains to determine $C_{\Utwo, 1}(G_{m_1, m_2})$.
+For the upper bound, sharing the larger of $h_{m_1}(X)$ and $h_{m_2}(Y)$ once in the $R = 0$ tree formula saves $\max(m_1, m_2) - 1$ gates, giving $m_1 + m_2 + \min(m_1, m_2)$ gates at $R = 1$.
+For the lower bound, let $C$ be a dead-free $\Utwo$-circuit computing $G_{m_1, m_2}$ with $R(C) \le 1$.
+If $R(C) = 0$, then $s(C) = 2(m_1 + m_2) - 1 \ge m_1 + m_2 + \min(m_1, m_2)$.
+Assume therefore that $R(C) = 1$.
+Then $C$ has a unique branching gate $g^*$ with $\outdeg_C(g^*) = 2$, so $C$ decomposes uniquely into two De Morgan trees $(T_0, T_{\mathrm{out}})$ where $T_0$ computes the shared signal $t = [g^*]$, $T_{\mathrm{out}}$ contains exactly two $t$-leaves, and Theorem~\ref{thm:lifting}(a) gives $s(C) = \Win(C) = \sum_{v} c_C(v)$.
+
+Let $S_1 := \{v \in X \cup Y : c_C(v) = 1\}$.
+Every $v \in S_1$ satisfies $c_{T_0}(v) = 1$ and $c_{T_{\mathrm{out}}}(v) = 0$: otherwise $v$ would still occur only once in the unrolled De Morgan tree formula $T_{\mathrm{out}}[t := T_0]$, contradicting that $v$ is binetic.
+We claim that $S_1$ cannot intersect both $X$ and $Y$.
+Indeed, if $x^* \in S_1 \cap X$ and $y^* \in S_1 \cap Y$, then restricting $X \setminus \{x^*\}$ so that $h_{m_1}(X) = x^* \oplus \sigma_x$ and $Y \setminus \{y^*\}$ so that $h_{m_2}(Y) = y^* \oplus \sigma_y$ reduces $G_{m_1, m_2}$ to $x^* \oplus y^* \oplus \sigma$.
+Under this restriction, $C$ depends on $(x^*, y^*)$ solely through the restricted tree $T_0$, which is read-once in $\{x^*, y^*\}$ and therefore computes a $3$-versus-$1$ AND/OR function rather than $x^* \oplus y^* \oplus \sigma$, a contradiction.
+Consequently, either $S_1 \subseteq X$ (so $c_C(y) \ge 2$ for all $y \in Y$ and $\Win(C) \ge m_1 + 2m_2$) or $S_1 \subseteq Y$ (giving $\Win(C) \ge 2m_1 + m_2$).
+In both cases, $s(C) = \Win(C) \ge m_1 + m_2 + \min(m_1, m_2)$.
+\end{proof}
+
+\section{Cherry-Triangle Rigidity and Two-Phase Reuse Spectra}\label{sec:h6m}
+
+We now show that reuse spectra over $\Utwo$ can exhibit multiple linear phases with distinct slopes, whereas over $\DM$ the secondary phase can collapse entirely.
+The base step is an exact $R = 1$ lower bound for $M_\oplus := \MAJ_3 \diamond \XOR_2 = \MAJ_3(x_1 \oplus x_2, y_1 \oplus y_2, z_1 \oplus z_2)$.
+
+Throughout this section, for an $R = 1$ dead-free $\Utwo$-circuit $C = (T_0, T_{\mathrm{out}})$ with shared signal $t = [T_0]$, we write $|T_0|$ for the leaf count of $T_0$ and $P_{\mathrm{out}}$ for the number of primary-input leaves of $T_{\mathrm{out}}$, so that $s(C) = \Win(C) = |T_0| + P_{\mathrm{out}}$.
+We recall two classical De Morgan formula facts: (i) $L(M_\oplus) = 20$, $L(M_5) = 14$, $L(Q_\tau) = L(P_\star) = 8$, and $L(\MAJ_3) = L(z \star (a \oplus b)) = 5$, where $Q_\tau(a, b, y, z) := \MAJ_3(a, b \oplus \tau, y \oplus z)$ and $P_\star(a, b, y, z) := (a \oplus b) \star (y \oplus z)$ ($\tau \in \{0,1\}$, $\star \in \{\wedge, \vee\}$); and (ii) \emph{Subbotovskaya's sibling-disjointness lemma} \cite{Subbotovskaya1961}: in a minimum-size De Morgan formula (and hence in each tree $T_0, T_{\mathrm{out}}$ of a minimum-size $R = 1$ $\Utwo$-circuit), no variable appears in both child subtrees of a binary gate, so distinct leaves of a variable $v$ absorbed by $v := \varepsilon$ have pairwise disjoint sibling subtrees.
+
+We first establish a $4$-variable exclusion lemma needed at the bottom of the restriction chain.
+
+\begin{lemma}[Degree-$1$ XOR exclusion]\label{lem:deg1-xor}
+Let $f(a, b, y, z)$ be either $Q_\tau(a, b, y, z)$ or $P_\star(a, b, y, z)$.
+No dead-free $\Utwo$-circuit $C = (T_0, T_{\mathrm{out}})$ with $R(C) = 1$ and $s(C) = 7$ computing $f$ satisfies $c_C(y) \le 1$.
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that such a circuit $C$ exists; since $y$ is essential, $c_C(y) = 1$.
+Because $y$ is binetic in $f$, we have $c_{T_0}(y) = 1$ and $c_{T_{\mathrm{out}}}(y) = 0$.
+The same $S_1$-incompatibility argument as in Theorem~\ref{thm:gm-sep}(2) shows that $c_C(w) \ge 2$ for every $w \in \{a, b, z\}$: for $w = z$, fixing $(a, b)$ so that $f = y \oplus z$ would leave $T_0$ read-once on $\{y, z\}$; for $w \in \{a, b\}$, the pair $(y, w)$ induces at least three distinct cofactors of the remaining variables, which cannot factor through the single bit $t = [T_0]$.
+Since $\Win(C) = s(C) = 7$, the primary wire counts are $(c_C(a), c_C(b), c_C(z), c_C(y)) = (2, 2, 2, 1)$.
+
+Decompose the De Morgan tree $T_0$ along the unique path from the $y$-leaf to the root: the side subtrees attached at $\wedge$-gates form a conjunction $\alpha(a, b, z)$ and those attached at $\vee$-gates form a disjunction $\beta(a, b, z)$, with $|T_0| = 1 + |\alpha| + |\beta|$.
+Let $D$ be the set of four assignments to $(a, b, z)$ on which $f$ reduces to $y \oplus z$ or $\neg(y \oplus z)$ (for $Q_0$ and $P_\wedge$, this is $a \neq b$ with $z \in \{0,1\}$; the remaining cases are dual).
+On every assignment in $D$, $f$ depends on $y$, so $T_0$ must depend on $y$; hence $\alpha \equiv 1$ and $\beta \equiv 0$ on $D$.
+Since every single literal over $\{a, b, z\}$ takes both values $0$ and $1$ on $D$, neither $\alpha$ nor $\beta$ can have leaf count $1$: each nonempty side has size at least $2$.
+As $|T_0| \ge 2$, at least one side is nonempty, leaving three exhaustive subcases:
+\begin{itemize}
+\item \emph{Subcase 1: $\beta$ is empty and $|\alpha| \ge 2$.}
+Then $|T_0| \ge 3$ and $P_{\mathrm{out}} = 7 - |T_0| \le 4$.
+Setting $y$ to its absorbing value for $\wedge$ reduces $T_0$ to $0$, so $T_{\mathrm{out}}|_{t=0}$ is a tree formula of size at most $4$ computing $f|_{y=\varepsilon}$ (which is $\MAJ_3$ or $z \star (a \oplus b)$, both requiring $L = 5$), a contradiction.
+\item \emph{Subcase 2: $\alpha$ is empty and $|\beta| \ge 2$.}
+By duality, setting $y$ to its absorbing value for $\vee$ reduces $T_0$ to $1$ and again yields a tree formula of size at most $4$ for a function with $L = 5$, a contradiction.
+\item \emph{Subcase 3: $|\alpha| \ge 2$ and $|\beta| \ge 2$.}
+Then $|T_0| \ge 5$ and $P_{\mathrm{out}} = 7 - |T_0| \le 2$.
+Since there are three variables $\{a, b, z\}$ and at most two primary leaves in $T_{\mathrm{out}}$, some $w \in \{a, b, z\}$ satisfies $c_{T_{\mathrm{out}}}(w) = 0$, so $f$ depends on $(y, w)$ solely through $t = [T_0]$.
+If $w = z$, fixing $(a, b)$ so that $f = y \oplus z$ requires $T_0$ (with $c_{T_0}(y) = 1$) to compute $y \oplus z$ or $\neg(y \oplus z)$, impossible since $y$ is binetic in $y \oplus z$.
+If $w \in \{a, b\}$, then $(y, w)$ induces at least three distinct cofactors of the remaining variables, contradicting the $1$-bit range of $t$. \qedhere
+\end{itemize}
+\end{proof}
+
+We now prove the main theorem of this section: the exact $R = 1$ rigidity of $\MAJ_3 \diamond \XOR_2$ and the resulting two-phase spectrum of $H_{6m} := (\MAJ_3 \diamond \XOR_2) \diamond h_m$.
+
+\begin{theorem}\label{thm:h6m}
+Let $M_\oplus := \MAJ_3 \diamond \XOR_2$ and $H_{6m} := M_\oplus \diamond h_m$ for an arbitrary read-once De Morgan function $h_m$ on $m \ge 1$ variables.
+\begin{enumerate}[label=(\alph*)]
+\item Over both $\Utwo$ and $\DM$, $C_{\Utwo, 1}(M_\oplus) = C_{\DM, 1}(M_\oplus) = 16$.
+\item For every integer $R \ge 0$, the exact reuse spectra of $H_{6m}$ over $\Utwo$ and $\DM$ are
+\begin{align*}
+C_{\Utwo, R}(H_{6m}) &= \begin{cases}
+20m - 1, & R = 0, \\
+16m, & R = 1, \\
+(14 - R)m + (R - 1), & 2 \le R \le 8, \\
+6m + 7, & R \ge 8,
+\end{cases} \\
+C_{\DM, R}(H_{6m}) &= \begin{cases}
+20m - 1, & R = 0, \\
+16m, & R = 1, \\
+12m + 1, & R \ge 2.
+\end{cases}
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove part~(a) in three steps and then deduce part~(b).
+
+\medskip\noindent\textbf{(a)}
+Sharing one inner $\XOR_2$ ($3$ gates, $4$ leaves) in the $5$-leaf $\MAJ_3$ formula gives a $\DM$-circuit of size $16$ with $R = 1$, establishing the upper bound.
+
+For the lower bound, suppose for contradiction that a minimum-size dead-free $\Utwo$-circuit $C$ computing $M_\oplus$ satisfies $R(C) \le 1$ and $s(C) \le 15$.
+Since $L(M_\oplus) - 1 = 19 > 15$, we have $R(C) = 1$, so $C = (T_0, T_{\mathrm{out}})$ with $s(C) = |T_0| + P_{\mathrm{out}} \le 15$.
+By Theorem~\ref{thm:ro-u2}, $s(C) \ge C_{\Utwo}(M_\oplus) = 13$.
+Unrolling the shared gate $t$ gives a De Morgan formula of leaf count $s(C) + |T_0| \ge L(M_\oplus) = 20$, so $|T_0| \ge 5$ and $P_{\mathrm{out}} \le 10$.
+By minimality of $C$, Subbotovskaya's sibling-disjointness lemma holds in $T_0$ and in $T_{\mathrm{out}}$.
+
+\medskip\noindent\emph{Step 1: Restriction dichotomy on $C$.}
+Pick any variable $v$ with $d := c_C(v) \ge 2$, and let $\varepsilon_v \in \{0,1\}$ be its majority absorbing value across $T_0$ and $T_{\mathrm{out}}$, absorbing $k \ge \lceil d/2 \rceil$ leaves of $v$ together with their sibling subtrees.
+Note that $M_\oplus|_{v=\varepsilon_v}$ is isomorphic to $M_5$, which satisfies $L(M_5) = 14$ and $C_{\Utwo}(M_5) = 10$ (Theorem~\ref{thm:ro-u2}).
+Under $v := \varepsilon_v$, three collapse cases can occur, each leading to a contradiction:
+\begin{itemize}
+\item \emph{Collapse A ($T_0|_{v=\varepsilon_v}$ is constant):} $T_{\mathrm{out}}$ simplifies to a tree formula for $M_5$ of size at most $P_{\mathrm{out}} \le 10 < 14$.
+\item \emph{Collapse B ($T_0|_{v=\varepsilon_v}$ is a single literal):} substituting that literal into the at most two $t$-leaves gives a tree formula for $M_5$ of size at most $P_{\mathrm{out}} + 2 \le 12 < 14$.
+\item \emph{Collapse C ($|T_0|_{v=\varepsilon_v}| \ge 2$ and at least one $t$-leaf is absorbed in $T_{\mathrm{out}}$):} if both $t$-leaves are absorbed, the size is at most $P_{\mathrm{out}} \le 10 < 14$; if one $t$-leaf survives, unrolling it gives a tree formula for $M_5$ of size at most $s(C) + 1 - d - k \le 16 - 2 - 1 = 13 < 14$.
+\end{itemize}
+Therefore no collapse occurs for any variable $v$ with $d \ge 2$, and $C' := C|_{v=\varepsilon_v}$ is a valid $R = 1$ $\Utwo$-circuit for $M_5$ satisfying
+\[
+10 \le s(C') \le s(C) - d - \sum_{p \in A_v(\varepsilon_v)} |S(p)| \le s(C) - d - k,
+\]
+where $A_v(\varepsilon_v)$ is the set of $k$ absorbed $v$-leaves and $S(p)$ is the sibling subtree of $p$.
+Since $\sum_{v} c_C(v) = s(C) \ge 13$ over six variables, some variable has $d \ge 3$ and hence $k \ge 2$.
+Consequently, $s(C) \ge 10 + 3 + 2 = 15$, so $s(C) = 15$, and every variable satisfies $c_C(v) \le 3$ (since $d \ge 4$ would give $k \ge 2$ and $s(C') \le 15 - 4 - 2 = 9 < 10$).
+Moreover, for every variable $v$ with $c_C(v) = 3$, we have $k = 2$, both absorbed $v$-leaves lie in \emph{cherry gates} ($|S(p)| = 1$ with a primary-literal sibling), and $s(C') = 10$.
+
+\medskip\noindent\emph{Step 2: Exact degree rigidity of $10$-gate $R = 1$ circuits for $M_5$.}
+Let $C' = (T_0', T_{\mathrm{out}}')$ be any $10$-gate $R = 1$ $\Utwo$-circuit computing $M_5(a, u \oplus v', y \oplus z)$.
+Because $C_{\Utwo}(M_5) = 10$ by Theorem~\ref{thm:ro-u2}, the circuit $C'$ is automatically globally minimum-size among all $\Utwo$-circuits (and in particular among all $R \le 1$ circuits); hence Subbotovskaya's sibling-disjointness lemma applies to both $T_0'$ and $T_{\mathrm{out}}'$.
+Unrolling gives $|T_0'| \ge L(M_5) - 10 = 4$ and $P_{\mathrm{out}}' \le 6$.
+
+Suppose some variable $w$ of $M_5$ has $d' := c_{C'}(w) \ge 3$, with majority absorbing count $k' \ge 2$ at $\varepsilon_w$.
+Restricting $w := \varepsilon_w$ produces $Q_\tau$ (if $w \neq a$) or $P_\star$ (if $w = a$), both satisfying $L = 8$ and $C_{\Utwo} = 7$ (Theorem~\ref{thm:ro-u2}).
+We check all four outcomes:
+\begin{itemize}
+\item \emph{Collapse A:} a tree formula of size at most $P_{\mathrm{out}}' \le 6 < 8$.
+\item \emph{Collapse B:} if $c_{T_{\mathrm{out}}'}(w) \ge 1$, the substituted tree formula has size at most $(P_{\mathrm{out}}' - 1) + 2 \le 7 < 8$; if $c_{T_{\mathrm{out}}'}(w) = 0$, then by sibling-disjointness in $T_0'$ the $d' \ge 3$ leaves of $w$, their $k' \ge 2$ absorbed siblings, and the surviving literal are disjoint inside $T_0'$, so $|T_0'| \ge 1 + 3 + 2 = 6$, $P_{\mathrm{out}}' \le 4$, and the substituted tree formula has size at most $4 + 2 = 6 < 8$.
+\item \emph{Collapse C:} a tree formula of size at most $10 + 1 - 3 - 2 = 6 < 8$.
+\item \emph{Non-collapse:} an $R = 1$ circuit of size at most $10 - 3 - 2 = 5 < 7$.
+\end{itemize}
+Every outcome is impossible.
+Thus $c_{C'}(w) \le 2$ for all five variables of $M_5$; since $\sum_w c_{C'}(w) = 10$, every variable of $M_5$ has $c_{C'}(w) = 2$.
+
+\medskip\noindent\emph{Step 3: Cherry-triangle contradiction.}
+Returning to the $15$-gate circuit $C$: if some variable $v_1$ had $c_C(v_1) = 1$, then restricting any degree-$3$ variable $v \neq v_1$ to $\varepsilon_v$ would give $c_{C'}(v_1) \le 1$, contradicting Step~2.
+Hence the degree sequence of $C$ is $(3, 3, 3, 2, 2, 2)$.
+Let $\{A, B, C^*\}$ be the three degree-$3$ variables.
+For each $X \in \{A, B, C^*\}$, restricting $X := \varepsilon_X$ removes the two cherry siblings of $X$ and reduces all five remaining degrees to $2$; therefore the two cherry siblings of $X$ must be the other two variables in $\{A, B, C^*\}$.
+Thus $C$ contains three distinct cherry gates $\{A, B\}$, $\{A, C^*\}$, and $\{B, C^*\}$.
+
+We restrict $A := \varepsilon_A$.
+The cherry gate $\{B, C^*\}$ survives intact into the $10$-gate $R = 1$ circuit $C'$ computing $M_5$, with $c_{C'}(B) = c_{C'}(C^*) = 2$.
+Up to block symmetry, there are two configurations for $\{A, B, C^*\}$:
+either $A, B, C^*$ lie in the three distinct blocks of $M_\oplus$, in which case restricting $B$ to its absorbing value $\varepsilon$ in the cherry $\{B, C^*\}$ yields $Q_\tau$ with $C^*$ as a binetic XOR-variable;
+or $A$ and $B$ share a block while $C^*$ lies in another block, in which case $B$ is the singleton variable of $M_5$ and restricting $B := \varepsilon$ yields $P_\star$ with $C^*$ again as a binetic XOR-variable.
+
+In both configurations, setting $B := \varepsilon$ removes both $B$-leaves and the $C^*$-leaf in $\{B, C^*\}$, leaving $c(C^*) \le 1$.
+We check the four outcomes for $C'' := C'|_{B=\varepsilon}$:
+\begin{itemize}
+\item \emph{Collapse A:} a tree formula of size at most $P_{\mathrm{out}}' \le 6 < 8$, a contradiction.
+\item \emph{Collapse B ($T_0'|_{B=\varepsilon}$ is a single literal $(u, \tau)$):} if $u \neq C^*$, the substituted tree formula has $c(C^*) \le 1$, contradicting that $C^*$ is binetic.
+If $u = C^*$ and $T_{\mathrm{out}}'$ loses at least one primary leaf under $B := \varepsilon$, the substituted formula has size at most $(P_{\mathrm{out}}' - 1) + 2 \le 7 < 8$, a contradiction.
+Otherwise $c_{T_{\mathrm{out}}'}(B) = 0$ and both the cherry $\{B, C^*\}$ and the surviving $C^*$-leaf lie in $T_0'$, so $c_{T_{\mathrm{out}}'}(B) = c_{T_{\mathrm{out}}'}(C^*) = 0$.
+If $|T_0'| \ge 5$, then $P_{\mathrm{out}}' \le 5$ and the substituted formula has size at most $5 + 2 = 7 < 8$, a contradiction; if $|T_0'| = 4$, then $T_0'$ contains only $\{B, C^*\}$, so $M_5$ depends on $(B, C^*)$ solely through the $1$-bit function $[T_0'](B, C^*)$, which is impossible because $(B, C^*)$ induces at least three distinct cofactors of the remaining variables of $M_5$ in both configurations.
+\item \emph{Collapse C (a $t$-leaf is absorbed in $T_{\mathrm{out}}'$):} then $B$ absorbs both its leaf in $\{B, C^*\}$ and a second leaf in $T_{\mathrm{out}}'$ ($k' = 2$), giving a tree formula of size at most $10 + 1 - 2 - 2 = 7 < 8$, a contradiction.
+\item \emph{Non-collapse:} $C''$ is a $7$-gate $R = 1$ $\Utwo$-circuit computing $Q_\tau$ or $P_\star$ with $c_{C''}(C^*) \le 1$, contradicting Lemma~\ref{lem:deg1-xor}.
+\end{itemize}
+This contradiction completes the proof of part~(a).
+
+\medskip\noindent\textbf{(b)}
+We establish the spectra over $\Utwo$ and $\DM$ in turn.
+
+Over $\Utwo$: at $R = 0$, $L(H_{6m}) = 20m$ gives $20m - 1$.
+At $R = 1$, Theorem~\ref{thm:lifting}(b) and part~(a) give $C_{\Utwo, 1}(H_{6m}) \ge m \cdot C_{\Utwo, 1}(M_\oplus) = 16m$, matched by sharing one $G_m$ tree ($4m - 1$ gates) in the outer $\MAJ_3$ formula.
+For $2 \le R \le 8$, set $\Psi(r) := m \cdot C_{\Utwo, r}(M_\oplus) - (m - 1)(r - 1)$.
+Since $C_{\Utwo, 0}(M_\oplus) = 19$, $C_{\Utwo, 1}(M_\oplus) = 16$, and $C_{\Utwo, r}(M_\oplus) = 13$ for all $r \ge 2$ (Theorem~\ref{thm:ro-u2}), we have $\Psi(0) = 20m - 1 \ge \Psi(1) = 16m \ge \Psi(2) = 12m + 1$, and $\Psi(r) = (14 - r)m + (r - 1)$ is decreasing for $r \ge 2$.
+Thus Theorem~\ref{thm:lifting}(b) yields $C_{\Utwo, R}(H_{6m}) \ge (14 - R)m + (R - 1)$.
+For the matching upper bound, start from the $R = 2$ circuit of size $12m + 1$ (sharing two outer $G_m$ subcircuits) and allocate each additional wire split $R - 2 \in \{0, \dots, 6\}$ to share one of the six inner $h_m$ subtrees inside the three $G_m$ blocks, saving $m - 1$ gates per split.
+For $R \ge 8$, Theorem~\ref{thm:ro-u2} gives $C_{\Utwo}(H_{6m}) = 4(1) + 3(3) + 6(m - 1) = 6m + 7$.
+
+Over $\DM$: the $R = 0$ and $R = 1$ upper bounds already use only $\DM$-gates.
+For $R \ge 2$, the $R = 2$ construction achieves $4 + 3(4m - 1) = 12m + 1$ gates over $\DM$.
+Conversely, any dead-free $\DM$-circuit $C$ for $H_{6m}$ with $R(C) \le 1$ has $s(C) \ge 16m > 12m + 1$, whereas if $R(C) \ge 2$, then because all $6m$ variables of $H_{6m}$ are binetic we have $\Win(C) \ge 12m$, and Theorem~\ref{thm:lifting}(a) gives $s(C) = \Win(C) + R(C) - 1 \ge 12m + 2 - 1 = 12m + 1$.
+\end{proof}
+
+Applying the same combination of Theorem~\ref{thm:ro-u2}, Theorem~\ref{thm:lifting}(b), and known $R = 0$ formula sizes yields exact reuse spectra for $\MAJ_3 \diamond h_m$, $M_5 \diamond h_m$, $K_7 \diamond h_m$, and $\XOR_3 \diamond h_m$, summarized in Table~\ref{tab:spectra}.
+
+\begin{table}[t]
+\centering
+\caption{Exact reuse spectra $C_{\mathcal{B}, R}(f)$ for infinite families ($m \ge 1$).}
+\label{tab:spectra}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcllll}
+\toprule
+Function & Basis & $R=0$ & $R=1$ & Intermediate $R$ & Saturation \\
+\midrule
+$G_m$ & $\DM$ & $4m-1$ & $4m-1$ & $4m-1$ & $4m-1$ ($R\ge 0$) \\
+$G_m$ & $\Utwo$ & $4m-1$ & $3m$ & $2m+1$ & $2m+1$ ($R\ge 2$) \\
+$\MAJ_3 \diamond h_m$ & $\Bm,\DM,\Utwo$ & $5m-1$ & $4m$ & $3m+1$ & $3m+1$ ($R\ge 2$) \\
+$\XOR_3 \diamond h_m$ & $\Utwo$ & $10m-1$ & $6m$ & $(7-R)m+R-1$ ($2\le R\le 4$) & $3m+3$ ($R\ge 4$) \\
+$M_5 \diamond h_m$ & $\Utwo$ & $14m-1$ & $10m$ & $(11-R)m+R-1$ ($2\le R\le 6$) & $5m+5$ ($R\ge 6$) \\
+$K_7 \diamond h_m$ & $\Bm,\DM,\Utwo$ & $17m-1$ & $12m$ & $(13-R)m+R-1$ ($2\le R\le 6$) & $7m+5$ ($R\ge 6$) \\
+$H_{6m}$ & $\DM$ & $20m-1$ & $16m$ & $12m+1$ & $12m+1$ ($R\ge 2$) \\
+$H_{6m}$ & $\Utwo$ & $20m-1$ & $16m$ & $(14-R)m+R-1$ ($2\le R\le 8$) & $6m+7$ ($R\ge 8$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact \texorpdfstring{$\Btwo$}{B2} Composition Additivity and Barrier Analysis}\label{sec:b2}
+
+We conclude by examining the full dyadic basis $\Btwo$, where binary $\XOR$ gates have unit cost.
+First, we establish exact additivity under right-composition for functions that depend essentially on every coordinate.
+
+\begin{proposition}\label{prop:b2-add}
+Let $f : \{0,1\}^k \to \{0,1\}$ depend essentially on all $k$ variables, and let $g_1, \dots, g_k$ be Boolean functions on disjoint variable blocks of sizes $r_1, \dots, r_k \ge 1$.
+Suppose each $g_i$ admits a sequence of $r_i - 1$ single-variable constant restrictions reducing $g_i$ to a single literal such that, prior to every restriction step, the current restriction of $g_i$ is non-constant and depends essentially on the variable being restricted.
+Then
+\[
+C_{\Btwo}\bigl(f \diamond (g_1, \dots, g_k)\bigr) \ge C_{\Btwo}(f) + \sum_{i=1}^k (r_i - 1).
+\]
+In particular, whenever $C_{\Btwo}(g_i) = r_i - 1$ for all $i$ (which holds for $\XOR_{r_i}$, every read-once formula $h_{r_i}$, and $\IP_4$), equality holds:
+\[
+C_{\Btwo}\bigl(f \diamond (g_1, \dots, g_k)\bigr) = C_{\Btwo}(f) + \sum_{i=1}^k (r_i - 1).
+\]
+\end{proposition}
+
+\begin{proof}
+We proceed by induction on $D := \sum_{i=1}^k (r_i - 1)$.
+When $D = 0$, every $g_i$ is a single literal, so $f \diamond (g_1, \dots, g_k)$ differs from $f$ only by input polarities and has the same $\Btwo$-complexity.
+
+Assume $D \ge 1$ and choose an index $i$ with $r_i \ge 2$.
+Let $x := \varepsilon$ be the first restriction in the sequence for $g_i$, and set $F := f \diamond (g_1, \dots, g_k)$.
+Since $f$ depends essentially on its $i$-th coordinate, there exists an assignment to the remaining $k - 1$ coordinates of $f$ under which the $i$-th coordinate flips the value of $f$.
+Because each $g_j$ ($j \neq i$) is non-constant, we can realize that assignment on the other $k - 1$ blocks; because $g_i$ depends essentially on $x$, flipping $x$ flips $g_i$ and hence flips $F$.
+Thus $F$ depends essentially on $x$.
+Moreover, because $g_i|_{x=\varepsilon}$ remains non-constant, $F$ depends essentially on at least two variables in block $i$, so any $\Btwo$-circuit $C$ computing $F$ has $s(C) \ge 1$ and $x$ feeds at least one internal gate of $C$.
+Setting $x := \varepsilon$ eliminates that gate in $\Btwo$, yielding $C_{\Btwo}(F|_{x=\varepsilon}) \le C_{\Btwo}(F) - 1$.
+Applying the induction hypothesis to $F|_{x=\varepsilon}$ gives $C_{\Btwo}(F) \ge 1 + C_{\Btwo}(f) + (D - 1) = C_{\Btwo}(f) + D$.
+When $C_{\Btwo}(g_i) = r_i - 1$ for every $i$, composing optimal $\Btwo$-circuits for $g_1, \dots, g_k$ with an optimal $\Btwo$-circuit for $f$ supplies the matching upper bound.
+\end{proof}
+
+The hypothesis that $f$ depends essentially on all $k$ variables is necessary: if $f(x_1, x_2) = x_1$ (non-constant, with dummy variable $x_2$), then $f(x_0, y_1 \oplus y_2) = x_0$ has $C_{\Btwo} = 0$, whereas $C_{\Btwo}(f) + (1-1) + (2-1) = 1$.
+For $f = \MAJ_3$ (which depends essentially on all three variables and has $C_{\Btwo}(\MAJ_3) = 4$), Proposition~\ref{prop:b2-add} immediately gives $C_{\Btwo}(\MAJ_3 \diamond \XOR_2) = 7$, $C_{\Btwo}(\MAJ_3 \diamond \AND_2) = 7$, and $C_{\Btwo}(\MAJ_3 \diamond \IP_4) = 13$ (using the sequence $x_1 := 1, x_3 := 1, x_4 := 0$ for $\IP_4$).
+
+For iterated ternary majority $\MAJ_3^{\diamond h}$ over $\Btwo$, every pair of variables induces at least three distinct cofactors (so $\MAJ_3^{\diamond h}$ belongs to Schnorr's class $Q_{2,3}^{3^h}$).
+Schnorr's $2n - 3$ lower bound \cite{Schnorr1976} and Corollary~\ref{cor:ro-families}(1) therefore bracket $C_{\Btwo}(\MAJ_3^{\diamond h})$ within a single gate for every $h \ge 1$:
+\[
+2 \cdot 3^h - 3 \le C_{\Btwo}(\MAJ_3^{\diamond h}) \le 2(3^h - 1).
+\]
+Attempting to extend Theorem~\ref{thm:ro-u2} from $\Utwo$ to $\Btwo$ for monotone trees succeeds in Case~1 (monotonicity excludes an $\XOR$ first gate), in Case~2(c), and in Case~2(a) whenever a variable of wire count at least $2$ either feeds a non-$\XOR$ gate or has $c_C(x) \ge 3$.
+The sole remaining configuration is that every variable with $c_C(x) \ge 2$ has parent $\MAJ_3$, exact count $c_C(x) = 2$, and feeds two $\XOR$ gates.
+
+\begin{remark}[Finite-scope computational ground truth over $\Btwo$]\label{rem:b2-comp}
+To probe this $1$-gate gap on small instances, we ran an exhaustive bit-parallel $\Btwo$-circuit search with verified symmetry breaking over $n \le 6$ variables.
+Within this finite scope, we established $C_{\Btwo}(K_5) = 8 = 2(5) - 2$ (zero solutions among $2.88 \times 10^7$ branches at size $7$), $C_{\Btwo}(a \oplus K_5) = 7 = 2(5) - 3$, $C_{\Btwo}(z_1 \oplus K_5) = 8$, $C_{\Btwo}(S_4) = 6 = 2(4) - 2$ for $S_4 := \mathrm{TH}_3(2x_0 + x_1 + x_2 + x_3)$, $C_{\Btwo}(x_0 \oplus S_4) = 5$, and $C_{\Btwo}(\XOR_2 \diamond \MAJ_3) \in \{8, 9\}$ (unsatisfiable at size $7$).
+Exhaustive classification on $n = 4$ variables shows that $32$ of the $160$ non-monotone self-dual functions in $Q_{2,3}^4$ attain $2n - 3 = 5$, whereas none of the monotone self-dual functions in $Q_{2,3}^4$ attain $5$.
+Determining whether $C_{\Btwo}(\MAJ_3^{\diamond h}) = 2(3^h - 1)$ for all $h \ge 2$ remains an open problem.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

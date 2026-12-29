@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "«rec-maj3-shrinkage»",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

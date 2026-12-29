@@ -1,0 +1,468 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\DeclareMathOperator{\eval}{eval}
+\DeclareMathOperator{\negc}{neg}
+\DeclareMathOperator{\drops}{drops}
+\DeclareMathOperator{\rises}{rises}
+\DeclareMathOperator{\Trans}{Trans}
+\DeclareMathOperator{\XOR}{XOR}
+\DeclareMathOperator{\XNOR}{XNOR}
+\DeclareMathOperator{\MAJ}{MAJ}
+\DeclareMathOperator{\binSize}{binSize}
+
+\title{\textbf{Exact Monotone Decomposition, Double-Shadow Connectivity, and Cubic Parity Blow-Up at the Negation Threshold}}
+\author{Fangyu Kong\\[2pt]\small Produced with Gemini Carbon and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact negation-optimal formula size over $\{\land,\lor,\neg\}$ for all chain-tight Boolean functions, namely functions whose number of $1 \to 0$ transitions is constant across all maximal chains of the hypercube $Q_n$. We prove that every chain-tight function $f$ with decrease count $k = d(f)$ admits a unique strict-shadow-separated chain of monotone functions $\rho_0(f), \delta_1(f), \dots, \delta_k(f), \rho_k(f)$, and that its minimum leaf size with $d(f)$ negations equals
+\[
+  L^{(d(f))}(f) = \sum_{j=0}^{k} L_m^*(\rho_j(f)) + \sum_{i=1}^{k} L_m^*(\delta_i(f)),
+\]
+independently of negation nesting depth. The proof uses a sharp connectivity theorem for double lower shadows in $Q_n$. In particular, for every symmetric function $f$, $L^{(d(f))}(f)$ equals the sum of monotone formula sizes of its transition thresholds, yielding $L^{(\lfloor n/2 \rfloor)}(\XOR_n) \ge \frac{1}{6}n(n+1)(n+2)$ and an $\Omega(n)$ blow-up over unrestricted parity formulas. We also prove exact $1$-negation circuit identities for $d(f)=1$ and $C^{(1)}(\XOR_3) \ge 7$.
+\end{abstract}
+
+\section{Introduction}
+
+Understanding how the complexity of a Boolean function changes when the number of negation gates is restricted is a classical problem in Boolean complexity. For directed acyclic circuits over the basis $\{\land,\lor,\neg\}$, Markov~\cite{Markov1958} determined the exact inversion complexity $I_C(f) = \lceil \log_2(d(f)+1)\rceil$, where $d(f)$ is the maximum number of $1 \to 0$ transitions of $f$ along a monotone chain from $0^n$ to $1^n$. Fischer~\cite{Fischer1975} showed that any circuit of size $s$ can be simulated using at most $\lceil \log_2(n+1)\rceil$ negations with only polynomial overhead. For the $n$-variable parity function $\XOR_n$, Beals, Nishino, and Tanaka~\cite{BealsNishinoTanaka1998} and Morizumi and Suzuki~\cite{MorizumiSuzuki2010} proved that negation-optimal circuits require only $O(n)$ gates, matching the linear size of unrestricted circuits up to a constant factor (see also Iwama, Morizumi, and Tarui~\cite{IwamaMorizumiTarui2009}).
+
+In the setting of Boolean formulas over $\{\land,\lor,\neg\}$, where fan-out is restricted to one, the picture is much less understood. Morizumi~\cite{Morizumi2008,Morizumi2009} determined the formula inversion complexity of every Boolean function, proving that $I_F(f) = d(f)$, and showed as an upper bound that any formula of size $L(F)$ can be converted into one with at most $\lceil n/2 \rceil$ negations of size $L(F)\cdot O(n^{6.3})$. For substantially smaller negation budgets $t = n^{1/2-\varepsilon}$, Guo and Komargodski~\cite{GuoKomargodski2017} established an approximate structural decomposition into monotone subformulas and derived average-case lower bounds; however, because $d(\XOR_n) = \lfloor n/2 \rfloor$ lies well above $n^{1/2-\varepsilon}$, those methods do not apply at the exact inversion threshold $t = d(f)$. In particular, neither an exact formula-size characterization at $t = d(f)$ nor a super-quadratic lower bound for negation-optimal parity formulas was previously known.
+
+In this paper we determine the exact minimum leaf size $L^{(d(f))}(f)$ at the Morizumi negation threshold for a broad family of functions that we call \emph{chain-tight}: those Boolean functions $f \colon \{0,1\}^n \to \{0,1\}$ for which every maximal chain from $0^n$ to $1^n$ has the same number $d(f)$ of $1 \to 0$ transitions. This class contains all symmetric Boolean functions, all monotone and anti-monotone functions, all lower-boundary functions of upsets, and all block compositions of chain-tight functions with non-constant monotone functions on disjoint variable blocks.
+
+Our structural starting point is a purely combinatorial connectivity theorem in the $n$-dimensional Boolean hypercube $Q_n$. For an upset $B \subseteq Q_n$, let $\partial_2^- B$ denote the set of vertices $x \le b$ within Hamming distance at most $2$ of some $b \in B$.
+
+\begin{theorem}[Double-shadow connectivity]\label{thm:intro-shadow}
+Let $A, B \subseteq Q_n$ be upsets such that $B \neq \emptyset$, $0^n \notin B$, and $\partial_2^- B \subseteq A$. Then the induced subgraph $Q_n[A \setminus B]$ is connected and has diameter at most $2n$.
+\end{theorem}
+
+The distance threshold $2$ in Theorem~\ref{thm:intro-shadow} is sharp: replacing $\partial_2^- B$ by the single lower shadow $\partial^- B$ fails to ensure connectivity already in $Q_4$, where $225$ out of $822$ valid upset pairs yield disconnected induced subgraphs, whereas all $201$ double-shadow pairs in $Q_4$ are connected.
+
+Theorem~\ref{thm:intro-shadow} supplies the key topological ingredient for analyzing arbitrary binary gates in negation-optimal formulas. Because no Boolean function can drop from $1$ to $0$ on two consecutive edges of a monotone chain, each level set $S_r = \{v \in Q_n : \varphi_f(v) = r\}$ of the chain-independent drop potential $\varphi_f$ satisfies the double-shadow hypothesis of Theorem~\ref{thm:intro-shadow} and is therefore connected in $Q_n$. Consequently, at any disjunction or conjunction gate $H = H_1 \operatorname{op} H_2$ inside a negation-optimal formula, the potentials $\varphi_{H_1}$ and $\varphi_{H_2}$ must each be constant on every level set $S_r$ of $\varphi_H$, which prevents interleaving of the drop thresholds of $H_1$ and $H_2$ regardless of how deeply negations are nested. This yields our main formula-size theorem.
+
+\begin{theorem}[Exact negation-optimal formula size]\label{thm:intro-main}
+Let $f \colon Q_n \to \{0,1\}$ be a Boolean function with $k = d(f)$.
+\begin{enumerate}
+\item The function $f$ is chain-tight if and only if there exist monotone functions $1 \ge \rho_0 \ge \delta_1 \ge \rho_1 \ge \dots \ge \delta_k \ge \rho_k \ge 0$, with each $\delta_i$ non-constant and satisfying $\partial^- \delta_i \le \rho_{i-1}$ and $\partial^- \rho_i \le \delta_i$ for $1 \le i \le k$, such that
+\[
+  f = \bigvee_{j=0}^{k-1} (\rho_j \land \neg \delta_{j+1}) \lor \rho_k.
+\]
+Moreover, this monotone chain $(\rho_0(f), \delta_1(f), \dots, \delta_k(f), \rho_k(f))$ is uniquely determined by $f$.
+\item If $f$ is chain-tight, then regardless of negation nesting depth or formula topology,
+\[
+  L^{(d(f))}(f) = \sum_{j=0}^{k} L_m^*(\rho_j(f)) + \sum_{i=1}^{k} L_m^*(\delta_i(f)),
+\]
+where $L_m^*(g)$ denotes the monotone formula leaf size of $g$ (and $0$ when $g$ is constant). Equality is achieved by a formula with depth-$1$ parallel negations.
+\end{enumerate}
+\end{theorem}
+
+Unlike Morizumi's theorem~\cite{Morizumi2008,Morizumi2009}, which determines only the minimum negation count $I_F(f) = d(f)$ and gives a general upper bound for conversion, Theorem~\ref{thm:intro-main} pins down the exact leaf size at $t = d(f)$ as a sum of monotone formula complexities. Specializing Theorem~\ref{thm:intro-main} to symmetric functions and combining it with the monotone threshold lower bounds of Khrapchenko~\cite{Khrapchenko1971} and Radhakrishnan~\cite{Radhakrishnan1997} produces an unconditional cubic lower bound for parity.
+
+\begin{theorem}[Symmetric functions and cubic parity blow-up]\label{thm:intro-sym}
+Let $f \colon Q_n \to \{0,1\}$ be a non-constant symmetric function with weight spectrum $w(0),\dots,w(n)$ and transition set $\Trans(f) = \{r \in \{1,\dots,n\} : w(r-1) \neq w(r)\}$. Then
+\[
+  L^{(d(f))}(f) = \sum_{r \in \Trans(f)} L_m(T_r^n).
+\]
+In particular, for $\XOR_n$ ($d = \lfloor n/2 \rfloor$) and $\XNOR_n$ ($d = \lceil n/2 \rceil$),
+\[
+  L^{(\lfloor n/2 \rfloor)}(\XOR_n) = L^{(\lceil n/2 \rceil)}(\XNOR_n) = \sum_{r=1}^{n} L_m(T_r^n) \ge \frac{n(n+1)(n+2)}{6}.
+\]
+Using Radhakrishnan's lower bound~\cite{Radhakrishnan1997}, one obtains the sharpened asymptotic bound
+\[
+  L^{(\lfloor n/2 \rfloor)}(\XOR_n) \ge \frac{2\ln 2 + 1}{16\ln 2}\,n^3 - O(n^2 \log n) \approx 0.215168\,n^3.
+\]
+\end{theorem}
+
+Since unrestricted formulas compute $\XOR_n$ with at most $\frac{9}{8}n^2$ leaves (and exactly $n^2$ leaves when $n$ is a power of two, matching Khrapchenko's lower bound~\cite{Khrapchenko1971}), Theorem~\ref{thm:intro-sym} establishes an unconditional $\Omega(n)$ multiplicative size blow-up (at least $\frac{4}{27}n$ via Khrapchenko's bound) at the Morizumi negation threshold. This exposes a sharp dichotomy between circuits and formulas at the inversion threshold: negation-optimal circuits compute $\XOR_n$ in $O(n)$ gates, within a constant factor of the unrestricted circuit size $3(n-1)$, whereas negation-optimal formulas incur a polynomial factor $\Omega(n)$ blow-up.
+
+Finally, we investigate $1$-negation directed acyclic circuits for chain-tight functions with $d(f) = 1$, where circuit size $C^{(t)}(f)$ counts binary $\{\land,\lor\}$ gates only (excluding $\neg$ gates). We prove that the unique negated wire in any $1$-negation circuit computing $f$ must evaluate to $\delta_1(f)$, derive exact identities $C^{(1)}(f) = C_m(\rho_0(f), \delta_1(f)) + 1$ when $f(0^n)=f(1^n)=0$ (and dually when $f(0^n)=f(1^n)=1$), and prove a two-gate elimination lower bound when $f(0^n)=0, f(1^n)=1$. Applied to $\XOR_3$, this yields $C^{(1)}(\XOR_3) \ge 7 > 6 = C_{U_2}(\XOR_3)$, showing that even for $n=3$ a negation-optimal circuit strictly exceeds the unrestricted $U_2$ circuit size.
+
+Every theorem in this paper (with the exception of the asymptotic Riemann-sum corollary of Radhakrishnan's bound) has been formally verified in Lean~4 with zero external dependencies and zero unproven axioms beyond the standard Lean~4 kernel axioms.
+
+\paragraph{Organization.}
+Section~\ref{sec:shadow} proves the double-shadow connectivity theorem (Theorem~\ref{thm:intro-shadow}). Section~\ref{sec:chain-tight} develops the drop potential, proves the structural bijection and exact negation-optimal formula size identity for all chain-tight functions (Theorem~\ref{thm:intro-main}), and establishes the key level-constancy reduction. Section~\ref{sec:symmetric} specializes these results to symmetric functions, proves the unconditional cubic lower bound for parity (Theorem~\ref{thm:intro-sym}), and extends the exact identity to block compositions. Section~\ref{sec:circuits} analyzes $1$-negation directed acyclic circuits for $d(f)=1$ chain-tight functions and proves $C^{(1)}(\XOR_3) \ge 7$. Section~\ref{sec:formal} summarizes the Lean~4 formalization, finite exhaustive verifications for $n \le 4$, and an open size-negation tradeoff conjecture.
+
+\paragraph{Conventions and notation.}
+Throughout the paper, $n \ge 1$ is a positive integer and $Q_n = \{0,1\}^n$ is the $n$-dimensional Boolean hypercube. We identify each vertex $x \in Q_n$ with its support $\{i \in \{1,\dots,n\} : x_i = 1\}$ and write $|x|$ for its Hamming weight. The all-zero and all-one vertices are denoted by $0^n$ and $1^n$. We write $u \le v$ for coordinatewise inclusion, $u \lessdot v$ for a directed covering edge ($u \le v$ with $|v| = |u| + 1$), and $u \sim v$ for undirected adjacency ($d_H(u,v) := |u \triangle v| = 1$).
+
+A subset $A \subseteq Q_n$ is an \emph{upset} if $u \in A$ and $u \le v$ imply $v \in A$; a Boolean function $g \colon Q_n \to \{0,1\}$ is \emph{monotone} if $g^{-1}(1)$ is an upset. We write $\overline{B} := Q_n \setminus B$. For an upset $B \subseteq Q_n$, its reflexive single and double lower shadows are
+\[
+  \partial^- B := \{x \in Q_n : \exists b \in B,\ x \le b \text{ and } |b|-|x| \le 1\},
+\]
+\[
+  \partial_2^- B := \{x \in Q_n : \exists b \in B,\ x \le b \text{ and } |b|-|x| \le 2\}.
+\]
+For monotone functions $g, h \colon Q_n \to \{0,1\}$, we write $\partial^- g \le h$ to mean $\partial^-(g^{-1}(1)) \subseteq h^{-1}(1)$.
+
+A \emph{formula} $F$ over $\{\land,\lor,\neg\}$ is a finite rooted tree whose leaves are positive variables $x_1,\dots,x_n$ (each contributing $1$ to the leaf size $L(F)$) or constants $0,1$ (contributing $0$), and whose internal nodes are binary gates $\land, \lor$ or unary gates $\neg$. We denote by $\negc(F)$ the number of $\neg$ nodes in $F$ and by $\eval(F) \colon Q_n \to \{0,1\}$ the function computed by $F$. For an integer $t \ge 0$, we set
+\[
+  L^{(t)}(f) := \min\{L(F) : \eval(F) = f,\ \negc(F) \le t\}, \qquad L(f) := \min_{t \ge 0} L^{(t)}(f).
+\]
+For a monotone function $g$, we write $L_m(g) := L^{(0)}(g)$, and we set $L_m^*(g) := 0$ if $g$ is constant and $L_m^*(g) := L_m(g)$ otherwise. Standard constant propagation shows that allowing constant leaves $0,1$ does not change $L^{(t)}(f)$ for any non-constant $f$.
+
+A \emph{directed acyclic circuit} (or DAG circuit) $\mathcal{C}$ over $\{\land,\lor,\neg\}$ is a straight-line program whose inputs are constants $0,1$ and variables $x_1,\dots,x_n$, and whose gates are binary gates $\land,\lor$ and unary gates $\neg$, together with one designated output wire (or two output wires for a two-output circuit). Following the standard convention for $\{\land,\lor,\neg\}$ circuits (and matching our Lean~4 formalization in \texttt{OneNegCircuit.lean}), the size $\binSize(\mathcal{C})$ counts only the binary $\{\land,\lor\}$ gates and excludes $\neg$ gates. We define
+\[
+  C^{(t)}(f) := \min\{\binSize(\mathcal{C}) : \eval(\mathcal{C}) = f,\ \negc(\mathcal{C}) \le t\},
+\]
+with $C_m(g) := C^{(0)}(g)$ for monotone $g$ and $C_m(g_1, g_2)$ for the minimum number of binary gates in a monotone two-output circuit computing $(g_1, g_2)$. We write $C_{U_2}(f)$ for the minimum number of binary gates over the basis $U_2$ (all binary connectives except $\oplus$ and $\equiv$).
+
+For a monotone path $P \colon x^{(0)} \lessdot x^{(1)} \lessdot \dots \lessdot x^{(m)}$ in $Q_n$ and $f \colon Q_n \to \{0,1\}$, we define
+\[
+  \drops_P(f) := \bigl|\{r \in \{1,\dots,m\} : f(x^{(r-1)}) = 1 \text{ and } f(x^{(r)}) = 0\}\bigr|,
+\]
+\[
+  \rises_P(f) := \bigl|\{r \in \{1,\dots,m\} : f(x^{(r-1)}) = 0 \text{ and } f(x^{(r)}) = 1\}\bigr|.
+\]
+Summing $f(x^{(r)}) - f(x^{(r-1)})$ along $P$ gives the telescoping identity
+\begin{equation}\label{eq:telescope}
+  \rises_P(f) - \drops_P(f) = f(x^{(m)}) - f(x^{(0)}).
+\end{equation}
+We set $d(f) := \max_C \drops_C(f)$, where $C$ ranges over all $n!$ maximal chains from $0^n$ to $1^n$, and we call $f$ \emph{chain-tight} if $\drops_C(f) = d(f)$ for every maximal chain $C$ from $0^n$ to $1^n$. Finally, for $1 \le r \le n$, we denote by $T_r^n(x) := \mathbf{1}[|x| \ge r]$ the $r$-th threshold function, by $E_r^n(x) := \mathbf{1}[|x| = r]$ the exact-weight function, and by $\MAJ_3 := T_2^3$ the $3$-variable majority function.
+
+\section{Double-Shadow Connectivity in the Hypercube}\label{sec:shadow}
+
+We begin by establishing Theorem~\ref{thm:intro-shadow}, which is a self-contained combinatorial result on induced subgraphs of $Q_n$ formed by the difference of two upsets. The core of the argument is a geodesic induction between vertices in the single lower shadow $\partial^- B \setminus B$ and a maximal element of $\overline{B}$, using the double-shadow hypothesis $\partial_2^- B \subseteq A$ to navigate around obstacles in $B$.
+
+\begin{lemma}\label{lem:geodesic}
+Let $A, B \subseteq Q_n$ be upsets such that $B \neq \emptyset$, $0^n \notin B$, and $\partial_2^- B \subseteq A$, and set $S := A \setminus B$. Let $v^*$ be a maximal element of $\overline{B}$. Then every vertex $x \in \partial^- B \setminus B$ is connected to $v^*$ in $Q_n[S]$ by a path of length exactly $d_H(x, v^*)$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $d_H(x, v^*)$. When $d_H(x, v^*) = 0$, we have $x = v^*$ and the trivial path of length $0$ suffices. Assume now that $x \in \partial^- B \setminus B$ satisfies $x \neq v^*$, and that the claim holds for all vertices in $\partial^- B \setminus B$ strictly closer to $v^*$ in Hamming distance. We distinguish two exhaustive cases.
+
+\begin{itemize}
+\item \emph{Case 1: There exists $i \in v^* \setminus x$ such that $x' := x \cup \{i\} \notin B$.}
+Since $x \in \partial^- B$ and $\partial^- B$ is an upset, we have $x' \in \partial^- B \setminus B \subseteq \partial_2^- B \setminus B \subseteq S$. The edge $x \sim x'$ lies in $Q_n[S]$ and satisfies $d_H(x', v^*) = d_H(x, v^*) - 1$. Applying the induction hypothesis to $x'$ yields a path in $Q_n[S]$ from $x$ to $v^*$ of length $d_H(x, v^*)$.
+
+\item \emph{Case 2: For every $i \in v^* \setminus x$, we have $x \cup \{i\} \in B$.}
+We first verify that both $v^* \setminus x$ and $x \setminus v^*$ are nonempty. If $v^* \setminus x = \emptyset$, then $v^* \le x \in \overline{B}$, which contradicts $x \neq v^*$ by the maximality of $v^*$ in $\overline{B}$. If $x \setminus v^* = \emptyset$, then $x \subsetneq v^*$; choosing any $i \in v^* \setminus x$ gives $x \cup \{i\} \le v^* \in \overline{B}$, contradicting $x \cup \{i\} \in B$ because $B$ is an upset.
+
+We may therefore pick $i \in v^* \setminus x$ and $j \in x \setminus v^*$ (so $i \neq j$), and define
+\[
+  b := x \cup \{i\} \in B, \qquad y := x \setminus \{j\}, \qquad z := (x \setminus \{j\}) \cup \{i\}.
+\]
+Since $y \le b$ and $|b| - |y| = 2$, we have $y \in \partial_2^- B \subseteq A$. Moreover, $y \le x \notin B$ implies $y \notin B$, so $y \in S$. We split into two subcases according to whether $z \in B$.
+\begin{itemize}
+\item \emph{Subcase 2a ($z \notin B$).} Since $z = b \setminus \{j\} \le b \in B$ and $|b| - |z| = 1$, we have $z \in \partial^- B \setminus B \subseteq S$. The two-edge path $x \sim y \sim z$ lies in $Q_n[S]$ and satisfies $d_H(z, v^*) = d_H(x, v^*) - 2$. By the induction hypothesis applied to $z$, there is a path in $Q_n[S]$ from $x$ to $v^*$ of length $d_H(x, v^*)$.
+\item \emph{Subcase 2b ($z \in B$).} Since $y = z \setminus \{i\} \le z \in B$ with $|z| - |y| = 1$ and $y \notin B$, we have $y \in \partial^- B \setminus B \subseteq S$. The single edge $x \sim y$ lies in $Q_n[S]$ and satisfies $d_H(y, v^*) = d_H(x, v^*) - 1$. Applying the induction hypothesis to $y$ completes the induction.
+\end{itemize}
+\end{itemize}
+This completes the proof of Lemma~\ref{lem:geodesic}.
+\end{proof}
+
+We now deduce Theorem~\ref{thm:intro-shadow} from Lemma~\ref{lem:geodesic} by connecting arbitrary vertices of $A \setminus B$ upward to maximal elements of $\overline{B}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-shadow}]
+Set $S := A \setminus B$, and let $u, v \in S$. Because $B$ is a nonempty upset with $0^n \notin B$, we have $1^n \in B$ and $\overline{B} \neq \emptyset$. Since $Q_n$ is finite, we may choose maximal elements $u^*, v^*$ of $\overline{B}$ satisfying $u \le u^*$ and $v \le v^*$. Along any monotone chain from $u$ to $u^*$, every vertex $w$ satisfies $u \le w \le u^*$; since $A$ is an upset and $u \in A$ we have $w \in A$, and since $B$ is an upset and $u^* \notin B$ we have $w \notin B$. Thus $u$ is connected to $u^*$ inside $Q_n[S]$ by a path of length $|u^*| - |u|$, and similarly $v$ is connected to $v^*$ inside $Q_n[S]$ by a path of length $|v^*| - |v|$.
+
+Because $u^*$ is maximal in $\overline{B}$ and $u^* \neq 1^n$, any coordinate $p \notin u^*$ satisfies $u^* \cup \{p\} \in B$, whence $u^* \in \partial^- B \setminus B$. By Lemma~\ref{lem:geodesic}, $u^*$ and $v^*$ are connected in $Q_n[S]$ by a path of length $d_H(u^*, v^*)$. Concatenating the three paths yields a walk in $Q_n[S]$ from $u$ to $v$ of length
+\[
+  (|u^*| - |u|) + d_H(u^*, v^*) + (|v^*| - |v|) = 2|u^* \cup v^*| - |u| - |v| \le 2n.
+\]
+Hence $Q_n[S]$ is connected and has diameter at most $2n$.
+\end{proof}
+
+\section{Chain-Tight Functions and Exact Formula Size}\label{sec:chain-tight}
+
+Having established double-shadow connectivity, we now develop the structural theory of chain-tight Boolean functions and prove Theorem~\ref{thm:intro-main}. We first record the basic drop inequality for formulas, which is also the mechanism behind Morizumi's inversion-complexity lower bound~\cite{Morizumi2008,Morizumi2009}, and observe that tightness is inherited by every subformula.
+
+\begin{lemma}[Drop bound and inheritance of chain-tightness]\label{lem:drop-bound}
+For every formula $H$ over $\{\land,\lor,\neg\}$ and every maximal chain $C$ from $0^n$ to $1^n$, we have
+\begin{equation}\label{eq:drop-bound}
+  \drops_C(H) \le \negc(H).
+\end{equation}
+Consequently, if a formula $F$ computes a chain-tight function $f$ with $\negc(F) = d(f)$, then:
+\begin{enumerate}
+\item every subformula $H$ of $F$ is chain-tight with $\drops_C(H) = \negc(H)$ for all maximal chains $C$;
+\item at every binary gate $H = H_1 \lor H_2$ or $H = H_1 \land H_2$ of $F$, we have $\drops_C(H) = \drops_C(H_1) + \drops_C(H_2)$ for all maximal chains $C$;
+\item at every unary gate $H = \neg G$ of $F$, we have $G(0^n) = 0$ and $G(1^n) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove~\eqref{eq:drop-bound} by structural induction on $H$. For a variable leaf $x_i$ or a constant, $\drops_C(H) = 0 = \negc(H)$. For $H = H_1 \lor H_2$ or $H = H_1 \land H_2$, a $1 \to 0$ transition of $H$ across a covering edge $u \lessdot v$ requires at least one of $H_1, H_2$ to transition from $1$ to $0$ across $u \lessdot v$, so
+\[
+  \drops_C(H) \le \drops_C(H_1) + \drops_C(H_2) \le \negc(H_1) + \negc(H_2) = \negc(H).
+\]
+For $H = \neg G$, the telescoping identity~\eqref{eq:telescope} yields
+\begin{align*}
+  \drops_C(\neg G) = \rises_C(G) &= \drops_C(G) + G(1^n) - G(0^n) \\
+  &\le \drops_C(G) + 1 \le \negc(G) + 1 = \negc(H).
+\end{align*}
+If $\negc(F) = d(f)$ and $f$ is chain-tight, then equality holds in~\eqref{eq:drop-bound} for $F$ along every maximal chain $C$. Therefore every inequality in the induction above must be an equality along every maximal chain $C$, which immediately yields (1), (2), and (3).
+\end{proof}
+
+\subsection{The drop potential and strict-shadow monotone chains}
+
+We next associate to every chain-tight function a path-independent integer potential on $Q_n$ and prove part~(1) of Theorem~\ref{thm:intro-main}.
+
+\begin{proposition}[Drop potential]\label{prop:potential}
+If $f \colon Q_n \to \{0,1\}$ is chain-tight with $k = d(f)$, then for every $v \in Q_n$ the integer $\drops_P(f)$ is independent of the choice of monotone path $P$ from $0^n$ to $v$. The resulting potential $\varphi_f \colon Q_n \to \{0,\dots,k\}$ satisfies $\varphi_f(0^n) = 0$, $\varphi_f(1^n) = k$, and
+\begin{equation}\label{eq:pot-step}
+  \varphi_f(v) - \varphi_f(u) = \mathbf{1}[f(u) = 1 \text{ and } f(v) = 0]
+\end{equation}
+for every covering edge $u \lessdot v$.
+\end{proposition}
+
+\begin{proof}
+Let $v \in Q_n$, let $P_1, P_2$ be any two monotone paths from $0^n$ to $v$, and choose a monotone path $Q$ from $v$ to $1^n$. Since both concatenations $P_1 + Q$ and $P_2 + Q$ are maximal chains from $0^n$ to $1^n$, chain-tightness gives
+\[
+  \drops_{P_1}(f) + \drops_Q(f) = k = \drops_{P_2}(f) + \drops_Q(f),
+\]
+so $\drops_{P_1}(f) = \drops_{P_2}(f)$. Thus $\varphi_f(v) := \drops_P(f)$ is well-defined. The boundary values $\varphi_f(0^n) = 0$ and $\varphi_f(1^n) = k$ and the edge increment identity~\eqref{eq:pot-step} follow immediately from the definition.
+\end{proof}
+
+For a chain-tight function $f \colon Q_n \to \{0,1\}$ with $k = d(f)$, we define $2k+1$ Boolean functions on $Q_n$ by
+\begin{align}
+  \delta_i(f)(x) &:= \mathbf{1}[\varphi_f(x) \ge i] && (1 \le i \le k), \label{eq:def-delta}\\
+  \rho_j(f)(x) &:= \mathbf{1}\bigl[\varphi_f(x) > j \text{ or } (\varphi_f(x) = j \text{ and } f(x) = 1)\bigr] && (0 \le j \le k). \label{eq:def-rho}
+\end{align}
+We now prove part~(1) of Theorem~\ref{thm:intro-main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-main}(1)]
+We prove both directions of the equivalence and the uniqueness assertion.
+
+\medskip\noindent\textbf{($\Rightarrow$)} Suppose $f$ is chain-tight with $k = d(f)$, and define $\delta_i = \delta_i(f)$ and $\rho_j = \rho_j(f)$ by~\eqref{eq:def-delta} and~\eqref{eq:def-rho}. Since $\varphi_f$ is non-decreasing along covering edges by~\eqref{eq:pot-step}, each $\delta_i$ is monotone. If $u \lessdot v$ has $\varphi_f(u) = \varphi_f(v) = j$, then~\eqref{eq:pot-step} implies that $f$ does not drop on $u \lessdot v$, so $f(u) \le f(v)$; hence each $\rho_j$ is monotone. By definition, $1 \ge \rho_0 \ge \delta_1 \ge \rho_1 \ge \dots \ge \delta_k \ge \rho_k \ge 0$, and since $\varphi_f(0^n) = 0 < i \le k = \varphi_f(1^n)$, each $\delta_i$ is non-constant.
+
+To verify the strict-shadow inequalities, let $x \lessdot b$. First, suppose $\delta_i(b) = 1$, so $\varphi_f(b) \ge i$. By~\eqref{eq:pot-step}, either $\varphi_f(x) \ge i > i-1$ (in which case $\rho_{i-1}(x) = 1$), or $\varphi_f(x) = i-1$ and $\varphi_f(b) = i$ (in which case $f$ drops on $x \lessdot b$, so $f(x) = 1$ and again $\rho_{i-1}(x) = 1$). Thus $\partial^- \delta_i \le \rho_{i-1}$. Second, suppose $\rho_i(b) = 1$. If $\varphi_f(b) \ge i+1$, then~\eqref{eq:pot-step} gives $\varphi_f(x) \ge i$, so $\delta_i(x) = 1$. If instead $\varphi_f(b) = i$ and $f(b) = 1$, then $f$ cannot drop on $x \lessdot b$, so $\varphi_f(x) = \varphi_f(b) = i$ and again $\delta_i(x) = 1$. Thus $\partial^- \rho_i \le \delta_i$.
+
+To verify the alternating representation, let $x \in Q_n$ and set $r := \varphi_f(x)$. Then $\delta_1(x) = \dots = \delta_r(x) = 1$, $\delta_{r+1}(x) = \dots = \delta_k(x) = 0$, $\rho_0(x) = \dots = \rho_{r-1}(x) = 1$, and $\rho_{r+1}(x) = \dots = \rho_k(x) = 0$. Therefore every disjunct in $\bigvee_{j=0}^{k-1}(\rho_j \land \neg \delta_{j+1}) \lor \rho_k$ vanishes except possibly the $r$-th term, which evaluates to $\rho_r(x) = f(x)$.
+
+\medskip\noindent\textbf{($\Leftarrow$ and uniqueness)} Conversely, suppose $1 \ge \rho_0 \ge \delta_1 \ge \dots \ge \delta_k \ge \rho_k \ge 0$ is a chain of monotone functions with each $\delta_i$ non-constant, $\partial^- \delta_i \le \rho_{i-1}$, and $\partial^- \rho_i \le \delta_i$ for $1 \le i \le k$, and set $f := \bigvee_{j=0}^{k-1}(\rho_j \land \neg \delta_{j+1}) \lor \rho_k$. Along any maximal chain $C \colon x^{(0)} \lessdot x^{(1)} \lessdot \dots \lessdot x^{(n)}$, let $a_i \in \{1,\dots,n\}$ be the unique index where $\delta_i(x^{(a_i-1)}) = 0$ and $\delta_i(x^{(a_i)}) = 1$, and let $b_j \in \{0,\dots,n+1\}$ be the first index where $\rho_j(x^{(b_j)}) = 1$ (with $b_j = n+1$ if $\rho_j \equiv 0$). The strict-shadow inequalities yield $0 \le b_0 < a_1 < b_1 < \dots < a_k < b_k \le n+1$. Consequently, along $C$, the function $f$ evaluates to $0$ on $[0, b_0)$, to $1$ on $[b_0, a_1)$, to $0$ on $[a_1, b_1)$, and so on, dropping from $1$ to $0$ at precisely the $k$ steps $a_1,\dots,a_k$. Hence $f$ is chain-tight with $d(f) = k$. Moreover, for every $x \in Q_n$, the drop count along a chain from $0^n$ to $x$ equals $|\{i : \delta_i(x) = 1\}|$, so $\varphi_f(x) = |\{i : \delta_i(x) = 1\}|$. This recovers $\delta_i = \delta_i(f)$ and $\rho_j = \rho_j(f)$ uniquely from $f$.
+\end{proof}
+
+\subsection{Exact negation-optimal formula size}
+
+For any chain-tight function $f \colon Q_n \to \{0,1\}$ with $k = d(f)$, we define its canonical monotone cost
+\[
+  \Phi(f) := \sum_{j=0}^{k} L_m^*(\rho_j(f)) + \sum_{i=1}^{k} L_m^*(\delta_i(f)).
+\]
+To prove part~(2) of Theorem~\ref{thm:intro-main}, we show by structural induction that $L(H) \ge \Phi(H)$ for every chain-tight formula $H$ with $\negc(H) = d(H)$. The crucial step for binary gates is the following level-constancy lemma, which relies directly on Theorem~\ref{thm:intro-shadow}.
+
+\begin{lemma}[Level constancy under potential addition]\label{lem:level-const}
+Let $H, H_1, H_2$ be chain-tight functions on $Q_n$ with $k = d(H)$, $k_1 = d(H_1)$, $k_2 = d(H_2)$ such that $\varphi_H(v) = \varphi_{H_1}(v) + \varphi_{H_2}(v)$ for all $v \in Q_n$. For each $r \in \{0,\dots,k\}$, define the level set $S_r := \{v \in Q_n : \varphi_H(v) = r\}$. Then there exist non-negative integers $a_r, b_r$ with $a_r + b_r = r$ such that $\varphi_{H_1}(v) = a_r$ and $\varphi_{H_2}(v) = b_r$ for all $v \in S_r$. Moreover, there is a partition $\{1,\dots,k\} = R_1 \sqcup R_2$ with $|R_1| = k_1$ and $|R_2| = k_2$ such that writing $R_1 = \{r_1 < \dots < r_{k_1}\}$ and $R_2 = \{s_1 < \dots < s_{k_2}\}$, we have
+\[
+  \delta_i(H_1) = \delta_{r_i}(H) \quad (1 \le i \le k_1), \qquad \delta_j(H_2) = \delta_{s_j}(H) \quad (1 \le j \le k_2).
+\]
+\end{lemma}
+
+\begin{proof}
+We first verify that $Q_n[S_r]$ is connected for every $r \in \{0,\dots,k\}$. For $r = 0$, $S_0 = \overline{\delta_1(H)}$ is a downset containing $0^n$ (if $k=0$, $S_0 = Q_n$), so every vertex of $S_0$ connects downward to $0^n$ within $S_0$. For $r = k$, $S_k = \delta_k(H)$ is an upset containing $1^n$, so every vertex of $S_k$ connects upward to $1^n$ within $S_k$.
+
+Now let $1 \le r \le k-1$, so $S_r = \delta_r(H)^{-1}(1) \setminus \delta_{r+1}(H)^{-1}(1)$. Set $A := \delta_r(H)^{-1}(1)$ and $B := \delta_{r+1}(H)^{-1}(1)$. Both $A$ and $B$ are upsets, $B \neq \emptyset$ (since $1^n \in B$), and $0^n \notin B$ (since $\varphi_H(0^n) = 0 < r+1$). To check $\partial_2^- B \subseteq A$, let $b \in B$ and $x \le b$ with $|b| - |x| \le 2$. If $|b| - |x| \le 1$, then~\eqref{eq:pot-step} gives $\varphi_H(b) - \varphi_H(x) \le 1$. If $|b| - |x| = 2$, choose an intermediate vertex $w$ with $x \lessdot w \lessdot b$. The function $H$ cannot transition from $1$ to $0$ on both $x \lessdot w$ and $w \lessdot b$, because $H(w)$ cannot equal both $0$ and $1$. Hence $\varphi_H(b) - \varphi_H(x) \le 1$ in all cases, so $\varphi_H(x) \ge (r+1) - 1 = r$, meaning $x \in A$. By Theorem~\ref{thm:intro-shadow}, $Q_n[S_r]$ is connected.
+
+For any undirected edge $u \sim v$ inside $S_r$, without loss of generality $u \lessdot v$. Since $\varphi_{H_1}(u) \le \varphi_{H_1}(v)$, $\varphi_{H_2}(u) \le \varphi_{H_2}(v)$, and their sum $\varphi_H(u) = \varphi_H(v) = r$ is unchanged, we obtain $\varphi_{H_1}(u) = \varphi_{H_1}(v)$ and $\varphi_{H_2}(u) = \varphi_{H_2}(v)$. Because $Q_n[S_r]$ is connected, $\varphi_{H_1}$ and $\varphi_{H_2}$ are constant on $S_r$, equal to integers $a_r, b_r$ with $a_r + b_r = r$.
+
+Along any maximal chain from $0^n$ to $1^n$, the potential $\varphi_H$ visits $0,1,\dots,k$ consecutively by unit steps. Thus for each $r \in \{1,\dots,k\}$, we have $(a_r - a_{r-1}, b_r - b_{r-1}) \in \{(1,0), (0,1)\}$. Setting $R_1 := \{r \in \{1,\dots,k\} : a_r = a_{r-1}+1\}$ and $R_2 := \{r \in \{1,\dots,k\} : b_r = b_{r-1}+1\}$ yields the partition $\{1,\dots,k\} = R_1 \sqcup R_2$ with $|R_1| = a_k = k_1$ and $|R_2| = b_k = k_2$. For any $x \in Q_n$ and $1 \le i \le k_1$, we have $\varphi_{H_1}(x) \ge i$ if and only if $\varphi_H(x) \ge r_i$, so $\delta_i(H_1) = \delta_{r_i}(H)$, and symmetrically $\delta_j(H_2) = \delta_{s_j}(H)$.
+\end{proof}
+
+We can now complete the proof of Theorem~\ref{thm:intro-main}(2).
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-main}(2)]
+For the upper bound, realize each non-constant $\rho_j(f)$ and $\delta_i(f)$ by a monotone formula of minimum leaf size, and combine them using the alternating representation from Theorem~\ref{thm:intro-main}(1), omitting trivial constant conjuncts and disjuncts. The resulting formula uses exactly $k = d(f)$ depth-$1$ parallel negations and $\Phi(f)$ leaves, so $L^{(d(f))}(f) \le \Phi(f)$.
+
+For the lower bound, we prove by structural induction on a formula $H$ that if $\eval(H)$ is chain-tight with $k := \negc(H) = d(\eval(H))$, then $L(H) \ge \Phi(H)$. By Lemma~\ref{lem:drop-bound}(1), every subformula of $H$ satisfies the same hypothesis.
+
+\medskip\noindent\textbf{Base case ($H = x_i$ or $H \in \{0,1\}$, $k = 0$).}
+Here $\rho_0(H) = \eval(H)$, so $\Phi(H) = L_m^*(\eval(H)) = L(H)$.
+
+\medskip\noindent\textbf{Negation step ($H = \neg G$, $k = \negc(G) + 1 \ge 1$).}
+By Lemma~\ref{lem:drop-bound}, $G$ is chain-tight with $d(G) = k-1$, $G(0^n) = 0$, and $G(1^n) = 1$. For any $v \in Q_n$ and any monotone path $P$ from $0^n$ to $v$, identity~\eqref{eq:telescope} yields
+\[
+  \varphi_H(v) = \drops_P(\neg G) = \rises_P(G) = \drops_P(G) + G(v) - G(0^n) = \varphi_G(v) + G(v).
+\]
+Direct substitution into~\eqref{eq:def-delta} and~\eqref{eq:def-rho} yields the shift identities:
+\begin{align*}
+  \delta_i(H)(v) &= \mathbf{1}[\varphi_G(v) + G(v) \ge i] = \rho_{i-1}(G)(v) && (1 \le i \le k), \\
+  \rho_0(H) &\equiv 1, \qquad \rho_k(H) \equiv 0, \\
+  \rho_j(H)(v) &= \mathbf{1}[\varphi_G(v) \ge j] = \delta_j(G)(v) && (1 \le j \le k-1).
+\end{align*}
+Since $L_m^*(1) = L_m^*(0) = 0$, we conclude that $\Phi(H) = \Phi(G) \le L(G) = L(H)$.
+
+\medskip\noindent\textbf{Disjunction step ($H = H_1 \lor H_2$, $k_1 = \negc(H_1)$, $k_2 = \negc(H_2)$, $k = k_1 + k_2$).}
+By Lemma~\ref{lem:drop-bound}(2), $\varphi_H(v) = \varphi_{H_1}(v) + \varphi_{H_2}(v)$ for all $v \in Q_n$. Applying Lemma~\ref{lem:level-const} gives the partition $\{1,\dots,k\} = R_1 \sqcup R_2$ with $R_1 = \{r_1 < \dots < r_{k_1}\}$, $R_2 = \{s_1 < \dots < s_{k_2}\}$, and
+\begin{equation}\label{eq:or-deltas}
+  \sum_{i=1}^{k} L_m^*(\delta_i(H)) = \sum_{i=1}^{k_1} L_m^*(\delta_i(H_1)) + \sum_{j=1}^{k_2} L_m^*(\delta_j(H_2)).
+\end{equation}
+
+We next claim that if $t \in \{0,\dots,k-1\}$ and $t+1 \in R_1$, then $H_2(x) = 0$ for all $x \in S_t$ (and symmetrically, if $t+1 \in R_2$, then $H_1(x) = 0$ for all $x \in S_t$). Indeed, given $x \in S_t$, extend $x$ along a monotone chain toward $1^n$ and let $u' \lessdot v$ be the first edge leaving $S_t$ into $S_{t+1}$. Since $\varphi_H$ increases across $u' \lessdot v$, we have $H(v) = 0$, hence $H_2(v) = 0$. Because $t+1 \in R_1$, we have $\varphi_{H_2}(x) = b_t = b_{t+1} = \varphi_{H_2}(v)$, so $H_2$ has no drops along the path from $x$ to $v$; consequently $H_2(x) \le H_2(v) = 0$.
+
+Using this vanishing property, we identify every $\rho_a(H_1)$ and $\rho_b(H_2)$. Set $r_0 := 0$ and $s_0 := 0$. For $0 \le a < k_1$, set $r := r_{a+1} \in R_1$. We verify that $\rho_a(H_1) = \rho_{r-1}(H)$ pointwise on $Q_n$:
+\begin{itemize}
+\item if $\varphi_H(x) \ge r$, then $\varphi_{H_1}(x) \ge a+1 > a$, so both $\rho_a(H_1)(x)$ and $\rho_{r-1}(H)(x)$ equal $1$;
+\item if $\varphi_H(x) < r_a$, then $\varphi_{H_1}(x) < a$, so both equal $0$;
+\item if $r_a \le \varphi_H(x) \le r - 2$, then $\varphi_{H_1}(x) = a$ and $\varphi_H(x)+1 \in R_2$, so $H_1(x) = 0$, and both equal $0$;
+\item if $\varphi_H(x) = r - 1$, then $\varphi_{H_1}(x) = a$ and $r \in R_1$, so $H_2(x) = 0$, whence $H_1(x) = H(x)$ and again $\rho_a(H_1)(x) = \rho_{r-1}(H)(x)$.
+\end{itemize}
+Symmetrically, $\rho_b(H_2) = \rho_{s_{b+1}-1}(H)$ for all $0 \le b < k_2$. At the top level $k$, on $S_k$ we have $\rho_k(H) = H = H_1 \lor H_2 = \rho_{k_1}(H_1) \lor \rho_{k_2}(H_2)$. On $S_t$ with $t < k$, if $a_t = k_1$ then $t+1 \in R_2$ so $H_1 \equiv 0$ on $S_t$, which implies $\rho_{k_1}(H_1) \equiv 0$ on $S_t$ (and if $a_t < k_1$ then $\rho_{k_1}(H_1) \equiv 0$ on $S_t$ by definition); symmetrically $\rho_{k_2}(H_2) \equiv 0$ on $S_t$. Thus $\rho_k(H) = \rho_{k_1}(H_1) \lor \rho_{k_2}(H_2)$ identically on $Q_n$.
+
+Since $\{r_{a+1}-1 : 0 \le a < k_1\} \sqcup \{s_{b+1}-1 : 0 \le b < k_2\} = \{0,1,\dots,k-1\}$ and $L_m^*(g_1 \lor g_2) \le L_m^*(g_1) + L_m^*(g_2)$ holds for all monotone functions $g_1, g_2$ (including constants), combining~\eqref{eq:or-deltas} with the induction hypothesis gives
+\[
+  \Phi(H) \le \Phi(H_1) + \Phi(H_2) \le L(H_1) + L(H_2) = L(H).
+\]
+
+\medskip\noindent\textbf{Conjunction step ($H = H_1 \land H_2$).}
+This is the exact dual of the disjunction step. Lemma~\ref{lem:level-const} yields the same partition $\{1,\dots,k\} = R_1 \sqcup R_2$ and~\eqref{eq:or-deltas}. For any $x \in S_t$ ($t \ge 1$), walking downward to the first edge $w \lessdot u'$ entering $S_t$ from $S_{t-1}$ gives $H(w) = 1$, hence $H_1(w) = H_2(w) = 1$; thus $t \in R_1$ implies $H_2 \equiv 1$ on $S_t$, and $t \in R_2$ implies $H_1 \equiv 1$ on $S_t$. Pointwise inspection then yields $\rho_a(H_1) = \rho_{r_a}(H)$ ($1 \le a \le k_1$), $\rho_b(H_2) = \rho_{s_b}(H)$ ($1 \le b \le k_2$), and $\rho_0(H) = \rho_0(H_1) \land \rho_0(H_2)$. Using $L_m^*(g_1 \land g_2) \le L_m^*(g_1) + L_m^*(g_2)$, we again obtain $\Phi(H) \le \Phi(H_1) + \Phi(H_2) \le L(H)$.
+\end{proof}
+
+\section{Symmetric Functions, Cubic Parity Blow-Up, and Block Compositions}\label{sec:symmetric}
+
+In this section we apply Theorem~\ref{thm:intro-main} to symmetric Boolean functions and block compositions, proving Theorem~\ref{thm:intro-sym}. Because every symmetric function depends only on Hamming weight, its canonical monotone chain consists purely of threshold functions $T_r^n$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:intro-sym}]
+Let $f(x) = w(|x|)$ be a non-constant symmetric function on $Q_n$. Along every maximal chain $C$ from $0^n$ to $1^n$, the Hamming weight increases by $1$ at each step, so $f$ drops from $1$ to $0$ at precisely the weight set $D(f) := \{r \in \{1,\dots,n\} : w(r-1) = 1, w(r) = 0\}$ and rises from $0$ to $1$ at precisely $U(f) := \{r \in \{1,\dots,n\} : w(r-1) = 0, w(r) = 1\}$. Hence $f$ is chain-tight with $d(f) = |D(f)|$, and its potential $\varphi_f(x)$ equals $|D(f) \cap \{1,\dots,|x|\}|$. Direct inspection of~\eqref{eq:def-delta} and~\eqref{eq:def-rho} shows that the non-constant functions among $\{\delta_i(f)\}$ are precisely $\{T_r^n : r \in D(f)\}$, and the non-constant functions among $\{\rho_j(f)\}$ are precisely $\{T_r^n : r \in U(f)\}$. Since $D(f) \sqcup U(f) = \Trans(f)$, Theorem~\ref{thm:intro-main}(2) yields
+\[
+  L^{(d(f))}(f) = \sum_{r \in \Trans(f)} L_m(T_r^n).
+\]
+
+For $\XOR_n$ and $\XNOR_n$, every consecutive weight pair transitions, so $\Trans(f) = \{1,\dots,n\}$, while $d(\XOR_n) = \lfloor n/2 \rfloor$ and $d(\XNOR_n) = \lceil n/2 \rceil$. By Khrapchenko's theorem~\cite{Khrapchenko1971} applied to the bipartite graph between weight layers $A = \{x \in Q_n : |x| = r\}$ and $B = \{y \in Q_n : |y| = r-1\}$, the number of edges between $A$ and $B$ is $|E(A,B)| = r\binom{n}{r}$, whence
+\[
+  L_m(T_r^n) \ge \frac{|E(A,B)|^2}{|A|\cdot|B|} = \frac{r^2 \binom{n}{r}^2}{\binom{n}{r}\binom{n}{r-1}} = r(n - r + 1).
+\]
+Summing over $1 \le r \le n$ yields
+\begin{align*}
+  L^{(\lfloor n/2 \rfloor)}(\XOR_n) = L^{(\lceil n/2 \rceil)}(\XNOR_n) &= \sum_{r=1}^{n} L_m(T_r^n) \\
+  &\ge \sum_{r=1}^{n} r(n - r + 1) = \frac{n(n+1)(n+2)}{6}.
+\end{align*}
+
+For the sharpened asymptotic bound, Radhakrishnan~\cite[Theorem~1.1]{Radhakrishnan1997} proved that $L_m(T_k^n) \ge \lfloor k/2 \rfloor n \log_2(n/(k-1))$ for $2 \le k \le n/2$. By duality $L_m(T_{n+1-k}^n) = L_m(T_k^n)$, summing this bound over $2 \le k \le \lfloor n/2 \rfloor$ and doubling gives a Riemann sum converging to
+\[
+  2 n^3 \int_0^{1/2} \frac{u}{2} \log_2\Bigl(\frac{1}{u}\Bigr)\,du = \frac{2\ln 2 + 1}{16\ln 2}\,n^3 \approx 0.21516844\,n^3
+\]
+up to an $O(n^2 \log n)$ discretization error.
+\end{proof}
+
+As an immediate special case of Theorem~\ref{thm:intro-sym}, for every exact-weight function $E_r^n$ with $1 \le r < n$, we have $d(E_r^n) = 1$ and $L^{(1)}(E_r^n) = L_m(T_r^n) + L_m(T_{r+1}^n)$.
+
+Theorem~\ref{thm:intro-main} also extends to block compositions of chain-tight functions with monotone gadgets on disjoint variable blocks.
+
+\begin{proposition}[Block compositions]\label{prop:block-comp}
+Let $g \colon Q_m \to \{0,1\}$ be chain-tight with $k = d(g)$, and let $M_1,\dots,M_m$ be non-constant monotone Boolean functions on pairwise disjoint variable blocks. Then the block composition $f = g \diamond (M_1,\dots,M_m)$ is chain-tight with $d(f) = k$, and
+\[
+  L^{(k)}(f) = \sum_{j=0}^{k} L_m^*(\rho_j(g) \diamond \vec{M}) + \sum_{i=1}^{k} L_m^*(\delta_i(g) \diamond \vec{M}).
+\]
+\end{proposition}
+
+\begin{proof}
+Because $M_1,\dots,M_m$ are non-constant and monotone, each satisfies $M_j(0) = 0$ and $M_j(1) = 1$. Along any maximal chain in the product hypercube, each step flips a single variable inside one block $j$, so the image under $x \mapsto (M_1(x^{(1)}),\dots,M_m(x^{(m)}))$ changes at most one coordinate per step and traverses a maximal chain of $Q_m$ from $0^m$ to $1^m$ (with stuttering steps that do not change $g$). Hence $\drops_C(f) = d(g) = k$ for every maximal chain $C$, and $\varphi_f(x) = \varphi_g(M_1(x^{(1)}),\dots,M_m(x^{(m)}))$. It follows that $\delta_i(f) = \delta_i(g) \diamond \vec{M}$ and $\rho_j(f) = \rho_j(g) \diamond \vec{M}$, and Theorem~\ref{thm:intro-main}(2) gives the claimed identity.
+\end{proof}
+
+\begin{remark}[Equal-length block formalization]\label{rem:block-padding}
+In our Lean~4 formalization (\texttt{SymmetricParity.lean}), Proposition~\ref{prop:block-comp} is stated on $m$ equal-length variable blocks (\texttt{Vert} \texttt{(m * b)}). This entails no loss of generality: given disjoint blocks of arbitrary sizes $b_1,\dots,b_m$, setting $b := \max_j b_j$ and padding each block with $b - b_j$ dummy variables preserves monotonicity, non-constancy, and exact negation-limited formula size (since any dummy variable in a formula can be replaced by the constant $0$ without increasing leaf count or negation count).
+\end{remark}
+
+\section{Exact 1-Negation DAG Circuit Complexity}\label{sec:circuits}
+
+We now turn from formulas to directed acyclic circuits at the minimum negation budget $t = 1$ for chain-tight functions with $d(f) = 1$ (so $I_C(f) = \lceil \log_2(1+1) \rceil = 1$). Recall from the conventions in Section~1 that $C^{(1)}(f)$ counts only binary $\{\land,\lor\}$ gates, excluding the $\neg$ gate.
+
+\begin{theorem}[1-negation DAG circuits for $d(f)=1$]\label{thm:one-not}
+Let $f \colon Q_n \to \{0,1\}$ be chain-tight with $d(f) = 1$, and let $1 \ge \rho_0(f) \ge \delta_1(f) \ge \rho_1(f) \ge 0$ be its canonical monotone chain.
+\begin{enumerate}
+\item In every $1$-negation DAG circuit $\mathcal{C}$ computing $f$, the input wire of the unique $\neg$ gate computes $\delta_1(f)$ identically on $Q_n$. Moreover, replacing the output wire $z = \neg \delta_1(f)$ of the $\neg$ gate by the constant $1$ (respectively, $0$) yields a monotone circuit computing $\rho_0(f)$ (respectively, $\rho_1(f)$).
+\item If $f(0^n) = 1$ and $f(1^n) = 0$, then $C^{(1)}(f) = C_m(\delta_1(f))$. If $f(0^n) = 0$ and $f(1^n) = 0$, then $C^{(1)}(f) = C_m(\rho_0(f), \delta_1(f)) + 1$. If $f(0^n) = 1$ and $f(1^n) = 1$, then $C^{(1)}(f) = C_m(\delta_1(f), \rho_1(f)) + 1$.
+\item If $f(0^n) = 0$ and $f(1^n) = 1$, then
+\[
+  C^{(1)}(f) \ge \min\bigl(C_m(\rho_0(f), \delta_1(f)),\, C_m(\rho_1(f), \delta_1(f))\bigr) + 2.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\medskip\noindent\textbf{(1)}
+Any $1$-negation DAG circuit $\mathcal{C}$ computes $f(x) = M(x, \neg G(x))$, where $G$ is monotone (its subcircuit contains no $\neg$ gate) and $M(x,z)$ is monotone in $(x,z)$. Along any maximal chain $C$, the function $f$ drops from $1$ to $0$ at the unique covering edge $u \lessdot v$ where $\delta_1(f)$ rises from $0$ to $1$. Since $M$ is monotone in $(x,z)$, the inequality $M(u, \neg G(u)) = 1 > 0 = M(v, \neg G(v))$ implies $\neg G(u) = 1$ and $\neg G(v) = 0$, that is, $G(u) = 0$ and $G(v) = 1$. Thus the monotone functions $G$ and $\delta_1(f)$ have identical transition edges along every maximal chain, so $G = \delta_1(f)$ identically on $Q_n$.
+
+Now consider $M(x, 1)$. Whenever $\delta_1(f)(x) = 0$, we have $\neg \delta_1(f)(x) = 1$, so $M(x,1) = f(x) = \rho_0(f)(x)$. Whenever $\delta_1(f)(x) = 1$, walking downward from $x$ along a monotone chain toward $0^n$ hits a boundary edge $u \lessdot v$ with $u \le x$, $\delta_1(f)(u) = 0$, and $\delta_1(f)(v) = 1$; since $f$ drops on $u \lessdot v$, we have $f(u) = 1$, and monotonicity of $M$ gives $M(x,1) \ge M(u,1) = f(u) = 1 = \rho_0(f)(x)$. Hence $M(x,1) = \rho_0(f)(x)$ for all $x \in Q_n$. Symmetrically, $M(x,0) = \rho_1(f)(x)$ for all $x \in Q_n$.
+
+\medskip\noindent\textbf{(2)}
+If $f(0^n) = 1$ and $f(1^n) = 0$, then $\rho_0 \equiv 1$ and $\rho_1 \equiv 0$, so $f = \neg \delta_1(f)$. Computing $\delta_1(f)$ in $C_m(\delta_1(f))$ binary gates and applying one $\neg$ gate yields the upper bound, while part~(1) gives the matching lower bound.
+
+Suppose next that $f(0^n) = 0$ and $f(1^n) = 0$, so $\rho_1 \equiv 0$ and $f = \rho_0(f) \land \neg \delta_1(f)$. Computing $(\rho_0(f), \delta_1(f))$ in $C_m(\rho_0(f), \delta_1(f))$ binary gates, negating $\delta_1(f)$, and adding one $\land$ gate gives $C^{(1)}(f) \le C_m(\rho_0(f), \delta_1(f)) + 1$. Conversely, in any $1$-negation circuit $\mathcal{C}$ computing $f$, the negated wire $z = \neg \delta_1(f)$ cannot be the output wire because $z(0^n) = 1 \neq 0 = f(0^n)$, and $z$ must feed at least one binary gate $g$ (otherwise $f$ would be monotone, contradicting $d(f) = 1$). Replacing $z$ by the constant $1$ and propagating constants ($u \land 1 \mapsto u$, $u \lor 1 \mapsto 1$) leaves the monotone subcircuit for $\delta_1(f)$ intact, yields output $\rho_0(f)$ by part~(1), and eliminates at least the binary gate $g$. This yields a monotone two-output circuit for $(\rho_0(f), \delta_1(f))$ with at most $\binSize(\mathcal{C}) - 1$ binary gates, so $C^{(1)}(f) \ge C_m(\rho_0(f), \delta_1(f)) + 1$. The case $f(0^n) = f(1^n) = 1$ is dual, substituting $z := 0$.
+
+\medskip\noindent\textbf{(3)}
+Suppose $f(0^n) = 0$ and $f(1^n) = 1$, and let $\mathcal{C}$ be a minimum-size $1$-negation circuit computing $f$. The wire $z = \neg \delta_1(f)$ cannot be the output wire, nor can it feed the output gate $g_{\mathrm{out}}$ directly: if $g_{\mathrm{out}} = u \land z$ then $f(1^n) \le z(1^n) = 0$, and if $g_{\mathrm{out}} = u \lor z$ then $f(0^n) \ge z(0^n) = 1$, both contradictions. Let $g_1 \neq g_{\mathrm{out}}$ be an active binary gate fed by $z$ (meaning $g_1$ has a directed path to $g_{\mathrm{out}}$); then $g_1$ feeds some subsequent binary gate $g_2 \neq g_1$. If $g_1 = u \lor z$, substituting $z := 1$ evaluates $g_1$ to the constant $1$ and eliminates both $g_1$ and $g_2$ under constant propagation, yielding a monotone circuit for $(\rho_0(f), \delta_1(f))$ of binary size at most $\binSize(\mathcal{C}) - 2$. If $g_1 = u \land z$, substituting $z := 0$ evaluates $g_1$ to $0$ and eliminates both $g_1$ and $g_2$, yielding a monotone circuit for $(\rho_1(f), \delta_1(f))$ of binary size at most $\binSize(\mathcal{C}) - 2$. Combining both cases gives the stated bound.
+\end{proof}
+
+We now apply Theorem~\ref{thm:one-not}(3) to $3$-variable parity, giving complete combinatorial proofs of the required monotone circuit lower bounds. In \texttt{OneNegCircuit.lean}, these results are formalized under the theorem names \texttt{maj3\_monoCircuitSize\_ge\_four}, \texttt{pair\_t1\_maj3\_ge\_five}, \texttt{pair\_t3\_maj3\_ge\_five}, and \texttt{xor3\_one\_not\_circuit\_ge\_seven}.
+
+\begin{corollary}\label{cor:xor3-circuit}
+We have $C_m(\MAJ_3) = 4$, $C_m(T_1^3, \MAJ_3) = C_m(T_3^3, \MAJ_3) = 5$, and consequently
+\[
+  C^{(1)}(\XOR_3) \ge 7 > 6 = C_{U_2}(\XOR_3).
+\]
+\end{corollary}
+
+\begin{proof}
+We establish the three monotone circuit bounds in order.
+
+\medskip\noindent\textbf{Step 1: $C_m(\MAJ_3) = 4$.}
+The upper bound $4$ is realized by $((x_1 \lor x_2) \land x_3) \lor (x_1 \land x_2)$. For the lower bound, suppose for contradiction that a monotone circuit computes $\MAJ_3$ using at most $3$ binary gates. Neither $0$, $1$, nor $2$ gates suffice: a $1$-gate circuit depends on at most two variables, and in a $2$-gate circuit with output gate $g_1 = u \lor v$, both inputs satisfy $u, v \le \MAJ_3$; since neither constant $1$ nor any single variable $x_i$ satisfies $x_i \le \MAJ_3$ (evaluating at the unit vector $e_i$ gives $1 > 0 = \MAJ_3(e_i)$), both $u$ and $v$ lie in $\{0, g_0\}$, reducing to a $1$-gate circuit (the case $g_1 = u \land v$ is dual).
+
+Thus the circuit has three binary gates $g_0, g_1, g_2$ with output $g_2$. Assume $g_2 = u \lor v$ (the case $g_2 = u \land v$ is exact dual). Since $u, v \le \MAJ_3$, both inputs lie in $\{0, g_0, g_1\}$, and since neither $g_0$ nor $g_1$ alone equals $\MAJ_3$, we must have $\MAJ_3 = g_0 \lor g_1$. In particular $g_0 \le \MAJ_3$ and $g_0 \not\equiv 0$; because $g_0$ has inputs only from $\{0,1,x_1,x_2,x_3\}$, we must have $g_0 = x_p \land x_q$ for two distinct variables $p, q$. Let $r$ be the third variable. Then $g_1 \le \MAJ_3$ must evaluate to $1$ on both $e_p + e_r$ and $e_q + e_r$, because $g_0$ vanishes on both inputs. If $g_1 = a \lor b$, then $a, b \le \MAJ_3$, so $a, b \in \{0, g_0\}$, both of which vanish on $e_p + e_r$, a contradiction. If $g_1 = a \land b$, then every wire in $\{0,1,x_1,x_2,x_3,g_0\}$ that evaluates to $1$ on both $e_p + e_r$ and $e_q + e_r$ must be $1$ or $x_r$, both of which also evaluate to $1$ on $e_r$; this implies $g_1(e_r) = 1 > 0 = \MAJ_3(e_r)$, a contradiction. Hence $C_m(\MAJ_3) \ge 4$.
+
+\medskip\noindent\textbf{Step 2: $C_m(T_1^3, \MAJ_3) = C_m(T_3^3, \MAJ_3) = 5$.}
+Let $\mathcal{P}$ be a monotone two-output circuit computing $(T_1^3, \MAJ_3)$. Since $T_1^3$ is neither constant nor a single variable, its output wire is a binary gate $g_{k_1}$. Substituting the constant $1$ for the output of $g_{k_1}$ and propagating constants eliminates at least the gate $g_{k_1}$, producing a monotone circuit $\mathcal{M}$ with $\binSize(\mathcal{M}) \le \binSize(\mathcal{P}) - 1$. For every $x \in Q_3$ with $|x| \ge 1$, we have $T_1^3(x) = 1$, so $\mathcal{M}(x) = \MAJ_3(x)$. At $x = 000$, monotonicity gives $\mathcal{M}(000) \le \mathcal{M}(100) = \MAJ_3(100) = 0 = \MAJ_3(000)$. Hence $\mathcal{M}$ computes $\MAJ_3$, and Step~1 yields $C_m(T_1^3, \MAJ_3) \ge C_m(\MAJ_3) + 1 \ge 5$. The upper bound $5$ is given by $a = x_1 \lor x_2$, $b = x_1 \land x_2$, $T_1^3 = a \lor x_3$, $c = a \land x_3$, $\MAJ_3 = b \lor c$. Dually, substituting $0$ for the output gate of $T_3^3$ in a circuit for $(T_3^3, \MAJ_3)$ preserves $\MAJ_3$ on all $|x| \le 2$ and by monotonicity at $x = 111$, giving $C_m(T_3^3, \MAJ_3) = 5$.
+
+\medskip\noindent\textbf{Step 3: Conclusion for $\XOR_3$.}
+Since $\XOR_3$ is chain-tight with $d(\XOR_3) = 1$, $\XOR_3(000) = 0$, $\XOR_3(111) = 1$, and canonical monotone chain $(\rho_0, \delta_1, \rho_1) = (T_1^3, \MAJ_3, T_3^3)$, Theorem~\ref{thm:one-not}(3) and Step~2 yield
+\[
+  C^{(1)}(\XOR_3) \ge \min\bigl(C_m(T_1^3, \MAJ_3),\, C_m(T_3^3, \MAJ_3)\bigr) + 2 = 7 > 6 = C_{U_2}(\XOR_3). \qedhere
+\]
+\end{proof}
+
+\section{Formal Verification, Finite Computations, and an Open Problem}\label{sec:formal}
+
+All main results of Sections~\ref{sec:shadow} through~\ref{sec:circuits} have been mechanized in Lean~4 (\texttt{v4.37.0-rc1}) in a self-contained project with zero external dependencies (no Mathlib) and zero unproven lemmas. The audit script \texttt{Audit.lean} checks all $35$ top-level theorems across Theorems~\ref{thm:intro-shadow}, \ref{thm:intro-main}, \ref{thm:intro-sym}, Proposition~\ref{prop:block-comp}, Theorem~\ref{thm:one-not}, and Corollary~\ref{cor:xor3-circuit}, confirming that every proof depends only on the standard Lean~4 kernel axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). In particular, Khrapchenko's theorem on monotone threshold formulas is formalized in a pure natural-number cross-multiplied form so that the cubic lower bound $6 L^{(\lfloor n/2 \rfloor)}(\XOR_n) \ge n(n+1)(n+2)$ requires no real or rational arithmetic.
+
+Independent exhaustive Python verification (\texttt{verify.py}) confirms the exact finite data for $n \le 4$:
+\begin{itemize}
+\item On $Q_4$, there are $168$ upsets, $201$ valid double-shadow pairs (all connected, maximum diameter $4$), and $822$ valid single-shadow pairs ($225$ disconnected).
+\item The number of non-constant chain-tight Boolean functions is $10$ for $n=2$, $74$ for $n=3$, and $1978$ for $n=4$, matching the strict-shadow monotone chain bijection of Theorem~\ref{thm:intro-main}(1) with zero exceptions.
+\item For $n=3$, $L^{(1)}(\XOR_3) = 11 > 10 = L^{(2)}(\XOR_3) = L(\XOR_3)$. For $n=4$, Theorem~\ref{thm:intro-sym} gives $L^{(2)}(\XOR_4) = L_m(T_1^4)+L_m(T_2^4)+L_m(T_3^4)+L_m(T_4^4) = 4+8+8+4 = 24$, whereas adding a single negation drops the size discontinuously to the unrestricted optimum $L^{(3)}(\XOR_4) = 16 = L(\XOR_4)$, witnessed by
+\begin{multline*}
+  \bigl(((x_1 \lor x_4) \land \neg(x_1 \land x_4)) \lor ((x_2 \lor x_3) \land \neg(x_2 \land x_3))\bigr) \\
+  \land \bigl(\neg((x_1 \lor x_4) \land (x_2 \lor x_3)) \lor (x_1 \land x_4) \lor (x_2 \land x_3)\bigr).
+\end{multline*}
+\item For $1$-negation DAG circuits on $n=3$, exhaustive search over all $55$ chain-tight functions with $d(f)=1$ confirms Theorem~\ref{thm:one-not}(2) on all $54$ cases with $\rho_0 \equiv 1$ or $\rho_1 \equiv 0$, and determines the exact binary-gate complexity $C^{(1)}(\XOR_3) = 8$ (realized by computing $(T_1^3, \MAJ_3, T_3^3)$ in $6$ monotone gates, negating $\MAJ_3$, and outputting $(T_1^3 \land \neg \MAJ_3) \lor T_3^3$), one gate above the analytical lower bound $7$ of Corollary~\ref{cor:xor3-circuit}.
+\end{itemize}
+
+The sharp drop from $L^{(2)}(\XOR_4) = 24$ to $L^{(3)}(\XOR_4) = 16$ highlights the regime of intermediate negation budgets $\lfloor n/2 \rfloor < t \le n^2/4$. Partitioning the $n$ variables into $b$ blocks and combining block parities recursively yields an upper bound of order $O(n^4/t)$ when monotone threshold formulas of quadratic size are used, suggesting the following quantitative tradeoff question.
+
+\begin{conjecture}[Parity size--negation tradeoff]\label{conj:tradeoff}
+For every $n \ge 2$ and every negation budget $t \ge \lfloor n/2 \rfloor$, we have $L^{(t)}(\XOR_n) \cdot t = \Omega(n^4)$.
+\end{conjecture}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "P93",
+  "result_dir": "2026-12-22-generalized-period-doubling-maw",
+  "title": "Generalized period-doubling words: minimal absent words",
+  "field": "combinatorics-on-words",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "reaslab:P93",
+  "date": "2026-12-22",
+  "theorems": [
+    "P93.maw_three_families",
+    "P93.closed_form_general",
+    "P93.mawset_lift_iff",
+    "P93.mawset_ncard_lift"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "Problems.P93"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  },
+  "archive": "archive/research-P93"
+}

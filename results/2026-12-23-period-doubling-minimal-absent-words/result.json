@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "P87",
+  "result_dir": "2026-12-23-period-doubling-minimal-absent-words",
+  "title": "Period-doubling word: minimal absent words",
+  "field": "combinatorics-on-words",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "reaslab:P87",
+  "date": "2026-12-23",
+  "theorems": [
+    "P87.maw_length_set",
+    "P87.maw_card_two",
+    "P87.maw_card_Lk",
+    "P87.maw_recursion"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "Problems.P87"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  },
+  "archive": "archive/research-P87"
+}

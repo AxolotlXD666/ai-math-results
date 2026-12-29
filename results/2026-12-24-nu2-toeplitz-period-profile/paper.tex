@@ -1,0 +1,325 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\nuTwo}{\nu_2}
+\newcommand{\Lf}{L_f}
+\newcommand{\Per}{\mathrm{PeriodAt}}
+
+\title{\textbf{Factor Period Profiles of $\nu_2$-Toeplitz Words}}
+\author{Fangyu Kong\\[2pt]\small Produced with DeepSeek V4.1 Flash 1214 and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a function $f\colon\Z_{\ge 0}\to\Sigma$, the $\nuTwo$-Toeplitz word is $c_f(j)=f(\nuTwo(j))$ ($j\ge 1$), where $\nuTwo(j)$ is the $2$-adic valuation of $j$. For $p\ge 1$, let $\Lf(p)$ be the supremum of lengths of $p$-periodic factors of $c_f$. Writing $p=2^t m$ ($m$ odd) and $B_t=\{u\ge 1 : f(t+u)\neq f(t)\}$, we reduce $\Lf(p)$ to the maximal gap in a scaled mismatch set $M_t(m)$. We prove that $\Lf(p)=p+2^t-1$ when $B_t=\Z_{\ge 1}$ (including injective $f$ and the ruler word), $\Lf(p)=p+3\cdot 2^t-1$ when $B_t$ is the set of odd positive integers (including the period-doubling word), and $c_f$ is globally $2^t$-periodic when $B_t=\varnothing$. For $f(s)=s\bmod 3$, we prove $\Lf(2)=7$ and $\Lf(6)=9$, so $\Lf(p)-p$ can depend on $m$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Toeplitz words, introduced by Jacobs and Keane~\cite{JacobsKeane1969} and studied systematically in combinatorics on words~\cite{CassaigneKarhumaki1997,Lothaire2002}, are infinite words built by iteratively filling periodic progressions of holes. A particularly structured subfamily arises from the $2$-adic valuation $\nuTwo(j) = \max\{t \ge 0 : 2^t \mid j\}$: for any alphabet $\Sigma$ and any function $f : \Z_{\ge 0} \to \Sigma$, we define the \emph{$\nuTwo$-Toeplitz word} $c_f = (c_f(j))_{j \ge 1}$ by
+\begin{equation}\label{eq:word-def}
+  c_f(j) = f(\nuTwo(j)) \qquad (j \ge 1).
+\end{equation}
+Two classical examples belong to this family~\cite{AlloucheShallit2003}: the ruler (or Zimin) word corresponds to $f(s) = s + 1$, and the binary period-doubling word corresponds to $f(s) = s \bmod 2$.
+
+While factor complexity and average local periods (such as the periodic complexity function analyzed for the period-doubling word by Rampersad~\cite{Rampersad2023}) measure aggregate repetitiveness, a finer invariant records the longest factor of $c_f$ supporting each individual period $p \ge 1$. Formally, a factor $c_f(i) c_f(i+1) \cdots c_f(i+\ell-1)$ of length $\ell \ge 0$ starting at position $i \ge 1$ has \emph{period $p$} if
+\[
+  c_f(i + k) = c_f(i + k + p) \qquad \text{for all integers } k \text{ with } 0 \le k < \ell - p.
+\]
+We define the \emph{factor period profile} of $c_f$ to be
+\[
+  \Lf(p) = \sup\bigl\{\,\ell \ge 0 : \text{some factor of } c_f \text{ of length } \ell \text{ has period } p\,\bigr\} \in \Z_{\ge 0} \cup \{\infty\}.
+\]
+Every factor of length at most $p$ vacuously has period $p$, so $\Lf(p) \ge p$ for all $p \ge 1$.
+
+Our goal is to determine how $\Lf(p)$ depends on the arithmetic decomposition $p = 2^t m$ (where $t = \nuTwo(p)$ and $m$ is odd) and on the value distribution of $f$ above level $t$. To capture the latter, for each $t \ge 0$ we define the \emph{difference set}
+\begin{equation}\label{eq:Bt-def}
+  B_t = \{\,u \ge 1 : f(t + u) \neq f(t)\,\}
+\end{equation}
+and, for each odd $m \ge 1$, the \emph{scaled mismatch set}
+\begin{equation}\label{eq:Mt-def}
+  M_t(m) = \{\,y \ge 1 : c_f(2^t y) \neq c_f(2^t y + 2^t m)\,\}.
+\end{equation}
+In Section~\ref{sec:framework} we show that every mismatch $c_f(j) \neq c_f(j + p)$ occurs at a multiple $j = 2^t y$ with $y \in M_t(m)$, and that membership in $M_t(m)$ is governed entirely by $B_t$ and the parity of $y$ (Lemma~\ref{lem:mismatch}). Consequently, $\Lf(p) = p + 2^t G - 1$ whenever $G \ge 1$ is the maximum gap between consecutive elements of $M_t(m) \cup \{0\}$ (Lemma~\ref{lem:gap}).
+
+Using this reduction, we establish closed-form profiles in three regimes for $B_t$.
+
+\begin{theorem}\label{thm:full}
+Let $p \ge 1$ and $t = \nuTwo(p)$. If $B_t = \Z_{\ge 1}$, that is, $f(t + u) \neq f(t)$ for all $u \ge 1$, then
+\[
+  \Lf(p) = p + 2^t - 1.
+\]
+In particular, if $f$ is injective (for instance, the ruler word $f(s) = s + 1$), then $\Lf(p) = p + 2^{\nuTwo(p)} - 1$ for every $p \ge 1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:odd}
+Let $p \ge 1$ and $t = \nuTwo(p)$. If $B_t = 2\Z_{\ge 0} + 1$, that is, $f(t + u) \neq f(t)$ if and only if $u$ is odd, then
+\[
+  \Lf(p) = p + 3 \cdot 2^t - 1.
+\]
+In particular, for the period-doubling word $f(s) = s \bmod 2$, we have $\Lf(p) = p + 3 \cdot 2^{\nuTwo(p)} - 1$ for every $p \ge 1$.
+\end{theorem}
+
+\begin{theorem}\label{thm:degenerate}
+Let $p \ge 1$ and $t = \nuTwo(p)$. If $B_t = \varnothing$, that is, $f(t + u) = f(t)$ for all $u \ge 1$, then $c_f(j + 2^t) = c_f(j)$ for every $j \ge 1$. In particular, the entire word $c_f$ has period $2^t$ (and hence period $p$), so $\Lf(p) = \infty$.
+\end{theorem}
+
+In Theorems~\ref{thm:full} and~\ref{thm:odd}, the excess $\Lf(p) - p$ depends only on $t = \nuTwo(p)$ and is independent of the odd part $m = p / 2^t$. It is therefore natural to ask whether $\Lf(p) - p$ is always a function of $\nuTwo(p)$ alone whenever $\Lf(p)$ is finite. Our fourth main result shows that this fails already for $f_3(s) = s \bmod 3$.
+
+\begin{theorem}\label{thm:counterexample}
+Let $f_3(s) = s \bmod 3$. Then
+\[
+  L_{f_3}(2) = 7 \qquad \text{and} \qquad L_{f_3}(6) = 9.
+\]
+Since $\nuTwo(2) = \nuTwo(6) = 1$ while $L_{f_3}(2) - 2 = 5 \neq 3 = L_{f_3}(6) - 6$, there is no function $g : \Z_{\ge 0} \to \Z_{\ge 0}$ such that $L_{f_3}(p) = p + g(\nuTwo(p))$ for all $p \ge 1$.
+\end{theorem}
+
+The proofs of Theorems~\ref{thm:full} to~\ref{thm:counterexample} are elementary and completely self-contained, and have been formally verified in Lean~4.
+
+\medskip
+\noindent\textbf{Organization.}
+In Section~\ref{sec:framework} we prove the $2$-adic valuation trichotomy, the scaled mismatch criterion for $M_t(m)$, and the general correspondence between gaps in $M_t(m)$ and the profile $\Lf(p)$. Section~\ref{sec:closed-forms} proves Theorems~\ref{thm:full}, \ref{thm:odd}, and~\ref{thm:degenerate}; the lower bound in Theorem~\ref{thm:odd} relies on an explicit witness table indexed by $m \bmod 16$. Section~\ref{sec:counterexample} proves Theorem~\ref{thm:counterexample} by establishing exact $3$-block and $2$-block covering bounds together with explicit periodic factors for $p = 2$ and $p = 6$. Section~\ref{sec:verification} summarizes the accompanying Lean~4 formalization, the standalone Python verification script, and an open question on the characterization of $m$-independence.
+
+\medskip
+\noindent\textbf{Conventions and notation.}
+Throughout the paper, $\Z_{\ge 0} = \{0, 1, 2, \dots\}$ and $\Z_{\ge 1} = \{1, 2, 3, \dots\}$. Words are $1$-indexed, with $c_f(j) = f(\nuTwo(j))$ for $j \ge 1$. For a positive integer $n$, its $2$-adic valuation $\nuTwo(n)$ is the largest integer $t \ge 0$ such that $2^t \mid n$ (and we set $\nuTwo(0) = 0$ when convenient). For a positive integer $p$, we write $t = \nuTwo(p)$ and $m = p / 2^t$, so $p = 2^t m$ with $m$ odd. We write $\Per_f(p, i, \ell)$ for the predicate that $c_f(i + k) = c_f(i + k + p)$ for all integers $k$ with $0 \le k < \ell - p$.
+
+\section{The Scaled Mismatch Criterion and Gap Framework}
+\label{sec:framework}
+
+To analyze the factor period profile $\Lf(p)$ for an arbitrary function $f : \Z_{\ge 0} \to \Sigma$, we first locate all indices $j \ge 1$ where $c_f(j) \neq c_f(j + p)$. Because $c_f(j)$ depends only on $\nuTwo(j)$, the location of mismatches is controlled by the standard trichotomy for the $2$-adic valuation of a sum.
+
+\begin{lemma}[$2$-adic valuation trichotomy]\label{lem:trichotomy}
+Let $j, p \ge 1$ be integers, and set $s = \nuTwo(j)$ and $t = \nuTwo(p)$. Then
+\[
+  \nuTwo(j + p) =
+  \begin{cases}
+    s, & \text{if } s < t, \\
+    t, & \text{if } s > t, \\
+    \ge t + 1, & \text{if } s = t.
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+Write $j = 2^s j'$ and $p = 2^t p'$ with $j'$ and $p'$ odd. If $s < t$, then $j + p = 2^s(j' + 2^{t - s} p')$, where $2^{t - s} p'$ is even because $t - s \ge 1$; hence $j' + 2^{t - s} p'$ is odd and $\nuTwo(j + p) = s$. If $s > t$, then similarly $j + p = 2^t(2^{s - t} j' + p')$ with $2^{s - t} j' + p'$ odd, so $\nuTwo(j + p) = t$. If $s = t$, then $j + p = 2^t(j' + p')$, where $j' + p'$ is even as the sum of two odd integers, so $\nuTwo(j + p) \ge t + 1$.
+\end{proof}
+
+By Lemma~\ref{lem:trichotomy}, whenever $\nuTwo(j) < t$ we have $\nuTwo(j + p) = \nuTwo(j)$, so $c_f(j) = c_f(j + p)$ automatically. Every mismatch therefore occurs at a multiple of $2^t$. Rescaling by $2^t$ yields a simple membership test for the scaled mismatch set $M_t(m)$ defined in~\eqref{eq:Mt-def}.
+
+\begin{lemma}[Scaled mismatch criterion]\label{lem:mismatch}
+Let $p = 2^t m \ge 1$ with $t = \nuTwo(p)$ and $m$ odd.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item For every integer $j \ge 1$, we have $c_f(j) \neq c_f(j + p)$ if and only if $j = 2^t y$ for some $y \in M_t(m)$.
+  \item For every integer $y \ge 1$, we have $y \in M_t(m)$ if and only if
+  \[
+    \bigl(y \text{ is even and } \nuTwo(y) \in B_t\bigr)
+    \quad \text{or} \quad
+    \bigl(y \text{ is odd and } \nuTwo(y + m) \in B_t\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $c_f(j) \neq c_f(j + p)$, then $\nuTwo(j) \neq \nuTwo(j + p)$. By Lemma~\ref{lem:trichotomy}, the case $\nuTwo(j) < t$ is impossible, so $\nuTwo(j) \ge t$ and hence $2^t \mid j$. Writing $j = 2^t y$ with $y \ge 1$, the condition $c_f(j) \neq c_f(j + p)$ becomes $c_f(2^t y) \neq c_f(2^t y + 2^t m)$, which is the definition of $y \in M_t(m)$. The converse holds by the same identity.
+
+\medskip
+\noindent (2) Let $j = 2^t y$, so that $j + p = 2^t(y + m)$. Then $\nuTwo(j) = t + \nuTwo(y)$ and $\nuTwo(j + p) = t + \nuTwo(y + m)$, whence
+\[
+  y \in M_t(m) \iff f\bigl(t + \nuTwo(y)\bigr) \neq f\bigl(t + \nuTwo(y + m)\bigr).
+\]
+If $y$ is even, then $\nuTwo(y) \ge 1$ while $y + m$ is odd (since $m$ is odd), so $\nuTwo(y + m) = 0$; the condition reduces to $f(t + \nuTwo(y)) \neq f(t)$, which is $\nuTwo(y) \in B_t$. If $y$ is odd, then $\nuTwo(y) = 0$ while $y + m$ is even (so $\nuTwo(y + m) \ge 1$); the condition reduces to $f(t) \neq f(t + \nuTwo(y + m))$, which is $\nuTwo(y + m) \in B_t$.
+\end{proof}
+
+We now translate bounds on the gaps of $M_t(m)$ into bounds on $\Lf(p)$. Note that an upper bound on $\Lf(p)$ requires controlling both the consecutive differences inside $M_t(m)$ and the initial prefix before $\min M_t(m)$; both are captured simultaneously by requiring every block of $G$ consecutive positive integers to intersect $M_t(m)$.
+
+\begin{lemma}[Gap-to-period-length correspondence]\label{lem:gap}
+Let $p = 2^t m \ge 1$ with $t = \nuTwo(p)$ and $m$ odd, and let $G \ge 1$ be an integer.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item If every block $\{y, y + 1, \dots, y + G - 1\}$ with $y \ge 1$ contains an element of $M_t(m)$, then $\ell \le p + 2^t G - 1$ for all $i \ge 1$ and $\ell \ge 0$ satisfying $\Per_f(p, i, \ell)$; in particular, $\Lf(p) \le p + 2^t G - 1$.
+  \item If there exists $y \ge 1$ such that $y, y + G \in M_t(m)$ and $z \notin M_t(m)$ for all integers $z$ with $y < z < y + G$, then $\Per_f(p, 2^t y + 1, p + 2^t G - 1)$ holds; in particular, $\Lf(p) \ge p + 2^t G - 1$.
+\end{enumerate}
+Consequently, when both hypotheses hold, $\Lf(p) = p + 2^t G - 1$.
+\end{lemma}
+
+\begin{proof}
+Set $D = 2^t \ge 1$.
+
+\medskip
+\noindent (1) Suppose toward a contradiction that $\Per_f(p, i, \ell)$ holds for some $i \ge 1$ and $\ell \ge p + DG$. Since the interval $[i, i + D - 1]$ consists of $D$ consecutive positive integers, it contains a unique multiple $D y_0$ of $D$, where $y_0 \ge 1$ because $i \ge 1$. By hypothesis, there exists $z \in M_t(m)$ such that $y_0 \le z \le y_0 + G - 1$. Setting $j = D z$, we have
+\[
+  i \le D y_0 \le j \le D y_0 + D(G - 1) < (i + D) + D(G - 1) = i + DG \le i + (\ell - p).
+\]
+Hence $k = j - i$ satisfies $0 \le k < \ell - p$. By $\Per_f(p, i, \ell)$ we obtain $c_f(j) = c_f(j + p)$, whereas Lemma~\ref{lem:mismatch}(1) and $z \in M_t(m)$ yield $c_f(j) \neq c_f(j + p)$, a contradiction.
+
+\medskip
+\noindent (2) Set $i = D y + 1 \ge 1$ and $\ell = p + DG - 1$. For every integer $k$ with $0 \le k < \ell - p = DG - 1$, put $j = i + k = D y + 1 + k$. Then
+\[
+  D y < j < D y + DG = D(y + G).
+\]
+If $c_f(j) \neq c_f(j + p)$, then Lemma~\ref{lem:mismatch}(1) provides an integer $z \in M_t(m)$ with $j = D z$, which implies $y < z < y + G$ and contradicts the hypothesis. Therefore $c_f(i + k) = c_f(i + k + p)$ for all $0 \le k < \ell - p$, proving $\Per_f(p, i, \ell)$.
+\end{proof}
+
+\section{Closed-Form Profiles in Three Regimes}
+\label{sec:closed-forms}
+
+Having established the mismatch criterion and the gap framework in Section~\ref{sec:framework}, we now determine $\Lf(p)$ in the three regimes of Theorems~\ref{thm:full}, \ref{thm:odd}, and~\ref{thm:degenerate}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+Write $p = 2^t m$ with $t = \nuTwo(p)$ and $m$ odd. Let $y \ge 1$ be any integer. If $y$ is even, then $\nuTwo(y) \ge 1$, so $\nuTwo(y) \in B_t = \Z_{\ge 1}$. If $y$ is odd, then $y + m$ is even, so $\nuTwo(y + m) \ge 1$ and again $\nuTwo(y + m) \in B_t$. By Lemma~\ref{lem:mismatch}(2), we obtain $M_t(m) = \Z_{\ge 1}$.
+
+Every block $\{y\}$ of length $G = 1$ therefore contains an element of $M_t(m)$, and $y = 1$ satisfies $1, 2 \in M_t(m)$ with no integers strictly between $1$ and $2$. Applying Lemma~\ref{lem:gap} with $G = 1$ yields $\Lf(p) = p + 2^t - 1$. If $f$ is injective, then $f(t + u) \neq f(t)$ for all $t \ge 0$ and $u \ge 1$, so $B_t = \Z_{\ge 1}$ holds for every $t \ge 0$ and the formula holds for every $p \ge 1$.
+\end{proof}
+
+When $B_t$ consists of all odd positive integers, the mismatch set $M_t(m)$ is no longer all of $\Z_{\ge 1}$, because even powers of $2$ can fail to trigger a mismatch. Nevertheless, the maximum gap is uniformly $G = 3$ for every odd $m$. To establish the lower bound, we exhibit an explicit gap-$3$ witness depending only on $m \bmod 16$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Write $p = 2^t m$ with $t = \nuTwo(p)$ and $m$ odd. For each integer $z \ge 1$, define
+\[
+  v_m(z) =
+  \begin{cases}
+    \nuTwo(z), & \text{if } z \text{ is even}, \\
+    \nuTwo(z + m), & \text{if } z \text{ is odd}.
+  \end{cases}
+\]
+By Lemma~\ref{lem:mismatch}(2) and the hypothesis $B_t = 2\Z_{\ge 0} + 1$, we have $z \in M_t(m)$ if and only if $v_m(z)$ is odd. We verify the two hypotheses of Lemma~\ref{lem:gap} for $G = 3$ in two steps.
+
+\medskip
+\noindent\textbf{Step 1: Upper bound ($G \le 3$).}
+Let $y \ge 1$ and consider the three consecutive integers $y, y + 1, y + 2$.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $y$ is even.} Then $y$ and $y + 2$ are consecutive even integers, so exactly one of them is congruent to $2 \pmod 4$. For that integer $z \in \{y, y + 2\}$, we have $v_m(z) = \nuTwo(z) = 1$, which is odd, so $z \in M_t(m)$.
+  \item \emph{Case 2: $y$ is odd.} Then $y$ and $y + 2$ are both odd, so $y + m$ and $y + 2 + m$ are consecutive even integers. Exactly one of them is congruent to $2 \pmod 4$, giving $v_m(z) = \nuTwo(z + m) = 1$ for the corresponding $z \in \{y, y + 2\}$, and hence $z \in M_t(m)$.
+\end{itemize}
+Thus every block $\{y, y + 1, y + 2\}$ contains an element of $M_t(m)$. By Lemma~\ref{lem:gap}(1), we obtain $\Lf(p) \le p + 3 \cdot 2^t - 1$.
+
+\medskip
+\noindent\textbf{Step 2: Lower bound ($G \ge 3$).}
+For each odd residue class $m \bmod 16$, Table~\ref{tab:mod16} specifies an integer $y \ge 1$ together with the four values $v_m(y), v_m(y+1), v_m(y+2), v_m(y+3)$.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit gap-$3$ witnesses $y \in M_t(m)$ with $y + 3 \in M_t(m)$ and $y + 1, y + 2 \notin M_t(m)$ for $B_t = 2\Z_{\ge 0} + 1$.}
+\label{tab:mod16}
+\begin{tabular}{cccccc}
+\toprule
+$m \bmod 16$ & $y$ & $v_m(y)$ & $v_m(y+1)$ & $v_m(y+2)$ & $v_m(y+3)$ \\
+\midrule
+$1$ or $9$   & $2$  & $\nuTwo(2) = 1$     & $\nuTwo(3+m) = 2$  & $\nuTwo(4) = 2$    & $\nuTwo(5+m) = 1$ \\
+$3$ or $11$  & $15$ & $\nuTwo(15+m) = 1$  & $\nuTwo(16) = 4$   & $\nuTwo(17+m) = 2$ & $\nuTwo(18) = 1$  \\
+$5$ or $13$  & $14$ & $\nuTwo(14) = 1$    & $\nuTwo(15+m) = 2$ & $\nuTwo(16) = 4$   & $\nuTwo(17+m) = 1$ \\
+$7$ or $15$  & $3$  & $\nuTwo(3+m) = 1$   & $\nuTwo(4) = 2$    & $\nuTwo(5+m) = 2$  & $\nuTwo(6) = 1$   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We verify each row directly from the congruence of $m$ modulo $16$:
+\begin{itemize}[leftmargin=2em]
+  \item If $m \equiv 1$ or $9 \pmod{16}$, then $3 + m \equiv 4$ or $12 \pmod{16}$ (hence $\nuTwo(3 + m) = 2$) and $5 + m \equiv 6$ or $14 \pmod{16}$ (hence $\nuTwo(5 + m) = 1$).
+  \item If $m \equiv 3$ or $11 \pmod{16}$, then $15 + m \equiv 2$ or $10 \pmod{16}$ (hence $\nuTwo(15 + m) = 1$) and $17 + m \equiv 4$ or $12 \pmod{16}$ (hence $\nuTwo(17 + m) = 2$), while $\nuTwo(16) = 4$ and $\nuTwo(18) = 1$.
+  \item If $m \equiv 5$ or $13 \pmod{16}$, then $15 + m \equiv 4$ or $12 \pmod{16}$ (hence $\nuTwo(15 + m) = 2$) and $17 + m \equiv 6$ or $14 \pmod{16}$ (hence $\nuTwo(17 + m) = 1$), while $\nuTwo(14) = 1$ and $\nuTwo(16) = 4$.
+  \item If $m \equiv 7$ or $15 \pmod{16}$, then $3 + m \equiv 10$ or $2 \pmod{16}$ (hence $\nuTwo(3 + m) = 1$) and $5 + m \equiv 12$ or $4 \pmod{16}$ (hence $\nuTwo(5 + m) = 2$), while $\nuTwo(4) = 2$ and $\nuTwo(6) = 1$.
+\end{itemize}
+In all eight odd residue classes modulo $16$, we have $v_m(y) = v_m(y + 3) = 1$ (odd) and $v_m(y + 1), v_m(y + 2) \in \{2, 4\}$ (even), so $y, y + 3 \in M_t(m)$ while $y + 1, y + 2 \notin M_t(m)$. By Lemma~\ref{lem:gap}(2), we obtain $\Lf(p) \ge p + 3 \cdot 2^t - 1$.
+
+Combining Steps~1 and~2 gives $\Lf(p) = p + 3 \cdot 2^t - 1$. Finally, for the period-doubling word $f(s) = s \bmod 2$, we have $(t + u) \bmod 2 \neq t \bmod 2$ if and only if $u$ is odd, so $B_t = 2\Z_{\ge 0} + 1$ for every $t \ge 0$ and the closed form holds for every $p \ge 1$.
+\end{proof}
+
+We conclude this section with the degenerate case in which $f$ is eventually constant from level $t$ onward.
+
+\begin{proof}[Proof of Theorem~\ref{thm:degenerate}]
+Let $j \ge 1$ and set $s = \nuTwo(j)$. Since $\nuTwo(2^t) = t$, Lemma~\ref{lem:trichotomy} applied to $j$ and $2^t$ gives three cases:
+\begin{itemize}[leftmargin=2em]
+  \item if $s < t$, then $\nuTwo(j + 2^t) = s$, so $c_f(j + 2^t) = f(s) = c_f(j)$;
+  \item if $s > t$, then $\nuTwo(j + 2^t) = t$, and since $B_t = \varnothing$ implies $f(s) = f(t)$, we have $c_f(j + 2^t) = f(t) = f(s) = c_f(j)$;
+  \item if $s = t$, then $\nuTwo(j + 2^t) \ge t + 1$, so $f(\nuTwo(j + 2^t)) = f(t) = f(s)$, giving $c_f(j + 2^t) = c_f(j)$.
+\end{itemize}
+Hence $c_f(j + 2^t) = c_f(j)$ for all $j \ge 1$. Because $2^t \mid p$, iterating this identity $m = p / 2^t$ times yields $c_f(j + p) = c_f(j)$ for all $j \ge 1$, so factors of every length $\ell \ge 0$ have period $p$ and $\Lf(p) = \infty$.
+\end{proof}
+
+\section{Counterexample to Independence of the Odd Part}
+\label{sec:counterexample}
+
+In both Theorem~\ref{thm:full} and Theorem~\ref{thm:odd}, the quantity $\Lf(p) - p$ depends solely on $t = \nuTwo(p)$. We now prove Theorem~\ref{thm:counterexample}, demonstrating that for $f_3(s) = s \bmod 3$ the profile at $t = 1$ distinguishes between $m = 1$ ($p = 2$) and $m = 3$ ($p = 6$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:counterexample}]
+For $f_3(s) = s \bmod 3$ and $t = 1$, the difference set is
+\[
+  B_1 = \{\,u \ge 1 : (1 + u) \bmod 3 \neq 1\,\} = \{\,u \ge 1 : 3 \nmid u\,\}.
+\]
+In particular, $1, 2 \in B_1$, whereas $3 \notin B_1$. Observe also that if an even positive integer $n$ satisfies $\nuTwo(n) \notin B_1$, then $\nuTwo(n) \ge 1$ and $3 \mid \nuTwo(n)$, so $\nuTwo(n) \ge 3$ and therefore $8 \mid n$.
+
+We evaluate $L_{f_3}(2)$ and $L_{f_3}(6)$ separately.
+
+\medskip
+\noindent\textbf{Case 1: $p = 2$ ($t = 1$, $m = 1$).}
+We first prove that every block $\{y, y + 1, y + 2\}$ ($y \ge 1$) meets $M_1(1)$. If $y$ is even and $y \notin M_1(1)$, then $8 \mid y$ by the observation above; hence $y + 2 \equiv 2 \pmod 4$, so $\nuTwo(y + 2) = 1 \in B_1$ and $y + 2 \in M_1(1)$ by Lemma~\ref{lem:mismatch}(2). If $y$ is odd and $y \notin M_1(1)$, then $y + 1$ is even with $\nuTwo(y + 1) \notin B_1$, so $8 \mid (y + 1)$; hence $(y + 2) + 1 = y + 3 \equiv 2 \pmod 4$, giving $\nuTwo(y + 3) = 1 \in B_1$ and $y + 2 \in M_1(1)$. By Lemma~\ref{lem:gap}(1) with $t = 1$ and $G = 3$, it follows that $L_{f_3}(2) \le 2 + 2 \cdot 3 - 1 = 7$.
+
+For the matching lower bound, consider the factor of length $7$ starting at $i = 13$. For $j = 13, 14, \dots, 19$, the valuations $\nuTwo(j)$ are $(0, 1, 0, 4, 0, 1, 0)$, so the letters $c_{f_3}(j) = \nuTwo(j) \bmod 3$ are $(0, 1, 0, 1, 0, 1, 0)$. Hence $c_{f_3}(13 + k) = c_{f_3}(15 + k)$ for all $0 \le k \le 4$, which establishes $\Per_{f_3}(2, 13, 7)$ and therefore $L_{f_3}(2) = 7$.
+
+\medskip
+\noindent\textbf{Case 2: $p = 6$ ($t = 1$, $m = 3$).}
+We first prove that every block $\{y, y + 1\}$ ($y \ge 1$) meets $M_1(3)$.
+\begin{itemize}[leftmargin=2em]
+  \item If $y$ is even and $y \notin M_1(3)$, then $8 \mid y$ by our initial observation. Then $y + 1$ is odd and $(y + 1) + 3 = y + 4 \equiv 4 \pmod 8$, so $\nuTwo((y + 1) + 3) = 2 \in B_1$. By Lemma~\ref{lem:mismatch}(2), we obtain $y + 1 \in M_1(3)$.
+  \item If $y$ is odd and $y \notin M_1(3)$, then $y + 3$ is even with $\nuTwo(y + 3) \notin B_1$, so $8 \mid (y + 3)$ and hence $y \equiv 5 \pmod 8$. Then $y + 1 \equiv 6 \equiv 2 \pmod 4$, so $\nuTwo(y + 1) = 1 \in B_1$, and Lemma~\ref{lem:mismatch}(2) yields $y + 1 \in M_1(3)$.
+\end{itemize}
+By Lemma~\ref{lem:gap}(1) with $t = 1$ and $G = 2$, we conclude that $L_{f_3}(6) \le 6 + 2 \cdot 2 - 1 = 9$.
+
+For the matching lower bound, consider the factor of length $9$ starting at $i = 9$. We check $c_{f_3}(9 + k) = c_{f_3}(15 + k)$ for $k \in \{0, 1, 2\}$ directly:
+\begin{align*}
+  c_{f_3}(9) &= f_3(0) = 0 = f_3(0) = c_{f_3}(15), \\
+  c_{f_3}(10) &= f_3(1) = 1 = f_3(4) = c_{f_3}(16), \\
+  c_{f_3}(11) &= f_3(0) = 0 = f_3(0) = c_{f_3}(17).
+\end{align*}
+Thus $\Per_{f_3}(6, 9, 9)$ holds, and hence $L_{f_3}(6) = 9$.
+
+Finally, if there existed a function $g : \Z_{\ge 0} \to \Z_{\ge 0}$ such that $L_{f_3}(p) = p + g(\nuTwo(p))$ for all $p \ge 1$, then $p = 2$ and $p = 6$ (both having $\nuTwo(p) = 1$) would give $g(1) = 7 - 2 = 5$ and $g(1) = 9 - 6 = 3$, a contradiction.
+\end{proof}
+
+\section{Formal Verification and an Open Problem}
+\label{sec:verification}
+
+The proofs of Theorems~\ref{thm:full} to~\ref{thm:counterexample} are accompanied by a machine-checked Lean~4 formalization in \texttt{lean/Problems/P94.lean} (built on Lean~v4.37.0-rc1 and Mathlib~v4.37.0-rc1) and a standalone zero-dependency Python~3 verification script \texttt{verify.py}. The Lean development defines \texttt{nu2}, \texttt{c}, \texttt{Bset}, \texttt{Mset}, \texttt{PeriodAt}, and \texttt{HasPeriodLen}, and proves $96$ theorems with zero \texttt{sorry} and zero use of \texttt{native\_decide}. The axiom audit in \texttt{lean/Audit.lean} confirms that all six exported main statements (\texttt{P94.theorem1}, \texttt{P94.theorem2}, \texttt{P94.theorem3\_period}, \texttt{P94.CE\_L2\_eq\_7}, \texttt{P94.CE\_L6\_eq\_9}, and \texttt{P94.CE\_no\_uniform\_g}) depend exclusively on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+The script \texttt{verify.py} independently checks the $2$-adic valuation trichotomy, the scaled mismatch criterion, the exact closed-form profiles for $f(s) = s + 1$ and $f(s) = s \bmod 2$ over $1 \le p < 150$ on the prefix of length $2^{13}$, the modulo-$16$ witness table in Table~\ref{tab:mod16} for all odd $m < 2000$, the degenerate $2^t$-periodic case, and the counterexample $f_3(s) = s \bmod 3$ with its explicit periodic factors and gap-covering invariants.
+
+\begin{remark}[Characterization of $m$-independence]
+For a fixed $t \ge 0$, Theorems~\ref{thm:full}, \ref{thm:odd}, and~\ref{thm:degenerate} give three sufficient conditions on $B_t$ under which the maximal gap $G_t(m)$ in $M_t(m) \cup \{0\}$ is independent of the odd part $m$. Exhaustive numerical tests over all $32$ subsets $B_t \subseteq \{1, 2, 3, 4, 5\}$ (included in \texttt{verify.py}) suggest that $G_t(m)$ is independent of $m$ if and only if $B_t \in \{\varnothing, \Z_{\ge 1}\}$ or $(1 \in B_t \text{ and } 2 \notin B_t)$. Note that Step~1 of Theorem~\ref{thm:odd} uses only $1 \in B_t$ to show $G_t(m) \le 3$, whereas the lower bound in Step~2 uses $4 \notin B_t$ as well as $2 \notin B_t$. Establishing a complete necessary and sufficient characterization of $m$-independence for arbitrary subsets $B_t \subseteq \Z_{\ge 1}$ remains open.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

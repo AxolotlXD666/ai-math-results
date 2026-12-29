@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\Fact}{\mathrm{Fact}}
+\newcommand{\core}{\mathrm{core}}
+\newcommand{\Mset}{\mathcal{M}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Minimal Absent Words of Generalized\\ Period-Doubling Words}}
+\author{Fangyu Kong\\[2pt]\small Produced with DeepSeek V4.1 Flash 1214 and Gemini Neon}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an integer $k \ge 2$, the generalized period-doubling word $p_k = (p_k(n))_{n \ge 0}$ is defined by $p_k(n) = \nu_k(n+1) \bmod 2$, where $\nu_k(x)$ is the $k$-adic valuation of $x$. A finite word $u$ is a minimal absent word of $p_k$ if $u$ is not a factor of $p_k$, while the words obtained by deleting its first or last letter are both factors. We classify the set $\Mset_L$ of minimal absent words of length $L \ge 2$ into three explicit families: $0^{2k}$, the two-endpoint words $10^{L-2}1$ for $2 \le L \le 2k$ with $L \neq k+1$, and an inductive lifted family for $L \equiv 1 \pmod k$. Consequently, $|\Mset_2| = 1$ and $|\Mset_L| = \phi_k(\core_k(L-1))$ for all $L \ge 3$. All proofs are elementary and machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Minimal absent words (also called minimal forbidden words) capture the boundary of the factor language of an infinite word; see Crochemore, Mignosi, and Restivo~\cite{CrochemoreMignosiRestivo1998} and Mignosi, Restivo, and Sciortino~\cite{MignosiRestivoSciortino2002} for foundational theory and applications. In this paper we determine the complete structure and exact length-by-length enumeration of the minimal absent words of the generalized period-doubling words $p_k$ for every integer base $k \ge 2$.
+
+Fix an integer $k \ge 2$. For a positive integer $x$, let $\nu_k(x)$ denote the largest integer $e \ge 0$ such that $k^e \mid x$. The \emph{generalized period-doubling word} $w = p_k = (w(n))_{n \ge 0} \in \{0,1\}^{\N}$ is defined by
+\[
+  w(n) = \nu_k(n+1) \bmod 2 \qquad (n \ge 0).
+\]
+When $k = 2$, the sequence $p_2$ is the classical period-doubling word (OEIS~A096268~\cite{OEIS-A096268}; see also Allouche and Shallit~\cite{AlloucheShallit2003}). As shown by Go{\v{c}}, Mousavi, and Shallit~\cite{GocMousaviShallit2013}, $p_k$ is equivalently the fixed point of the $k$-uniform morphism $\varphi_k(0) = 0^{k-1}1$, $\varphi_k(1) = 0^k$, where they studied its unbordered factors; factorizations of $k$-letter generalizations were recently investigated by Bognini and Ammar~\cite{BogniniAmmar2025}. Our arguments work directly from the valuation formula and require no external morphism machinery.
+
+For $L \ge 1$, let $\Fact_L$ be the set of contiguous factors of $p_k$ of length $L$, and set $\Fact = \bigcup_{L \ge 1} \Fact_L$. A word $u \in \{0,1\}^L$ is \emph{absent} if $u \notin \Fact_L$. For $L \ge 2$, write $u[1..]$ and $u[..L-2]$ for the factors of length $L-1$ obtained by deleting the first and last letters of $u$, respectively. An absent word $u \in \{0,1\}^L$ ($L \ge 2$) is a \emph{minimal absent word} (MAW) of $p_k$ if both $u[1..]$ and $u[..L-2]$ belong to $\Fact_{L-1}$. Let $\Mset_L$ denote the set of minimal absent words of $p_k$ of length $L$. Since $w(0) = 0$ and $w(k-1) = 1$, both letters $0$ and $1$ occur in $p_k$, so $\Mset_1 = \varnothing$.
+
+To describe $\Mset_L$ explicitly, we introduce a lifting map and the $k$-free core. For any integer $m \ge 1$ and any word $\beta \in \{0,1\}^m$, define the lifted word $\sigma_k(\beta) \in \{0,1\}^{1 + k(m-1)}$ by
+\begin{equation}\label{eq:sigma-def}
+  \sigma_k(\beta)[t] =
+  \begin{cases}
+    1 - \beta[j], & \text{if } t = jk \text{ for some } 0 \le j < m, \\
+    0, & \text{if } k \nmid t.
+  \end{cases}
+\end{equation}
+For a positive integer $t$, let $\core_k(t) = t / k^{\nu_k(t)}$ denote the integer obtained by dividing out all factors of $k$ from $t$; by definition, $\core_k(t) \ge 1$ and $k \nmid \core_k(t)$.
+
+Our first main theorem gives a complete, disjoint classification of $\Mset_L$ for every $k \ge 2$ and every $L \ge 2$.
+
+\begin{theorem}[Structural classification]\label{thm:structure}
+Let $k \ge 2$ and $L \ge 2$. The set $\Mset_L$ of minimal absent words of length $L$ of $p_k$ is completely described by the following three families:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item If $L = 2k$, then $0^{2k} \in \Mset_{2k}$.
+  \item If $2 \le L \le 2k$ and $L \neq k+1$, then $10^{L-2}1 \in \Mset_L$.
+  \item If $L \equiv 1 \pmod k$ and $L \ge k+1$, then, setting $q = (L-1)/k \ge 1$,
+  \[
+    \Mset_L = \bigl\{\sigma_k(\beta) : \beta \in \Mset_{q+1},\ \beta \neq 1^{q+1}\bigr\}.
+  \]
+  \item For all remaining lengths $L$, $\Mset_L = \varnothing$.
+\end{enumerate}
+Moreover, families (1) and (2) coincide in length only at $L = 2k$, where they yield the two distinct words $0^{2k}$ and $10^{2k-2}1$, and family (3) is disjoint in length from both (1) and (2).
+\end{theorem}
+
+From Theorem~\ref{thm:structure} and the injectivity of $\sigma_k$, we obtain a closed-form formula for $|\Mset_L|$ in terms of $\core_k(L-1)$.
+
+\begin{theorem}[Closed-form cardinality]\label{thm:count}
+Let $k \ge 2$. Then $|\Mset_2| = 1$ (with $\Mset_2 = \{11\}$), and for every $L \ge 3$,
+\[
+  |\Mset_L| = \phi_k\bigl(\core_k(L-1)\bigr),
+\]
+where $\phi_k : \N_{>0} \to \{0,1,2\}$ is defined by
+\[
+  \phi_k(j) =
+  \begin{cases}
+    2, & \text{if } j = 2k - 1, \\
+    1, & \text{if } 2 \le j \le 2k - 2, \\
+    0, & \text{if } j = 1 \text{ or } j > 2k - 1.
+  \end{cases}
+\]
+In particular, for $L \ge 2$, $\Mset_L \neq \varnothing$ if and only if $L = 2$ or $2 \le \core_k(L-1) \le 2k-1$.
+\end{theorem}
+
+Specializing Theorem~\ref{thm:count} to $k = 2$ recovers the minimal absent word lengths and counts for the classical period-doubling word.
+
+\begin{corollary}[Classical case $k = 2$]\label{cor:k2}
+For the classical period-doubling word $p_2$, we have $|\Mset_2| = 1$, $|\Mset_L| = 2$ whenever $L = 3 \cdot 2^e + 1$ for some integer $e \ge 0$, and $\Mset_L = \varnothing$ for all other lengths $L \ge 1$.
+\end{corollary}
+
+\begin{remark}\label{rem:j-eq-k}
+Because $k \nmid \core_k(t)$ by definition, the value $j = k$ never occurs as $\core_k(L-1)$. Thus no special exclusion at $j = k$ is needed in the definition of $\phi_k$. The only small value where $\phi_k(j)$ vanishes is $j = 1$, corresponding to $L - 1 = k^e$ ($e \ge 1$); combinatorially, this arises because at $L = k+1$ the unique word $11 \in \Mset_2$ is excluded by the condition $\beta \neq 1^{q+1}$ in Theorem~\ref{thm:structure}(3).
+\end{remark}
+
+For example, when $k = 3$, the non-empty minimal absent word sets for $L \le 19$ occur at $L = 2, 3, 5, 6, 7, 13, 16, 19$, with cardinalities $1, 1, 1, 2, 1, 1, 1, 2$, respectively; at $L = 6 = 2k$ we have $\Mset_6 = \{000000, 100001\}$, and at $L = 4 = k+1$ we have $\Mset_4 = \varnothing$.
+
+The key technical tool behind Theorem~\ref{thm:structure} is a \emph{column projection criterion} (Lemma~\ref{lem:col-criterion}): a word $u \in \{0,1\}^L$ is a factor of $p_k$ if and only if there is a residue class $c \bmod k$ such that $u$ vanishes outside positions congruent to $c \bmod k$, and the bitwise complement of the subsequence of $u$ at positions congruent to $c \bmod k$ is itself a factor of $p_k$. This criterion reduces the structure of any minimal absent word with an interior letter $1$ to a single residue class $c = 0$, yielding the inductive lift $\sigma_k$.
+
+\medskip
+\noindent\textbf{Organization.}
+In Section~\ref{sec:blocks} we derive the block law for $p_k$, the spacing between consecutive $1$s, and the zero-run lengths. In Section~\ref{sec:projection} we prove the column projection criterion and the uniqueness of the witness residue class for factors containing at least one $1$. In Section~\ref{sec:shapes} we classify the possible positions of $1$s in a minimal absent word into the all-zero, two-endpoint, and single-column cases. Section~\ref{sec:mainproofs} combines these lemmas to prove Theorems~\ref{thm:structure} and~\ref{thm:count} and Corollary~\ref{cor:k2}. Section~\ref{sec:verification} summarizes the accompanying Lean~4 formalization and independent Python verification.
+
+\medskip
+\noindent\textbf{Conventions and notation.}
+Throughout the paper, $k \ge 2$ is a fixed integer and $w = p_k$. All words are indexed starting at $0$: for $u \in \{0,1\}^L$, its letters are $u[0], u[1], \dots, u[L-1]$, and $|u| = L$ denotes its length. For $0 \le a \le b$, we write $w[a..b) = w(a)w(a+1)\cdots w(b-1)$. For $v \in \{0,1\}^m$, we write $\overline{v}$ for its bitwise complement, defined by $\overline{v}[j] = 1 - v[j]$. For $u \in \{0,1\}^L$ and $0 \le c < \min(k,L)$, the \emph{column projection} $\pi_c(u)$ is the word $(u[c], u[c+k], u[c+2k], \dots)$ consisting of all entries at indices $c + jk < L$, and its length is $m_c(u) = \lfloor (L - 1 - c)/k \rfloor + 1 \ge 1$.
+
+\section{Block Law and Zero Runs}
+\label{sec:blocks}
+
+We begin by deriving the basic local properties of $w = p_k$ directly from the valuation formula $w(n) = \nu_k(n+1) \bmod 2$. These properties determine the locations of the letter $1$ and the lengths of all maximal blocks of $0$s.
+
+\begin{lemma}[Block law]\label{lem:block}
+For all integers $n \ge 0$ and $0 \le r \le k-1$,
+\[
+  w(kn + r) =
+  \begin{cases}
+    0, & \text{if } 0 \le r \le k - 2, \\
+    1 - w(n), & \text{if } r = k - 1.
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+If $0 \le r \le k-2$, then $kn + r + 1 \equiv r + 1 \not\equiv 0 \pmod k$, so $\nu_k(kn + r + 1) = 0$ and hence $w(kn + r) = 0$. If $r = k - 1$, then $kn + (k-1) + 1 = k(n+1)$, so $\nu_k(k(n+1)) = 1 + \nu_k(n+1)$. Reducing modulo $2$ gives $w(kn + k - 1) = 1 - w(n)$.
+\end{proof}
+
+From the block law, we immediately read off the indices where $w$ takes the value $1$ and the gaps between consecutive occurrences of $1$.
+
+\begin{lemma}[Positions and spacing of $1$s]\label{lem:ones}
+Let $Z = \{n \ge 0 : w(n) = 0\}$. Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item $w(i) = 1$ if and only if $i \equiv k - 1 \pmod k$ and $w((i - k + 1)/k) = 0$; in particular, $w^{-1}(1) = \{kn + k - 1 : n \in Z\}$.
+  \item There is no $i \ge 0$ such that $w(i) = w(i+1) = 1$.
+  \item The distance between any two consecutive elements of $w^{-1}(1)$ belongs to $\{k, 2k\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $i \not\equiv k - 1 \pmod k$, then $w(i) = 0$ by Lemma~\ref{lem:block}. If $i \equiv k - 1 \pmod k$, write $i = kn + k - 1$ with $n \ge 0$; by Lemma~\ref{lem:block}, $w(i) = 1 - w(n)$, so $w(i) = 1$ if and only if $w(n) = 0$.
+
+\medskip
+\noindent (2) If $w(i) = w(i+1) = 1$, then part~(1) gives $i \equiv k - 1 \pmod k$ and $i + 1 \equiv k - 1 \pmod k$, so $k \mid 1$, contradicting $k \ge 2$.
+
+\medskip
+\noindent (3) Let $i < j$ be consecutive elements of $w^{-1}(1)$. By part~(1), we may write $i = kn_1 + k - 1$ and $j = kn_2 + k - 1$, where $n_1 < n_2$ are consecutive elements of $Z$. If $n_2 - n_1 \ge 3$, then neither $n_1 + 1$ nor $n_1 + 2$ belongs to $Z$, so $w(n_1 + 1) = w(n_1 + 2) = 1$, contradicting part~(2). Hence $n_2 - n_1 \in \{1, 2\}$, and therefore $j - i = k(n_2 - n_1) \in \{k, 2k\}$.
+\end{proof}
+
+We now determine the lengths of all maximal contiguous runs of $0$s in $w$ (called \emph{zero runs}) and characterize the elementary factors $0^L$, $10^a1$, $0^a1$, and $10^a$.
+
+\begin{lemma}[Zero runs and elementary factors]\label{lem:runs}
+The following statements hold for $w = p_k$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item The set of zero-run lengths occurring in $w$ is exactly $\{k - 1, 2k - 1\}$.
+  \item For every $L \ge 1$, $0^L \in \Fact_L$ if and only if $L \le 2k - 1$.
+  \item For every $a \ge 0$, $10^a1 \in \Fact_{a+2}$ if and only if $a + 1 \in \{k, 2k\}$. Moreover, $0^a1 \in \Fact_{a+1}$ if and only if $a \le 2k - 1$, and $10^a \in \Fact_{a+1}$ if and only if $a \le 2k - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For every $m \ge 0$, we have $k \nmid (k^m + 1)$ and thus $w(k^m) = 0$; meanwhile, $\nu_k(k^m) = m$, so $w(k^m - 1) = 1$ for every odd $m$. Hence both $0$ and $1$ occur infinitely often in $w$, and every zero run is either a prefix of $w$ or bounded on both sides by consecutive $1$s. Since $w(0) = \nu_k(1) \bmod 2 = 0$, Lemma~\ref{lem:block} at $n = 0$ gives $w(0) = \cdots = w(k-2) = 0$ and $w(k-1) = 1$, so the prefix zero run has length $k - 1$. Any zero run between consecutive $1$s has length equal to their distance minus $1$, which lies in $\{k - 1, 2k - 1\}$ by Lemma~\ref{lem:ones}(3).
+
+To see that both lengths occur between consecutive $1$s, observe first that $\nu_k(k-1) = 0$, $\nu_k(k) = 1$, and $\nu_k(k+1) = 0$ (including when $k = 2$, where $k - 1 = 1$); hence $k - 2, k \in Z$ while $k - 1 \notin Z$. By Lemma~\ref{lem:ones}(1), the positions $k^2 - k - 1$ and $k^2 + k - 1$ are consecutive elements of $w^{-1}(1)$ at distance $2k$, enclosing a zero run of length $2k - 1$. Second, $\nu_k(k^2 - 1) = 0$ and $\nu_k(k^2) = 2$, so $k^2 - 2, k^2 - 1 \in Z$ are consecutive, giving consecutive elements of $w^{-1}(1)$ at distance $k$ and enclosing a zero run of length $k - 1$.
+
+\medskip
+\noindent (2) The word $0^L$ occurs in $w$ if and only if $w$ contains a zero run of length at least $L$. By part~(1), this is equivalent to $L \le \max\{k - 1, 2k - 1\} = 2k - 1$.
+
+\medskip
+\noindent (3) The word $10^a1$ occurs in $w$ if and only if two consecutive $1$s lie at distance $a + 1$, which by Lemma~\ref{lem:ones}(3) and the explicit witnesses in part~(1) holds if and only if $a + 1 \in \{k, 2k\}$. If $0^a1 \in \Fact_{a+1}$, then $0^a \in \Fact_a$ and hence $a \le 2k - 1$ by part~(2). Conversely, if $0 \le a \le 2k - 1$, taking the suffix $0^a$ of the zero run of length $2k - 1$ from part~(1) together with the $1$ immediately following it yields $0^a1 \in \Fact_{a+1}$. The characterization of $10^a$ is symmetric, using the $1$ immediately preceding that same zero run.
+\end{proof}
+
+\section{The Column Projection Criterion}
+\label{sec:projection}
+
+Having described the block law and zero runs of $p_k$, we now establish a necessary and sufficient criterion for an arbitrary binary word $u$ to be a factor of $p_k$. This criterion expresses membership in $\Fact_L$ via a single residue class modulo $k$ and its complemented column projection.
+
+\begin{lemma}[Column projection criterion]\label{lem:col-criterion}
+Let $L \ge 1$ and $u \in \{0,1\}^L$. Then $u \in \Fact_L$ if and only if there exists $c \in \{0, 1, \dots, \min(k,L) - 1\}$ satisfying both of the following conditions:
+\begin{enumerate}[label=(\alph*), leftmargin=2.4em]
+  \item[$(\mathrm{a})_c$] $u[t] = 0$ for every $0 \le t < L$ with $t \not\equiv c \pmod k$;
+  \item[$(\mathrm{b})_c$] $\overline{\pi_c(u)} \in \Fact_{m_c(u)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove both implications separately.
+
+\medskip
+\noindent ($\Rightarrow$) Suppose $u = w[p..p+L)$ for some $p \ge 0$, and write $p = kn_0 + c_0$ with $n_0 \ge 0$ and $0 \le c_0 \le k - 1$. We distinguish two cases.
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: $u = 0^L$.} By Lemma~\ref{lem:runs}(2), we have $L \le 2k - 1$. Set $c = 0$ if $L \le k$, and $c = L - k$ if $k < L \le 2k - 1$. In both cases $0 \le c < \min(k,L)$ and $c + k \ge L$, so $m_c(u) = 1$. Condition~$(\mathrm{a})_c$ holds trivially because $u$ is all zero, and $\overline{\pi_c(u)} = 1 = w[k-1..k) \in \Fact_1$, so $(\mathrm{b})_c$ holds as well.
+
+  \item \emph{Case 2: $u$ contains at least one $1$.} Set $c = k - 1 - c_0 \in \{0, \dots, k - 1\}$. Choose an index $t_0 < L$ with $u[t_0] = 1$. Since $w(p + t_0) = 1$, Lemma~\ref{lem:ones}(1) gives $p + t_0 \equiv k - 1 \pmod k$, whence $t_0 \equiv k - 1 - c_0 = c \pmod k$. Consequently $c \le t_0 < L$, so $c < \min(k,L)$.
+
+  For any $t < L$ with $t \not\equiv c \pmod k$, we have $p + t \equiv c_0 + t \not\equiv c_0 + c = k - 1 \pmod k$, so $u[t] = w(p + t) = 0$ by Lemma~\ref{lem:ones}(1); this establishes~$(\mathrm{a})_c$. For any $0 \le j < m_c(u)$, let $t = c + jk < L$. Since $c_0 + c = k - 1$, we have
+  \[
+    p + t = kn_0 + c_0 + c + jk = k(n_0 + j) + (k - 1).
+  \]
+  By Lemma~\ref{lem:block}, $u[c + jk] = w(p + t) = 1 - w(n_0 + j)$, so $\overline{\pi_c(u)}[j] = w(n_0 + j)$. Thus $\overline{\pi_c(u)} = w[n_0..n_0 + m_c(u)) \in \Fact_{m_c(u)}$, establishing~$(\mathrm{b})_c$.
+\end{itemize}
+
+\medskip
+\noindent ($\Leftarrow$) Suppose $c \in \{0, \dots, \min(k,L) - 1\}$ satisfies $(\mathrm{a})_c$ and $(\mathrm{b})_c$. Set $m = m_c(u) \ge 1$ and $\beta = \overline{\pi_c(u)} \in \Fact_m$, and choose $n \ge 0$ such that $w[n..n+m) = \beta$. Define
+\[
+  p = kn + (k - 1 - c) \ge 0.
+\]
+For any $0 \le t < L$: if $t \not\equiv c \pmod k$, then $p + t \equiv (k - 1 - c) + t \not\equiv k - 1 \pmod k$, so $w(p + t) = 0 = u[t]$ by Lemma~\ref{lem:ones}(1) and~$(\mathrm{a})_c$; if $t \equiv c \pmod k$, write $t = c + jk$ with $0 \le j < m$, so that $p + t = k(n + j) + (k - 1)$, and Lemma~\ref{lem:block} gives $w(p + t) = 1 - w(n + j) = 1 - \beta[j] = u[t]$. Therefore $w[p..p+L) = u$, proving $u \in \Fact_L$.
+\end{proof}
+
+When a factor contains at least one letter $1$, the residue class $c$ in Lemma~\ref{lem:col-criterion} is uniquely determined.
+
+\begin{corollary}[Uniqueness of the witness column]\label{cor:unique-col}
+If $v \in \Fact_L$ contains at least one $1$, then all positions of $1$ in $v$ lie in a single residue class $c \in \{0, \dots, k - 1\}$ modulo $k$. Moreover, $c$ is the unique index in $\{0, \dots, k - 1\}$ satisfying $(\mathrm{a})_c$ for $v$.
+\end{corollary}
+
+\begin{proof}
+By the ($\Rightarrow$) direction of Lemma~\ref{lem:col-criterion}, there exists $c \in \{0, \dots, k - 1\}$ satisfying $(\mathrm{a})_c$, so every index $t$ with $v[t] = 1$ satisfies $t \equiv c \pmod k$. If $c' \in \{0, \dots, k - 1\}$ also satisfies $(\mathrm{a})_{c'}$, then choosing any $t_0$ with $v[t_0] = 1$ gives $c \equiv t_0 \equiv c' \pmod k$, whence $c = c'$.
+\end{proof}
+
+\section{Shapes of Minimal Absent Words}
+\label{sec:shapes}
+
+We now apply Lemma~\ref{lem:col-criterion} and Corollary~\ref{cor:unique-col} to restrict the positions of the letter $1$ in any minimal absent word. Throughout this section, fix $L \ge 2$ and $u \in \Mset_L$, and set
+\[
+  P = \{0 \le i < L : u[i] = 1\}.
+\]
+We consider three mutually exclusive possibilities for $P$: $P = \varnothing$, $\varnothing \neq P \subseteq \{0, L-1\}$, and $P \not\subseteq \{0, L-1\}$. We begin with the third case, where $u$ contains at least one interior $1$.
+
+\begin{lemma}[Single-column alignment]\label{lem:single-col}
+If $u \in \Mset_L$ satisfies $P \not\subseteq \{0, L-1\}$, then there exists $c \in \{0, \dots, k - 1\}$ such that $i \equiv c \pmod k$ for all $i \in P$.
+\end{lemma}
+
+\begin{proof}
+Set $P_1 = P \setminus \{0\}$ and $P_2 = P \setminus \{L-1\}$. Since $P \not\subseteq \{0, L-1\}$, the intersection $P_1 \cap P_2 = P \setminus \{0, L-1\}$ is non-empty; in particular, both $P_1$ and $P_2$ are non-empty.
+
+Because $u[1..] \in \Fact_{L-1}$ has its $1$s at positions $\{s - 1 : s \in P_1\} \neq \varnothing$, Corollary~\ref{cor:unique-col} implies that all elements of $P_1$ lie in a single residue class $c_+ \bmod k$. Symmetrically, $u[..L-2] \in \Fact_{L-1}$ has its $1$s at positions $P_2 \neq \varnothing$, so all elements of $P_2$ lie in a single residue class $c_- \bmod k$. Picking any $s_0 \in P_1 \cap P_2$ gives $c_+ \equiv s_0 \equiv c_- \pmod k$, so $c_+ = c_-$. Since $P = P_1 \cup P_2$, all elements of $P$ lie in this common residue class.
+\end{proof}
+
+When all $1$s of $u \in \Mset_L$ lie in one residue class and at least one is interior, the residue class must be $0$ and $u$ must be a lift $\sigma_k(\beta)$ of a shorter minimal absent word.
+
+\begin{lemma}[Single-column MAWs are lifts]\label{lem:lift-nec}
+Let $u \in \Mset_L$ with $P \not\subseteq \{0, L-1\}$, and let $c \in \{0, \dots, k - 1\}$ be the residue class given by Lemma~\ref{lem:single-col}. Then $c = 0$, $L \ge k + 1$, and $k \mid (L - 1)$. Moreover, setting $q = (L - 1)/k$ and $\beta = \overline{\pi_0(u)}$, we have
+\[
+  \beta \in \Mset_{q+1}, \qquad \beta \neq 1^{q+1}, \qquad u = \sigma_k(\beta).
+\]
+\end{lemma}
+
+\begin{proof}
+We establish the conclusions in five steps.
+
+\medskip
+\noindent\textbf{Step 1: $\overline{\pi_c(u)} \notin \Fact_{m_c(u)}$.}
+Since $P \neq \varnothing$, picking any $s \in P$ gives $c \le s < L$, so $c < \min(k, L)$, and condition~$(\mathrm{a})_c$ holds for $u$. If $\overline{\pi_c(u)} \in \Fact_{m_c(u)}$, then the ($\Leftarrow$) direction of Lemma~\ref{lem:col-criterion} would give $u \in \Fact_L$, contradicting $u \in \Mset_L$.
+
+\medskip
+\noindent\textbf{Step 2: $c = 0$ and $L \ge k + 1$.}
+Suppose toward a contradiction that $c \ge 1$. Then $0 \notin P$, so the positions of $1$ in the factor $u[1..] \in \Fact_{L-1}$ are $\{s - 1 : s \in P\} \neq \varnothing$, all congruent to $c - 1 \in \{0, \dots, k - 2\}$ modulo $k$. By Corollary~\ref{cor:unique-col} and the ($\Rightarrow$) direction of Lemma~\ref{lem:col-criterion}, the unique witness column for $u[1..]$ is $c - 1$, whence $\overline{\pi_{c-1}(u[1..])} \in \Fact$. However, $u[1..][c - 1 + jk] = u[c + jk]$ for every $j \ge 0$ with $c + jk < L$, so $\pi_{c-1}(u[1..]) = \pi_c(u)$, contradicting Step~1. Hence $c = 0$.
+
+Now choose an interior index $s \in P \setminus \{0, L-1\}$. Since $s \ge 1$ and $s \equiv 0 \pmod k$, we have $s \ge k$, and therefore $L \ge s + 2 \ge k + 2 > k + 1$.
+
+\medskip
+\noindent\textbf{Step 3: Witness columns of $u[..L-2]$ and $u[1..]$.}
+The factor $u[..L-2] \in \Fact_{L-1}$ has its $1$s at $P \setminus \{L-1\} \neq \varnothing$, all congruent to $0 \pmod k$; by Corollary~\ref{cor:unique-col} and Lemma~\ref{lem:col-criterion}, its witness column is $0$, so $\overline{\pi_0(u[..L-2])} \in \Fact$. Similarly, $u[1..] \in \Fact_{L-1}$ has its $1$s at $\{s - 1 : s \in P \setminus \{0\}\} \neq \varnothing$, all congruent to $k - 1 \pmod k$; since $k - 1 < k \le L - 1$, its witness column is $k - 1$, so $\overline{\pi_{k-1}(u[1..])} \in \Fact$.
+
+\medskip
+\noindent\textbf{Step 4: $k \mid (L - 1)$.}
+Write $L - 1 = qk + r$ with $0 \le r < k$. If $r \neq 0$, then $qk < L - 1$, so $\pi_0(u)$ and $\pi_0(u[..L-2])$ sample the exact same indices $0, k, \dots, qk$. Hence $\overline{\pi_0(u)} = \overline{\pi_0(u[..L-2])} \in \Fact$ by Step~3, contradicting Step~1. Thus $r = 0$, so $L - 1 = qk$.
+
+\medskip
+\noindent\textbf{Step 5: $\beta \in \Mset_{q+1}$, $\beta \neq 1^{q+1}$, and $u = \sigma_k(\beta)$.}
+Since $L = 1 + qk$, the projection $\pi_0(u)$ samples indices $0, k, \dots, qk$, so $|\beta| = q + 1$, and $\beta \notin \Fact_{q+1}$ by Step~1. The projection $\pi_0(u[..L-2])$ samples indices $0, k, \dots, (q-1)k$, giving $\beta[..q-1] = \overline{\pi_0(u[..L-2])} \in \Fact_q$ by Step~3. Likewise, for each $0 \le j \le q - 1$,
+\[
+  \pi_{k-1}(u[1..])[j] = u[1 + (k - 1) + jk] = u[(j + 1)k] = 1 - \beta[j + 1],
+\]
+so $\beta[1..] = \overline{\pi_{k-1}(u[1..])} \in \Fact_q$ by Step~3. Therefore $\beta \in \Mset_{q+1}$. Because $u[t] = 0$ for all $k \nmid t$ and $u[jk] = 1 - \beta[j]$ for $0 \le j \le q$, we have $u = \sigma_k(\beta)$ by~\eqref{eq:sigma-def}. Finally, $P \neq \varnothing$ implies that $u[jk] = 1$ for some $j$, so $\beta[j] = 0$ and hence $\beta \neq 1^{q+1}$.
+\end{proof}
+
+Next we analyze the two remaining cases for $P$: words whose $1$s lie exclusively among the endpoints $\{0, L-1\}$, and the all-zero word $0^L$.
+
+\begin{lemma}[Two-endpoint family]\label{lem:two-ends}
+Let $L \ge 2$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.4em]
+  \item If $u \in \Mset_L$ satisfies $\varnothing \neq P \subseteq \{0, L-1\}$, then $P = \{0, L-1\}$, that is, $u = 10^{L-2}1$.
+  \item The word $10^{L-2}1$ belongs to $\Mset_L$ if and only if $2 \le L \le 2k$ and $L \neq k + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $P = \{0\}$, then $u = 10^{L-1}$. Since $u \in \Mset_L$, we have $u[1..] = 0^{L-1} \in \Fact_{L-1}$, which gives $L - 1 \le 2k - 1$ by Lemma~\ref{lem:runs}(2). On the other hand, $u = 10^{L-1} \notin \Fact_L$, which gives $L - 1 > 2k - 1$ by Lemma~\ref{lem:runs}(3), a contradiction. The case $P = \{L-1\}$ (so $u = 0^{L-1}1$) is symmetric. Hence $P = \{0, L-1\}$.
+
+\medskip
+\noindent (2) Set $u = 10^{L-2}1$. By Lemma~\ref{lem:runs}(3), both $u[1..] = 0^{L-2}1$ and $u[..L-2] = 10^{L-2}$ lie in $\Fact_{L-1}$ if and only if $L - 2 \le 2k - 1$, that is, $L \le 2k + 1$. Also by Lemma~\ref{lem:runs}(3), $u \notin \Fact_L$ if and only if $(L - 2) + 1 \notin \{k, 2k\}$, that is, $L \neq k + 1$ and $L \neq 2k + 1$. Combining these conditions yields $2 \le L \le 2k$ and $L \neq k + 1$.
+\end{proof}
+
+\begin{lemma}[All-zero word]\label{lem:all-zero}
+For $L \ge 2$, we have $0^L \in \Mset_L$ if and only if $L = 2k$.
+\end{lemma}
+
+\begin{proof}
+We have $0^L \in \Mset_L$ if and only if $0^L \notin \Fact_L$ and $0^{L-1} \in \Fact_{L-1}$. By Lemma~\ref{lem:runs}(2), this is equivalent to $L > 2k - 1$ and $L - 1 \le 2k - 1$, namely $L = 2k$.
+\end{proof}
+
+\section{Proofs of the Main Theorems}
+\label{sec:mainproofs}
+
+We now assemble the results of Sections~\ref{sec:blocks}--\ref{sec:shapes} to prove Theorems~\ref{thm:structure} and~\ref{thm:count} and Corollary~\ref{cor:k2}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure}]
+We establish necessity, sufficiency, and disjointness in turn.
+
+\medskip
+\noindent\textbf{Necessity.}
+Let $u \in \Mset_L$ with $L \ge 2$, and set $P = \{0 \le i < L : u[i] = 1\}$. If $P = \varnothing$, then $u = 0^L$ and Lemma~\ref{lem:all-zero} gives $L = 2k$, placing $u$ in family~(1). If $\varnothing \neq P \subseteq \{0, L-1\}$, then Lemma~\ref{lem:two-ends} gives $u = 10^{L-2}1$ with $2 \le L \le 2k$ and $L \neq k + 1$, placing $u$ in family~(2). Otherwise $P \not\subseteq \{0, L-1\}$, and Lemmas~\ref{lem:single-col} and~\ref{lem:lift-nec} yield $L \equiv 1 \pmod k$, $L \ge k + 1$, and $u = \sigma_k(\beta)$ with $\beta \in \Mset_{q+1}$ ($q = (L-1)/k$) and $\beta \neq 1^{q+1}$, placing $u$ in family~(3).
+
+\medskip
+\noindent\textbf{Sufficiency.}
+Family~(1) lies in $\Mset_{2k}$ by Lemma~\ref{lem:all-zero}, and family~(2) lies in $\Mset_L$ by Lemma~\ref{lem:two-ends}(2). For family~(3), let $L = 1 + kq$ with $q \ge 1$, let $\beta \in \Mset_{q+1}$ with $\beta \neq 1^{q+1}$, and set $u = \sigma_k(\beta)$. We check the three requirements for $u \in \Mset_L$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{$u \notin \Fact_L$:} Since $\beta \neq 1^{q+1}$, there exists $j$ with $u[jk] = 1 - \beta[j] = 1$. Any residue class $c \in \{0, \dots, k - 1\}$ satisfying $(\mathrm{a})_c$ for $u$ must therefore satisfy $c = 0$. For $c = 0$, however, $\overline{\pi_0(u)} = \beta \notin \Fact_{q+1}$, so $(\mathrm{b})_0$ fails. Hence no $c < \min(k,L)$ satisfies both $(\mathrm{a})_c$ and $(\mathrm{b})_c$, and the contrapositive of the ($\Rightarrow$) direction of Lemma~\ref{lem:col-criterion} gives $u \notin \Fact_L$.
+  \item \emph{$u[..L-2] \in \Fact_{L-1}$:} For $c = 0 < \min(k, L-1)$, all non-zero entries of $u[..L-2]$ lie at indices $0, k, \dots, (q-1)k$, so $(\mathrm{a})_0$ holds, and $\overline{\pi_0(u[..L-2])} = \beta[..q-1] \in \Fact_q$, so $(\mathrm{b})_0$ holds. By the ($\Leftarrow$) direction of Lemma~\ref{lem:col-criterion}, $u[..L-2] \in \Fact_{L-1}$.
+  \item \emph{$u[1..] \in \Fact_{L-1}$:} Since $L - 1 = kq \ge k$, we have $c = k - 1 < \min(k, L-1)$. All non-zero entries of $u[1..]$ lie at indices $k - 1, 2k - 1, \dots, qk - 1$, so $(\mathrm{a})_{k-1}$ holds, and $\overline{\pi_{k-1}(u[1..])} = \beta[1..] \in \Fact_q$, so $(\mathrm{b})_{k-1}$ holds. By the ($\Leftarrow$) direction of Lemma~\ref{lem:col-criterion}, $u[1..] \in \Fact_{L-1}$.
+\end{itemize}
+Thus $u \in \Mset_L$.
+
+\medskip
+\noindent\textbf{Disjointness.}
+Family~(1) occurs only at $L = 2k$. Since $k \ge 2$, we have $2k \neq k + 1$, so family~(2) also occurs at $L = 2k$, yielding the two distinct words $0^{2k}$ and $10^{2k-2}1$. Family~(3) requires $L \equiv 1 \pmod k$ and $L \ge k + 1$. Since $2k \equiv 0 \not\equiv 1 \pmod k$, family~(3) never overlaps family~(1). Within $2 \le L \le 2k$, the unique length satisfying $L \equiv 1 \pmod k$ and $L \ge k + 1$ is $L = k + 1$, which is excluded from family~(2). Hence family~(3) is disjoint in length from both (1) and (2).
+\end{proof}
+
+To pass from Theorem~\ref{thm:structure} to the closed-form count in Theorem~\ref{thm:count}, we identify when the excluded all-one word $1^m$ is a minimal absent word.
+
+\begin{lemma}\label{lem:all-ones}
+For every integer $m \ge 2$, we have $1^m \in \Mset_m$ if and only if $m = 2$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:ones}(2), $11 \notin \Fact_2$, so $1^m \notin \Fact_m$ for all $m \ge 2$. Meanwhile, $1^{m-1} \in \Fact_{m-1}$ holds if and only if $m - 1 = 1$, because $1 \in \Fact_1$ whereas $11 \notin \Fact_2$. Hence $1^m \in \Mset_m$ if and only if $m = 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+For $L = 2$, we have $2 < k + 1 < 2k$, so only family~(2) of Theorem~\ref{thm:structure} applies, giving $\Mset_2 = \{11\}$ and $|\Mset_2| = 1$.
+
+Next, for any $q \ge 1$, the map $\sigma_k : \{0,1\}^{q+1} \to \{0,1\}^{1 + kq}$ is injective, with left inverse $u \mapsto \overline{\pi_0(u)}$. By Theorem~\ref{thm:structure}(3) and Lemma~\ref{lem:all-ones}, for every $L \ge k + 1$ with $L \equiv 1 \pmod k$ (writing $q = (L-1)/k \ge 1$),
+\begin{equation}\label{eq:card-lift}
+  |\Mset_L| = |\Mset_{q+1}| - \mathbf{1}_{1^{q+1} \in \Mset_{q+1}} = |\Mset_{q+1}| - \mathbf{1}_{q = 1}.
+\end{equation}
+
+We now prove $|\Mset_L| = \phi_k(\core_k(L-1))$ for all $L \ge 3$ by strong induction on $L$.
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Base range $3 \le L \le 2k$.}
+  If $L = k + 1$, then $q = 1$ in~\eqref{eq:card-lift} gives $|\Mset_{k+1}| = |\Mset_2| - 1 = 0$, matching $\phi_k(\core_k(k)) = \phi_k(1) = 0$.
+  If $L = 2k$, then Theorem~\ref{thm:structure} gives $\Mset_{2k} = \{0^{2k}, 10^{2k-2}1\}$, so $|\Mset_{2k}| = 2$; since $k \nmid (2k - 1)$, we have $\core_k(2k - 1) = 2k - 1$ and $\phi_k(2k - 1) = 2$.
+  If $3 \le L \le 2k$ with $L \notin \{k + 1, 2k\}$, then only family~(2) applies, giving $|\Mset_L| = 1$; since $L - 1 \in \{2, \dots, 2k - 2\} \setminus \{k\}$, we have $k \nmid (L - 1)$, so $\core_k(L - 1) = L - 1$ and $\phi_k(L - 1) = 1$.
+
+  \item \emph{Inductive step $L > 2k$.}
+  If $L \equiv 1 \pmod k$, set $q = (L - 1)/k$. Since $L - 1 \ge 2k$, we have $q \ge 2$, so $3 \le q + 1 < L$ and $\mathbf{1}_{q = 1} = 0$. Applying~\eqref{eq:card-lift}, the induction hypothesis at $q + 1$, and the identity $\core_k(kq) = \core_k(q)$, we obtain
+  \[
+    |\Mset_L| = |\Mset_{q+1}| = \phi_k\bigl(\core_k(q)\bigr) = \phi_k\bigl(\core_k(L - 1)\bigr).
+  \]
+  If $L \not\equiv 1 \pmod k$, then none of the three families in Theorem~\ref{thm:structure} applies, so $|\Mset_L| = 0$. At the same time, $k \nmid (L - 1)$, so $\core_k(L - 1) = L - 1 > 2k - 1$ and $\phi_k(\core_k(L - 1)) = 0$.
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:k2}]
+Set $k = 2$. For every $t \ge 1$, the integer $\core_2(t)$ is odd. The only odd integer in $\{2, \dots, 2k - 1\} = \{2, 3\}$ is $3$, where $\phi_2(3) = 2$. By Theorem~\ref{thm:count}, for $L \ge 3$ we have $|\Mset_L| = 2$ if and only if $\core_2(L - 1) = 3$, equivalently $L = 3 \cdot 2^e + 1$ for some $e \ge 0$, and $|\Mset_L| = 0$ otherwise. Together with $|\Mset_2| = 1$ and $\Mset_1 = \varnothing$, this yields the stated description.
+\end{proof}
+
+\section{Formal Verification and Computational Check}
+\label{sec:verification}
+
+All main results and supporting lemmas in this paper have been formally verified in Lean~4 (\texttt{v4.37.0-rc1}, with Mathlib) in \texttt{lean/Problems/P93.lean}. The development contains zero \texttt{sorry} and zero use of \texttt{native\_decide}. Table~\ref{tab:lean-map} records the correspondence between the mathematical results in this paper and the exported Lean~4 theorems.
+
+\begin{table}[ht]
+\centering
+\caption{Paper results and corresponding declarations in \texttt{lean/Problems/P93.lean}.}
+\label{tab:lean-map}
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean~4 declaration \\
+\midrule
+Lemma~\ref{lem:col-criterion} (column projection criterion) & \texttt{P93.col\_criterion\_iff} \\
+Theorem~\ref{thm:structure} (three-family classification) & \texttt{P93.maw\_three\_families} \\
+Lifted-family bijection (Theorem~\ref{thm:structure}(3)) & \texttt{P93.mawset\_lift\_iff} \\
+Cardinality recurrence~\eqref{eq:card-lift} & \texttt{P93.mawset\_ncard\_lift} \\
+Theorem~\ref{thm:count} (closed-form cardinality) & \texttt{P93.closed\_form\_general} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An axiom audit in \texttt{lean/Audit.lean} confirms that the exported theorems depend exclusively on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+In addition, an independent zero-dependency Python~3 script \texttt{verify.py} performs finite cross-checks of the block law, $1$-positions, zero runs, exhaustive column projection criterion (for $2 \le k \le 7$ and $L \le 11$ for $k \le 5$, $L \le 9$ for $k \ge 6$), word-for-word equality in Theorem~\ref{thm:structure} with window saturation ($W = 10^5$ versus $2W$), closed-form counts for $2 \le k \le 9$ and $L \le 60$, and large-length spot checks up to $L = 161$ on prefixes of length $1.2 \times 10^6$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

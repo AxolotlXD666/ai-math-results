@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "P95",
+  "result_dir": "2026-12-24-zimin-antipalindrome-involution",
+  "title": "Zimin words under alphabet involutions",
+  "field": "combinatorics-on-words",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "reaslab:P95",
+  "date": "2026-12-24",
+  "theorems": [
+    "P95.main_classification",
+    "P95.main_set",
+    "P95.corollary_ab",
+    "P95.corollary_ab_exists"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "Problems.P95"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  },
+  "archive": "archive/research-P95"
+}
