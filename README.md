@@ -8,12 +8,12 @@ This repository is intended as an open archive for independent inspection rather
 
 ## Navigating the collection
 
-The current catalogue contains 10 self-contained results organized into two research families (`Boolean Formula & Circuit Complexity` and `Combinatorics on Words`):
+The current catalogue contains 14 self-contained results organized into two research families (`Boolean Function & Circuit Complexity` and `Combinatorics on Words`):
 
 - Each entry lives under [`results/<date>-<slug>/`](results/) with a uniform layout: `paper.pdf`, `paper.tex`, and `references.bib` (English manuscript), `PROOF.md` (detailed Chinese proof manuscript, where provided), `verify.py` (standalone Python 3 check), `result.json` (machine-readable metadata), and `lean/` (standalone Lean 4 project with `Audit.lean`).
 - Every `results/*/lean` project and accompanying `verify.py` script is built and audited automatically by [GitHub Actions](.github/workflows/lean.yml).
 
-### Boolean Formula & Circuit Complexity
+### Boolean Function & Circuit Complexity
 
 | ID | Result | Main Statement | AI Models | Artifacts |
 | :--- | :--- | :--- | :--- | :--- |
@@ -22,6 +22,10 @@ The current catalogue contains 10 self-contained results organized into two rese
 | **M03** | [Negation-Optimal Formula Decomposition & Cubic Parity Blow-Up](results/2026-12-29-negation-tight-formulas/) | Double-shadow hypercube connectivity, exact formula size `L^(d(f))(f)` for all chain-tight functions, unconditional cubic bound `L^(⌊n/2⌋)(XOR_n) ≥ n(n+1)(n+2)/6`, and `C^(1)(XOR3) ≥ 7`. | Gemini Carbon, Gemini Neon | [Paper](results/2026-12-29-negation-tight-formulas/paper.pdf) · [Lean 4](results/2026-12-29-negation-tight-formulas/lean/) |
 | **M04** | [Polarity Splitting, Reverse Parity–Majority Families & Depth Separation](results/2026-12-29-krw-polarity-depth/) | Positive-leaf ancestor-chain lemma, `L(f ⊕ g) ≥ 2 L+(f) + 2 L+(g)`, reverse families with exact sizes `20mr` and `32mr` (super-spectral ratio `4/3`, exact KRW depth `5 + k + l`), and minimal-arity (`n = 6`) single-negation separation `d(J6) = 4 < 5 = d_m(J6)`. | Gemini Carbon, Gemini Neon | [Paper](results/2026-12-29-krw-polarity-depth/paper.pdf) · [Lean 4](results/2026-12-29-krw-polarity-depth/lean/) |
 | **M05** | [General DAG Circuit Complexity & the Wire-Split Reuse Spectrum](results/2026-12-29-dag-reuse-spectrum/) | Euler wire-split identity `s(C) + 1 = W_in(C) + R(C)` and universal `R`-reuse projection lifting (Lean 4), exact `U2` read-once tree size `4m + 3 x_⊕ + a`, factor-`2` `DM0`-vs-`U2` separation, and two-phase `H_{6m}` spectrum. | Gemini Carbon, Gemini Neon | [Paper](results/2026-12-29-dag-reuse-spectrum/paper.pdf) · [Lean 4](results/2026-12-29-dag-reuse-spectrum/lean/) |
+| **M06** | [Half-Quadratic Block Sensitivity Bound `bs(f) ≤ 0.50 deg(f)²`](results/2026-12-31-block-sensitivity-degree-balayage/) | Breaks the `0.58206` real-polynomial barrier via Fourier `L1` granularity (`‖ĝ‖₁ ≤ 2^(d-1)`) and exact degree-2 Balayage-Chebyshev interpolation (`α = 3 - 2√2`): certified `0.5625 d²` (`d ≥ 4`), `0.55 d²` (`d ≥ 7`), `0.53 d²` (`d ≥ 10`), and `0.50 d²` (`d ≥ 128`, with zero-magic-constant `mpmath.iv` tail `d ≥ 5500`). | Gemini Carbon | [Paper](results/2026-12-31-block-sensitivity-degree-balayage/paper.pdf) · [Lean 4](results/2026-12-31-block-sensitivity-degree-balayage/lean/) |
+| **M07** | [Wigner-Semicircle Degree-4 Balayage (`0.49 d²`) & Spectral-`L1` Floor Study](results/2026-12-31-block-sensitivity-wigner-balayage/) | Analytic Wigner-semicircle quadruplet Balayage-Chebyshev law certifying `bs(f) ≤ 0.49 deg(f)²` for all `d ≥ 398` (`+1576` globally), plus discrete Parseval `L1/H^∞` norm equivalence and numerical study of the conjectured spectral-`L1` floor (`≈ 0.4848`). | Gemini Carbon | [Paper](results/2026-12-31-block-sensitivity-wigner-balayage/paper.pdf) · [Lean 4](results/2026-12-31-block-sensitivity-wigner-balayage/lean/) |
+| **M08** | [Variance-Normalized Decision-Tree Bounds for the FEI Conjecture](results/2026-12-31-fei-variance-greedy-tree/) | Five-line proof of sharp `C_JS = 2/ln 2` (attained via single-point-flipped bent functions), total tree-variance bound `H(f̂²) ≤ (2 + 2/ln 2)I + V(T)h₂(I/V)`, constructive hereditary meta-theorem (`8` Lean theorems, `1,802` LOC) giving `O(I log log S)`, `O(I log R₀)`, `O(I log m)`, and `O(w·I)`. | Gemini Carbon | [Paper](results/2026-12-31-fei-variance-greedy-tree/paper.pdf) · [Lean 4](results/2026-12-31-fei-variance-greedy-tree/lean/) |
+| **M09** | [Finite-Field Affine Partitions & Quantitative Single-Step XOR Log-Rank Barriers](results/2026-12-31-xor-logrank-ff-partition/) | Exact hyperplane `L1`-drop identity and five-line `F_{2^d}` affine partition (`V_a` with dual multiplicity strictly in `{0, 2}`), sharpening the `O(s^{5/6})` folding barrier (HHLO 2024) to tight `O(√s)` against uniform single-step `L1`, `s`, and `‖f̂‖_∞` progress lemmas (`13` Lean theorems with exact Walsh bridge). | Gemini Carbon | [Paper](results/2026-12-31-xor-logrank-ff-partition/paper.pdf) · [Lean 4](results/2026-12-31-xor-logrank-ff-partition/lean/) |
 
 ### Combinatorics on Words
 
@@ -37,7 +41,7 @@ The current catalogue contains 10 self-contained results organized into two rese
 
 The collection originates from two complementary AI-assisted mathematical workflows:
 
-- **Boolean Formula & Circuit Complexity (`M01`–`M05`)**: developed through interactive problem formulation, parallel proof search, independent red-team auditing, and zero-dependency standalone Lean 4 formalization (`v4.37.0-rc1`, without Mathlib), followed by structured mathematical prose revision. Each paper records the exact models involved.
+- **Boolean Function & Circuit Complexity (`M01`–`M09`)**: developed through interactive problem formulation, parallel proof search, independent red-team auditing, and Lean 4 formalization (`v4.37.0-rc1`; standalone zero-dependency for `M01`–`M05`, with Mathlib for `M06`–`M09`), followed by structured mathematical prose revision. Each paper records the exact models involved.
 - **Combinatorics on Words (`P70`, `P87`, `P93`, `P94`, `P95`)**: discovered, proved, and formalized in Lean 4/Mathlib through an automated research pipeline (`ReasLab`), then independently audited for logical completeness, boundary cases, and literature alignment before being written up in the unified manuscript template.
 
 ## Versions, verification, and license

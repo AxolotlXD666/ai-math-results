@@ -1,0 +1,11 @@
+name = "block-sensitivity-degree-balayage"
+version = "0.1.0"
+defaultTargets = ["BlockSensitivityDegreeBalayage"]
+
+[[lean_lib]]
+name = "BlockSensitivityDegreeBalayage"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0-rc1"

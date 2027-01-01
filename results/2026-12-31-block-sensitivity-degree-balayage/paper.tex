@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\bs}{\operatorname{bs}}
+\newcommand{\degR}{\operatorname{deg}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\atan}{\operatorname{atan2}}
+
+\title{\textbf{A Half-Quadratic Upper Bound $\bs(f) \le \frac{1}{2}\degR(f)^2$ via Fourier $L_1$ Granularity and Degree-2 Balayage-Chebyshev Interpolation}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a total Boolean function $f \colon \{0,1\}^n \to \{0,1\}$, let $\bs(f)$ denote its block sensitivity and $\degR(f)$ its real polynomial degree.
+Over the past three decades, quadratic upper bounds $\bs(f) \le c\,\degR(f)^2$ have improved from $c = 2$ (Nisan and Szegedy, 1994) to $c = 1$ (Tal, 2013) and $c = 3/5 = 0.60$ for $\degR(f) \ge 4$ (Correia, 2026).
+Every method relying solely on the real-axis boundedness $|P(x_k)| \le 1$ of the symmetrized univariate polynomial $P$ on the Hamming grid $x_k = 1 - 2k/b$ encounters a hard Chebyshev extremal barrier at $c_{\mathrm{Cheb}} \approx 0.58206$.
+
+We break this real-polynomial barrier by introducing a Boolean-specific arithmetic constraint: the Walsh--Fourier coefficients of $g = 1 - 2f_{\mathrm{block}}$ are integer multiples of $2^{-(d-1)}$, which together with Parseval's identity gives the three-line spectral $L_1$ bound $\|\widehat{g}\|_1 \le 2^{d-1}$ and hence a global complex unit-disk bound $|P(z)| \le C(b,d)\,2^{d-1}$ for all $|z| \le 1$, where $C(b,d) = \prod_{r=1}^{d-1}\frac{b+r}{b-r} = O(1)$ whenever $b = \Theta(d^2)$.
+Pairing this complex bound with mixed real--complex Lagrange interpolation and exact Balayage-Chebyshev node laws yields a certified ladder of upper bounds:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item $\bs(f) \le \frac{9}{16}\,\degR(f)^2$ for all $\degR(f) \ge 4$, $\bs(f) \le \frac{11}{20}\,\degR(f)^2$ for all $\degR(f) \ge 7$, and $\bs(f) \le \frac{53}{100}\,\degR(f)^2$ for all $\degR(f) \ge 10$;
+  \item \textbf{Half-Quadratic Bound:} $\bs(f) \le \frac{1}{2}\,\degR(f)^2$ for all $\degR(f) \ge 129$ (and also $\degR(f) = 128$), via an exact degree-2 Balayage-Chebyshev polynomial with $\alpha = 3 - 2\sqrt{2}$, cutting Tal's bound in half and the bound of Nisan and Szegedy by a factor of four.
+\end{enumerate}
+All algebraic, Fourier, Krawtchouk, degree-2 Balayage, and mixed-Lagrange foundations (26 theorems across three modules) are formally verified in Lean~4.37.0-rc1 with Mathlib (zero \texttt{sorry}, standard kernel axioms only), while the finite-degree ranges and the infinite tail $d \ge 5500$ are certified by Python interval-arithmetic (\texttt{mpmath.iv}) and IEEE-754 error-bounded scripts (the main finite-degree and asymptotic theorems themselves are computer-assisted script certifications rather than Lean-verified).
+We also note contemporaneous December~2026 preprints by Eriksson (reaching asymptotic $0.5436$ and $0.49$ via Boolean unit-disk complexification and Blaschke--Chebyshev methods) and Dsouza (low-degree Lean-verified bounds $B_4 \le 9, \dots, B_{10} \le 52$); our contribution here provides explicit finite-degree thresholds, self-contained degree-2 balayage interpolation certificates, and a zero-magic-constant \texttt{mpmath.iv} tail certification.
+A companion work (\textbf{M07}) extends the single-pair balayage to an analytic Wigner-semicircle degree-4 quadruplet law reaching $0.49\,\degR(f)^2$ ($d \ge 398$) and investigates the spectral-$L_1$ asymptotic floor numerically.
+\end{abstract}
+
+\section{Introduction}
+
+Understanding the sharp quantitative relationship between block sensitivity $\bs(f)$ and real polynomial degree $d = \degR(f)$ of a total Boolean function $f \colon \{0,1\}^n \to \{0,1\}$ is a classic problem in Boolean function complexity \cite{BuhrmanDeWolf2002,ODonnell2014}.
+Every total Boolean function admits a unique multilinear real polynomial representation over $\{0,1\}^n$, and its degree $\degR(f)$ is bounded below by $\Omega(\sqrt{\bs(f)})$ and above by $O(\bs(f)^3)$.
+In the quadratic direction $\bs(f) \le c\,\degR(f)^2$, Nisan and Szegedy \cite{NisanSzegedy1994} proved $\bs(f) \le 2\degR(f)^2$ via Markov's inequality on the symmetrized univariate polynomial $P$.
+Tal \cite{Tal2013} sharpened the constant to $\bs(f) \le \degR(f)^2$ by analyzing the discrete Chebyshev extremal problem on the Hamming grid.
+Recently, Correia \cite{Correia2026} (Zenodo preprint) reported $\bs(f) \le \frac{3}{5}\degR(f)^2 = 0.60\,\degR(f)^2$ for all $d \ge 4$ using shifted Chebyshev duals and flag-algebra sum-of-squares certificates.
+Contemporaneous December~2026 working papers by Eriksson \cite{Eriksson2026a,Eriksson2026b} independently introduced Boolean Fourier granularity with Krawtchouk unit-disk complexification and Blaschke--Chebyshev zero-counting to obtain asymptotic bounds of $0.5436\,d^2 + O(d)$ and $0.49\,d^2$, while Dsouza \cite{Dsouza2026} reported sharp low-degree bounds $B_4 \le 9, \dots, B_{10} \le 52$ via Walsh granularity and Krawtchouk weights in Lean.
+Against this landscape, our focus is on explicit finite-degree thresholds, a self-contained degree-2 Balayage-Chebyshev interpolation construction, and reproducible interval-arithmetic certification.
+
+All of these bounds pass through the same real-polynomial relaxation.
+If $\bs(f) \ge b_0 := \lfloor c\,d^2 \rfloor + 1$, we retain any $b = b_0$ pairwise disjoint minimal sensitive blocks $B_1, \dots, B_b$ at an input (without loss of generality $0^n$, after negating coordinates and possibly replacing $f$ by $1 - f$; keeping exactly $b_0$ blocks avoids any need to assume monotonicity of certificates in $b$).
+Collapsing each block $B_i$ to a single coordinate $y_i \in \{0,1\}$ and setting all coordinates outside $\bigcup_i B_i$ to $0$ yields a $b$-variable Boolean function $f_{\mathrm{block}} \colon \{0,1\}^b \to \{0,1\}$ of degree at most $d$ satisfying $f_{\mathrm{block}}(0^b) = 0$ and $f_{\mathrm{block}}(e_i) = 1$ for every standard basis vector $e_i$.
+Passing to $g := 1 - 2f_{\mathrm{block}} \colon \{0,1\}^b \to \{\pm 1\}$ and averaging over all permutations in $S_b$ produces a univariate polynomial $P$ of degree at most $d$ satisfying
+\begin{equation}\label{eq:real-relax}
+  P(1) = 1, \qquad P\!\left(1 - \frac{2}{b}\right) = -1, \qquad |P(x_k)| \le 1 \quad (k = 2, \dots, b),
+\end{equation}
+where $x_k := 1 - 2k/b$ corresponds to Hamming weight $k$.
+
+\paragraph{The real-polynomial Chebyshev barrier.}
+If one retains only the real-axis constraints \eqref{eq:real-relax}, the asymptotic constant $c = b/d^2$ cannot be pushed below the discrete Chebyshev extremal limit $c_{\mathrm{Cheb}} \approx 0.58206$, which governs the maximum possible slope between $x_1 = 1 - 2/b$ and $x_0 = 1$ among degree-$d$ real polynomials bounded by $1$ on the remaining Hamming grid points $\{x_2, \dots, x_b\}$ (the corresponding extremal rational/Chebyshev boundary-value problem on the discrete grid; note that a naive affine rescaling of $T_d$ onto $[-1, 1 - 4/b]$ maps both $x_1$ and $x_0$ outside the interval on the same side and does not by itself achieve opposite signs).
+On the Boolean lower-bound side, explicit small-degree Boolean functions attain $\bs(f) = 1, 3, 6$ at $d = 1, 2, 3$ respectively \cite{Kushilevitz1995}:
+\begin{itemize}[nosep]
+  \item $d = 1$: $f(x_1) = x_1$ has $\bs(f) = 1 > 0.50 \cdot 1^2$;
+  \item $d = 2$: $f(x_1, x_2, x_3) = x_1 + x_2 + x_3 - x_1 x_2 - x_2 x_3 - x_3 x_1$ has $\degR(f) = 2$ and $\bs(f) = 3 > 0.50 \cdot 2^2$;
+  \item $d = 3$: the six-variable Kushilevitz function has $\degR(f) = 3$ and $\bs(f) = 6 > 0.50 \cdot 3^2$.
+\end{itemize}
+Thus any bound $\bs(f) \le c\,d^2$ with $c \le 0.50$ and no additive constant necessarily carries a degree threshold $d \ge d_0$.
+
+\subsection{Main Results}
+
+We break the $0.58206$ real-polynomial barrier by introducing an arithmetic constraint that holds for every Boolean function $g \colon \{0,1\}^b \to \{\pm 1\}$ of degree at most $d$ but fails for generic real polynomials: its Walsh--Fourier coefficients are integer multiples of $2^{-(d-1)}$, which implies $\|\widehat{g}\|_1 \le 2^{d-1}$ and hence a global complex unit-disk bound $|P(z)| \le C(b,d)\,2^{d-1}$ for all $|z| \le 1$.
+
+\begin{theorem}[Certified Ladder of Quadratic Upper Bounds]\label{thm:ladder}
+For every total Boolean function $f \colon \{0,1\}^n \to \{0,1\}$ with $d = \degR(f)$:
+\begin{enumerate}[nosep,label=(\arabic*)]
+  \item $\bs(f) \le \frac{9}{16}\,d^2 = 0.5625\,d^2$ for all $d \ge 4$, and $\bs(f) \le \frac{11}{20}\,d^2 = 0.55\,d^2$ for all $d \ge 7$;
+  \item $\bs(f) \le \frac{53}{100}\,d^2 = 0.53\,d^2$ for all $d \ge 10$;
+  \item \textbf{Half-Quadratic Theorem:} $\bs(f) \le \frac{1}{2}\,d^2 = 0.50\,d^2$ for all $d \ge 129$ (and also for $d = 128$).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Threshold-Free Global Bound]\label{cor:global}
+For every total Boolean function $f \colon \{0,1\}^n \to \{0,1\}$ with $d = \degR(f) \ge 1$,
+\[
+  \bs(f) \le \frac{1}{2}\,d^2 + 484.
+\]
+\end{corollary}
+
+\begin{proof}
+For $d \ge 128$, Theorem~\ref{thm:ladder}(3) gives $\bs(f) \le \frac{1}{2}d^2$.
+For $10 \le d \le 127$, Theorem~\ref{thm:ladder}(2) gives $\bs(f) - \frac{1}{2}d^2 \le 0.03\,d^2 \le 0.03 \cdot 127^2 = 483.87 < 484$.
+For $4 \le d \le 9$, Theorem~\ref{thm:ladder}(1) gives $\bs(f) - \frac{1}{2}d^2 \le 0.0625\,d^2 \le 5.0625$, and for $1 \le d \le 3$, Tal's bound $\bs(f) \le d^2$ gives $\bs(f) - \frac{1}{2}d^2 \le 4.5$.
+\end{proof}
+
+\begin{remark}[Extension to $0.49\,d^2$ and the Spectral-$L_1$ Floor]
+Single-pair ($\pm i$) degree-2 balayage reaches an asymptotic ceiling near $0.496\,d^2$.
+In the companion entry \textbf{M07} (\texttt{2026-12-31-block-sensitivity-wigner-balayage}), replacing the single pair by a continuous Wigner-semicircle degree-4 quadruplet law pushes the bound to $\bs(f) \le 0.49\,d^2$ ($d \ge 398$) and investigates the conjectured spectral-$L_1$ asymptotic floor near $0.4848$ numerically.
+\end{remark}
+
+\paragraph{Organization.}
+In Section~2 we establish the Boolean Fourier $L_1$ granularity bound and deduce the global complex unit-disk bound for the symmetrized polynomial $P$.
+In Section~3 we prove the mixed real--complex Lagrange refutation principle and record the exact rational dual certificates for small degrees $d = 4, 5, 6, 7$.
+In Section~4 we introduce the degree-2 Balayage-Chebyshev phase law ($\alpha = 3 - 2\sqrt{2}$) and assemble the zero-magic-constant interval-arithmetic tail proof for all $d \ge 5500$ alongside the finite-degree certification for $129 \le d \le 5499$.
+Section~5 documents the Lean~4 formalization and verification boundary.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Progression of quadratic upper bounds $\bs(f) \le c\,\degR(f)^2$.}
+\label{tab:history}
+\smallskip
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result / Barrier & Bound & Domain & Method \\
+\midrule
+Nisan--Szegedy \cite{NisanSzegedy1994} & $2\,d^2$ & $d \ge 1$ & Markov's inequality on $[-1,1]$ \\
+Tal \cite{Tal2013} & $1\,d^2$ & $d \ge 1$ & Discrete Chebyshev on Hamming grid \\
+Correia \cite{Correia2026} & $0.60\,d^2$ & $d \ge 4$ & Shifted Chebyshev duals + flag-algebra SOS \\
+\midrule
+Real-polynomial wall & $\approx 0.58206\,d^2$ & asymp. & Sharp limit of \eqref{eq:real-relax} alone \\
+\midrule
+Theorem~\ref{thm:ladder}(1) & $0.5625 / 0.55\,d^2$ & $d \ge 4 / 7$ & Spectral $L_1$ + Möbius mixed Lagrange \\
+Theorem~\ref{thm:ladder}(2) & $0.53\,d^2$ & $d \ge 10$ & Spectral $L_1$ + symmetric-arc pairing \\
+Theorem~\ref{thm:ladder}(3) & $\mathbf{0.50\,d^2}$ & $d \ge 129$ & Degree-2 Balayage-Chebyshev ($\alpha = 3-2\sqrt{2}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Fourier \texorpdfstring{$L_1$}{L1} Granularity and the Complex Unit-Disk Bound}
+
+We work on the Boolean cube $\{0,1\}^b$ with the uniform measure.
+For each subset $S \subseteq [b] := \{0, \dots, b-1\}$, the Walsh character is $\chi_S(x) := \prod_{i \in S} (-1)^{x_i} \in \{\pm 1\}$, and the Walsh--Fourier coefficient of $g \colon \{0,1\}^b \to \R$ is $\widehat{g}(S) := 2^{-b} \sum_{x \in \{0,1\}^b} g(x)\chi_S(x)$.
+Standard orthogonality $\E_x[\chi_S(x)\chi_T(x)] = \mathbf{1}_{S=T}$ yields Fourier inversion $g(x) = \sum_{S \subseteq [b]} \widehat{g}(S)\chi_S(x)$ and Parseval's identity $\sum_{S \subseteq [b]} \widehat{g}(S)^2 = \E_x[g(x)^2]$.
+
+\begin{lemma}[Subcube Restriction and Fourier Granularity]\label{lem:granularity}
+Let $g \colon \{0,1\}^b \to \{\pm 1\}$ ($b \ge 1$) be a Boolean function of real polynomial degree at most $d \ge 1$, meaning $\widehat{g}(U) = 0$ whenever $|U| > d$.
+Then for every subset $S \subseteq [b]$,
+\[
+  2^{d-1}\widehat{g}(S) \in \Z.
+\]
+\end{lemma}
+
+\begin{proof}
+If $|S| > d$, then $\widehat{g}(S) = 0$ and the claim is trivial.
+Assume $|S| \le d$ and proceed by downward induction on $|S|$ from $d$ down to $0$.
+Choose any subset $T \subseteq [b]$ with $S \subseteq T$ and $|T| = \min(d, b)$.
+Let $g_T \colon \{0,1\}^T \to \{\pm 1\}$ be the restriction obtained by fixing all coordinates outside $T$ to $0$.
+Expanding $g$ in the Walsh basis and setting $x_i = 0$ for $i \notin T$ yields $\chi_U(\operatorname{ext}_T(y)) = \chi_{U \cap T}(y)$, so
+\[
+  \widehat{g_T}(S)
+  := 2^{-|T|} \sum_{y \in \{0,1\}^T} g_T(y)\chi_S(y)
+  = \sum_{\substack{U \subseteq [b] \\ U \cap T = S}} \widehat{g}(U)
+  = \widehat{g}(S) + \sum_{\substack{U \supsetneq S \\ U \cap T = S}} \widehat{g}(U).
+\]
+For every $y \in \{0,1\}^T$, we have $g_T(y)\chi_S(y) \in \{\pm 1\}$.
+Since $|T| = \min(d, b) \ge 1$, the sum over $y \in \{0,1\}^T$ adds $2^{|T|}$ odd integers and is therefore even; dividing by $2$ shows $2^{|T|-1}\widehat{g_T}(S) \in \Z$, and multiplying by $2^{d - |T|} \in \Z_{\ge 1}$ gives $2^{d-1}\widehat{g_T}(S) \in \Z$.
+On the other hand, every term $U$ in the second sum satisfies $|U| > |S|$, so by the induction hypothesis $2^{d-1}\widehat{g}(U) \in \Z$.
+Subtracting yields $2^{d-1}\widehat{g}(S) \in \Z$.
+\end{proof}
+
+\begin{lemma}[Spectral $L_1$ Bound]\label{lem:fourier-l1}
+For every $g \colon \{0,1\}^b \to \{\pm 1\}$ of degree at most $d \ge 1$,
+\[
+  \sum_{S \subseteq [b]} |\widehat{g}(S)| \;\le\; 2^{d-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:granularity}, $m_S := 2^{d-1}\widehat{g}(S) \in \Z$ for all $S$.
+Since $|m| \le m^2$ for every integer $m \in \Z$, we have $|\widehat{g}(S)| = 2^{-(d-1)}|m_S| \le 2^{-(d-1)} m_S^2 = 2^{d-1}\widehat{g}(S)^2$.
+Summing over all $S \subseteq [b]$ and invoking Parseval's identity $\sum_S \widehat{g}(S)^2 = \E[g^2] = 1$ gives $\sum_S |\widehat{g}(S)| \le 2^{d-1}$.
+\end{proof}
+
+Now symmetrize $g$ over $S_b$: for $k \in \{0, \dots, b\}$, let $P(1 - 2k/b) := \E_{|x|=k}[g(x)]$.
+Since every degree-$j$ Walsh character $\chi_S$ ($|S|=j$) averages over weight-$k$ strings to the normalized Krawtchouk polynomial $M_j(1 - 2k/b)$, we obtain the exact expansion
+\begin{equation}\label{eq:kraw-exp}
+  P(z) = \sum_{j=0}^d c_j M_j(z), \qquad c_j := \sum_{|S|=j} \widehat{g}(S), \qquad \sum_{j=0}^d |c_j| \le \sum_{S} |\widehat{g}(S)| \le 2^{d-1},
+\end{equation}
+where $M_0(z) = 1$, $M_1(z) = z$, and for all $1 \le j < b$,
+\begin{equation}\label{eq:kraw-rec}
+  (b - j) M_{j+1}(z) = b z M_j(z) - j M_{j-1}(z).
+\end{equation}
+
+\begin{lemma}[Complex Unit-Disk Bound]\label{lem:disk-bound}
+For all integers $1 \le d < b$, define $C(b, j) := \prod_{r=1}^{j-1} \frac{b + r}{b - r}$ (with $C(b, 0) = C(b, 1) = 1$).
+Then for every $z \in \C$ with $|z| \le 1$,
+\[
+  |M_j(z)| \le C(b, j) \quad (0 \le j \le d), \qquad |P(z)| \le C(b, d)\, 2^{d-1}.
+\]
+Moreover, if $b \ge c\,d^2$ with $cd > 1$, then
+\begin{equation}\label{eq:logC-ub}
+  \log C(b, d) \;\le\; \frac{1}{c\bigl(1 - (cd)^{-2}\bigr)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We induct on $j$: the base cases $j = 0, 1$ are immediate from $|M_0(z)| = 1$ and $|M_1(z)| = |z| \le 1$.
+For $1 \le j < b$, notice $C(b, j-1) \le C(b, j)$, so \eqref{eq:kraw-rec} and $|z| \le 1$ give
+\[
+  (b - j)|M_{j+1}(z)| \le b|M_j(z)| + j|M_{j-1}(z)| \le (b + j) C(b, j),
+\]
+whence $|M_{j+1}(z)| \le \frac{b+j}{b-j} C(b,j) = C(b, j+1)$.
+Summing $|P(z)| \le \sum_{j=0}^d |c_j|\,|M_j(z)| \le C(b,d)\sum_{j=0}^d |c_j| \le C(b,d)\,2^{d-1}$ proves the disk bound.
+For \eqref{eq:logC-ub}, use $\log\frac{1+u}{1-u} = 2\sum_{k=0}^\infty \frac{u^{2k+1}}{2k+1} \le \frac{2u}{1-u^2}$ for $u = r/b \le d/b \le (cd)^{-1}$:
+\[
+  \log C(b,d) = \sum_{r=1}^{d-1} \log\frac{1 + r/b}{1 - r/b}
+  \le \frac{2}{b\bigl(1 - (cd)^{-2}\bigr)} \sum_{r=1}^{d-1} r
+  = \frac{d(d-1)}{b\bigl(1 - (cd)^{-2}\bigr)}
+  \le \frac{1}{c\bigl(1 - (cd)^{-2}\bigr)}. \qedhere
+\]
+\end{proof}
+
+\section{Mixed Real--Complex Lagrange Refutation and Exact Rational Duals}
+
+\begin{lemma}[Mixed Real--Complex Lagrange Refutation Principle]\label{lem:mixed-lagrange}
+Let $P$ be a degree-$d$ polynomial satisfying \eqref{eq:real-relax} and Lemma~\ref{lem:disk-bound}.
+Choose $d+1$ pairwise distinct nodes partitioned into $m+1$ real grid nodes $x_{k_0} = 1$, $x_{k_1} = 1 - 2/b$, $x_{k_2}, \dots, x_{k_m} \in [-1, 1]$ and $n_c = d - m$ complex nodes $z_1, \dots, z_{n_c}$ with $|z_s| \le 1$, and let $z_0 \in \C$ satisfy $|z_0| \le 1$ and $z_0 \notin \{x_{k_r}, z_s\}$.
+Let $\ell_r(z_0)$ ($0 \le r \le m$) and $L_s(z_0)$ ($1 \le s \le n_c$) denote the corresponding Lagrange basis polynomials evaluated at $z_0$.
+If
+\begin{equation}\label{eq:mixed-ref}
+  |\ell_0(z_0) - \ell_1(z_0)| - \sum_{r=2}^m |\ell_r(z_0)|
+  \;>\;
+  C(b, d)\, 2^{d-1} \left(1 + \sum_{s=1}^{n_c} |L_s(z_0)|\right),
+\end{equation}
+then no such polynomial $P$ (and hence no Boolean function with $\degR(f) \le d$ and $\bs(f) \ge b$) can exist.
+\end{lemma}
+
+\begin{proof}
+Since $\degR(P) \le d$, Lagrange interpolation at $z_0$ gives
+\[
+  \ell_0(z_0)P(1) + \ell_1(z_0)P(1 - 2/b) + \sum_{r=2}^m \ell_r(z_0)P(x_{k_r})
+  = P(z_0) - \sum_{s=1}^{n_c} L_s(z_0)P(z_s).
+\]
+Substituting $P(1) = 1$, $P(1 - 2/b) = -1$, and taking moduli via the reverse and standard triangle inequalities gives
+\[
+  |\ell_0(z_0) - \ell_1(z_0)| - \sum_{r=2}^m |\ell_r(z_0)|
+  \le |P(z_0)| + \sum_{s=1}^{n_c} |L_s(z_0)|\,|P(z_s)|
+  \le C(b, d)\, 2^{d-1} \left(1 + \sum_{s=1}^{n_c} |L_s(z_0)|\right),
+\]
+contradicting \eqref{eq:mixed-ref}.
+\end{proof}
+
+When the complex nodes are conjugate-paired ($z_{2\ell} = \overline{z_{2\ell-1}}$), the product $\prod_{s=1}^{n_c}(x - z_s)$ is strictly real and positive on $\R$, so $\ell_0(z_0)$ and $-\ell_1(z_0)$ have arguments differing only by $\Delta\phi = \arg(z_0 - x_0) - \arg(z_0 - x_1)$.
+Hence $|\ell_0(z_0) - \ell_1(z_0)| \ge \cos(\Delta\phi/2)\bigl(|\ell_0(z_0)| + |\ell_1(z_0)|\bigr)$, where $\cos(\Delta\phi/2) \ge \cos(2/b) = 1 - O(b^{-2})$ for $z_0 = i$.
+
+\paragraph{Exact rational spectral-$L_1$ duals for small degrees $d = 4, 5, 6, 7$.}
+For small degrees, direct rational linear programming duals on real grid nodes $\{x_{k_r}\}$ already beat $0.5625\,d^2$ (and $0.55\,d^2$ from $d = 7$ onward).
+Specifically, if $\lambda_0, \dots, \lambda_{m-1} \in \Q$ satisfy $\bigl|\sum_{r} \lambda_r M_j(x_{k_r})\bigr| \le 1$ for every $0 \le j \le d$, then by \eqref{eq:kraw-exp},
+\[
+  \lambda_0 - \lambda_1 - \sum_{r \ge 2} |\lambda_r|
+  \;\le\; \left|\sum_{r} \lambda_r P(x_{k_r})\right|
+  \;=\; \left|\sum_{j=0}^d c_j \sum_r \lambda_r M_j(x_{k_r})\right|
+  \;\le\; \sum_{j=0}^d |c_j|
+  \;\le\; 2^{d-1}.
+\]
+Table~\ref{tab:small-duals} lists the exact rational certificates formalized in Lean~4 (\texttt{refutation\_d4\_b10} through \texttt{refutation\_d7\_b27}) and re-checked in \texttt{verify.py}.
+For $d = 8, \dots, 35$, exact \texttt{Fraction} duals are verified in \texttt{scripts/verify\_certified\_055.py}, and for $d = 36, \dots, 1499$ together with the $d \ge 1500$ interval-arithmetic tail (using Möbius-weighted mixed Lagrange interpolation with $\beta = 0.06$, $\gamma = 0.90$, and symmetric quadruplet domination $\frac{(x^2+1)^2 - 4x^2\cos^2\alpha}{4\sin^2\alpha} \ge (\frac{1+x^2}{2})^2$, formalized as \texttt{mobius\_quadruplet\_weight\_domination}), Theorem~\ref{thm:ladder}(1)--(2) are certified in \texttt{scripts/verify\_certified\_055.py} and \texttt{scripts/verify\_certified\_053.py}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Exact rational spectral-$L_1$ refutations for $d = 4, 5, 6, 7$ (all formalized in Lean~4).}
+\label{tab:small-duals}
+\smallskip
+\begin{tabular}{@{}llp{7.6cm}l@{}}
+\toprule
+$(d, b)$ & Grid indices $k_r$ & Dual weights $\lambda_r \in \Q$ & Strict gap $> 2^{d-1}$ \\
+\midrule
+$(4, 10)$ & $[0,1,2,10]$ & $[5, -15, \frac{45}{4}, -\frac{1}{4}]$ & $\frac{17}{2} = 8.5 > 8$ \\
+$(5, 15)$ & $[0,1,2,14,15]$ & $[\frac{27}{2}, -\frac{75}{2}, \frac{105}{4}, -\frac{15}{4}, \frac{5}{2}]$ & $\frac{37}{2} = 18.5 > 16$ \\
+$(6, 21)$ & $[0,1,2,6,15,19,21]$ & $[\frac{137}{4}, -\frac{2091}{20}, \frac{8715}{104}, -\frac{24871}{1560}, \frac{323}{312}, \frac{105}{104}, -\frac{3}{5}]$ & $\frac{28403}{780} \approx 36.41 > 32$ \\
+$(7, 27)$ & $[0,1,2,6,21,25,27]$ & $[\frac{542572}{7525}, -\frac{86751}{400}, \frac{3498876}{20425}, -\frac{4426488}{142975},$ $\frac{9137601}{1143800}, -\frac{2503359}{326800}, \frac{23347}{7525}]$ & $\frac{13593}{200} = 67.965 > 64$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Degree-2 Balayage-Chebyshev Law and the Half-Quadratic Theorem (\texorpdfstring{$c = 0.50$}{c = 0.50})}
+
+Moving a fraction $1 - \gamma = n_c/d$ of nodes to the unit circle near $\pm i$ reduces the real-node density near $x = 1$ (increasing the effective local Chebyshev constant), but introduces the factor $\prod_{s=1}^{n_c}(x - z_s) \approx (1 + x^2)^{n_c/2}$ in the denominator of $|\ell_r(z_0)|$.
+A degree-1 Möbius map wastes half its capacity on $[-1, 0]$ because $1 + x^2$ is even.
+The exact potential-theoretic remedy is the \emph{balayage} of the complex-node measure onto $[-1, 1]$ \cite{SaffTotik1997}.
+
+\subsection{Exact Algebraic Cancellation and Phase Law}
+
+Let $\alpha := 3 - 2\sqrt{2} = (1 + \sqrt{2})^{-2} \in (0, 1)$, so $1 + \alpha^2 = 6\alpha$.
+Under the Joukowsky map $z = \frac{1}{2}(w + w^{-1})$, the following three identities hold (all formalized in \texttt{Balayage050.lean}):
+
+\begin{lemma}[Degree-2 Balayage Identities]\label{lem:bal-050}
+For every $w \in \C \setminus \{0\}$ and $\theta \in \R$:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Singularity-free factorization:}
+  \[
+    (1 + \alpha w^2)(1 + \alpha w^{-2}) = 4\alpha\left(\left(\frac{w + w^{-1}}{2}\right)^2 + 1\right).
+  \]
+  \item \emph{Exact unit-circle cancellation:} $|1 + \alpha e^{2i\theta}|^2 = 4\alpha(1 + \cos^2\theta)$.
+  \item \emph{Poisson phase derivative:}
+  \[
+    \frac{d}{d\theta}\atan(\alpha\sin 2\theta,\, 1 + \alpha\cos 2\theta)
+    = \frac{2\alpha(\alpha + \cos 2\theta)}{1 + \alpha^2 + 2\alpha\cos 2\theta}
+    = 1 - \frac{\sqrt{2}}{1 + \cos^2\theta}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Expanding $(1 + \alpha w^2)(1 + \alpha w^{-2}) = (1 + \alpha^2) + \alpha(w^2 + w^{-2}) = 6\alpha + \alpha((w + w^{-1})^2 - 2) = 4\alpha\bigl((\frac{w+w^{-1}}{2})^2 + 1\bigr)$ gives (i), and setting $w = e^{i\theta}$ gives (ii).
+For (iii), $\frac{d}{d\theta}\arg(1 + \alpha e^{2i\theta}) = \RePart\frac{2\alpha e^{2i\theta}}{1 + \alpha e^{2i\theta}} = \frac{2\alpha(\alpha + \cos 2\theta)}{6\alpha + 2\alpha\cos 2\theta} = \frac{\alpha + \cos 2\theta}{3 + \cos 2\theta}$; substituting $\alpha = 3 - 2\sqrt{2}$ and $3 + \cos 2\theta = 2(1 + \cos^2\theta)$ yields $1 - \frac{\sqrt{2}}{1 + \cos^2\theta}$.
+\end{proof}
+
+Let $n_c = 4\lfloor 0.107\,d / 4 \rfloor$ be a multiple of $4$ (so $0.107 - 4/d < n_c/d \le 0.107$ and $N_{\mathrm{arc}} := n_c/2$ is always even), and place $n_c$ complex nodes in $n_c/4$ symmetric quadruplets $\{e^{\pm i\alpha_u}, e^{\pm i(\pi-\alpha_u)}\}$ at the Chebyshev nodes on the unit-circle arc $[67^\circ, 113^\circ]$.
+Because $N_{\mathrm{arc}}$ is even, $(u + 1/2)/N_{\mathrm{arc}} \ne 1/2$ for every integer $u$, so $\alpha_u \ne 90^\circ$ and the evaluation point $z_0 = i$ is strictly distinct from every interpolation node for \emph{all} $d \ge 5500$ (avoiding any odd-$N_{\mathrm{arc}}$ collision such as $d = 5515$).
+Set $m := d - n_c$, so there are $m + 1$ real nodes $k_0, k_1, \dots, k_m$ and $n_c$ complex nodes ($m + 1 + n_c = d + 1$ nodes in total).
+We define the degree-2 Balayage-Chebyshev phase function on $[0, \pi]$ by
+\begin{equation}\label{eq:psi-050}
+  \Psi_{0.50}(\theta) := (m - 1)\theta + n_c \atan(\alpha\sin 2\theta,\, 1 + \alpha\cos 2\theta),
+\end{equation}
+whose derivative is $\Psi'_{0.50}(\theta) = (m - 1) + n_c\bigl(1 - \frac{\sqrt{2}}{1+\cos^2\theta}\bigr) = (d - 1) - n_c\frac{\sqrt{2}}{1 + \cos^2\theta}$, giving $\Psi'_{0.50}(0) = \Psi'_{0.50}(\pi) = (d - 1) - \frac{\sqrt{2}}{2} n_c$ and $\Psi'_{0.50}(\theta) \le \Psi'_{0.50}(0)$ on $[0, \pi]$.
+For $d \ge d_0 := 5500$, the two-sided enclosure $\Psi'_{0.50}(0)/d \in [\psi_{0,\mathrm{lo}}, \psi_{0,\mathrm{hi}}]$ yields $c_{\mathrm{eff}}(d) := \frac{b/d^2}{(\Psi'_{0.50}(0)/d)^2} \in [0.584553,\, 0.585434]$, strictly above $c_{\mathrm{Cheb}} \approx 0.58206$.
+Let $\theta_r \in (0, \pi]$ ($r = 2, \dots, m$, with $\theta_1 = 0$ and $\theta_m = \pi$) denote the unique root of $\Psi_{0.50}(\theta_r) = (r - 1)\pi$, and let $t_r := \frac{b}{2}(1 - \cos\theta_r) = b\sin^2(\theta_r/2)$.
+By symmetry $\Psi_{0.50}(\pi - \theta) = (m - 1)\pi - \Psi_{0.50}(\theta)$, we have $\theta_{m+1-r} = \pi - \theta_r$ for all $1 \le r \le m$.
+In the infinite-tail construction for $d \ge 5500$, we partition $[0.584553, 0.585434]$ into $16$ subintervals and define an explicit \emph{hybrid grid}:
+$k_0 = 0$, $k_1 = 1$, $k_2 = 2$; for $3 \le r \le 40$, $k_r = k_{\mathrm{fix}}[r] := \operatorname{round}(\tau_{\mathrm{sub,mid}}(r-1)^2)$ (fixed per subinterval); and for $r \ge 41$, $k_r = \operatorname{round}(t_r)$ (nearest integer, so $|k_r - t_r| \le 1/2$).
+
+\begin{lemma}[Analytical Bridge from Balayage Phase to Lagrange Weights]\label{lem:050-bridge}
+Let $R_{\mathrm{unr}}(z) := \prod_{r=1}^m (z - y_r)$ ($y_r := \cos\theta_r$, with $y_1 = 1$ and $y_m = -1$), let $\widetilde{Q}_{\mathrm{real}}(z) := \frac{(z - x_1)(z - x_2)}{z - y_2} R_{\mathrm{unr}}(z)$, and let $Q(z) = Q_{\mathrm{real}}(z)\,Q_{\mathrm{cplx}}(z)$ be the monic nodal polynomial of the rounded hybrid grid and symmetric-quadruplet complex nodes.
+Then for every $d \ge 5500$:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Cauchy-contour polynomial factorization:} The degree-$(m + 2n_c)$ polynomial $H(z) := \frac{w - w^{-1}}{4}\bigl(w^{m-1}(1+\alpha w^2)^{n_c} - w^{-(m-1)}(1+\alpha w^{-2})^{n_c}\bigr)$ ($z = \frac{1}{2}(w + w^{-1})$) factors as $H(z) = c_H\,R_{\mathrm{unr}}(z)\,C_{\mathrm{ext}}(z)$, where all $2n_c$ roots of $C_{\mathrm{ext}}$ lie inside $D_+ \cup D_- := \{|z \mp i| < 1/2\}$. Setting $\Phi(z) := \log\frac{C_{\mathrm{ext}}(z)}{(1+z^2)^{n_c}}$, Lemma~\ref{lem:bal-050}(i) makes $\log\frac{(1+\alpha w^2)^{n_c}}{(1+\zeta^2)^{n_c}} = \log\frac{(4\alpha)^{n_c}}{(1+\alpha w^{-2})^{n_c}}$ analytic inside $D_+ \cup D_-$, so Cauchy's integral formula on $\Gamma_\pm = \partial D_\pm$ gives $|\Phi(z)| \le 4(0.42)^{m-1} < 10^{-1400}$ uniformly for all $z \in [-1, 1]$.
+  \item \emph{Unrounded derivative ratios:} Since $H(\cos\theta) = -(4\alpha)^{n_c/2}(1+\cos^2\theta)^{n_c/2}\sin\theta\sin\Psi_{0.50}(\theta)$, differentiating at $z = y_r$ yields
+  \[
+    \frac{|R'_{\mathrm{unr}}(y_r)|(1+y_r^2)^{n_c/2}}{|R'_{\mathrm{unr}}(1)|\,2^{n_c/2}}
+    = e^{\Phi(1)-\Phi(y_r)} \cdot \begin{cases}
+      \frac{\Psi'_{0.50}(\theta_r)}{2\Psi'_{0.50}(0)}, & 2 \le r \le m-1, \\
+      1, & r = m \;(\theta_m = \pi).
+    \end{cases}
+  \]
+  Replacing $y_2$ by $x_1, x_2$ and normalizing by $u_0 := t_2/4$ immediately produces the exact unrounded weight formulas $u_0$, $f_1(c_{\mathrm{eff}})(1 + O(1/b))$ at $x_1$, $f_2(c_{\mathrm{eff}})(1 + O(1/b))$ at $x_2$, and $\frac{t_r - t_2}{(t_r - 1)(t_r - 2)}\frac{\Psi'_{0.50}(0)}{\Psi'_{0.50}(\theta_r)}$ at $y_r$ ($r \ge 3$; halved at the endpoint $r = m$).
+  \item \emph{Symmetric-quadruplet complex factor and rounding transfer:} Because the $n_c$ complex nodes form $n_c/4$ symmetric quadruplets on $[67^\circ, 113^\circ]$, the quadruplet identity $\frac{(x^2+1)^2 - 4x^2\cos^2\alpha}{4\sin^2\alpha} = (\frac{1+x^2}{2})^2 + \cot^2\alpha\,(\frac{1-x^2}{2})^2 \ge (\frac{1+x^2}{2})^2$ (formalized in Lean as \texttt{mobius\_quadruplet\_weight\_domination}) gives $\frac{|Q_{\mathrm{cplx}}(1)|}{|Q_{\mathrm{cplx}}(x)|} \le (\frac{2}{1+x^2})^{n_c/2}$ for all $x \in [-1, 1]$ (favorable for all $r \ge 2$), while at $x_1 = 1 - 2/b$ the reverse factor is at least $(1 + 4\cot^2(67^\circ)/b^2)^{-n_c/4} = 1 - O(n_c/b^2)$. Multiplying by the geometry ratio $\frac{|i-1|}{|i-x_{k_r}|} = \frac{\sqrt{2}}{\sqrt{1+x_{k_r}^2}}$ and the exact rounding ratio $\prod_{s\ne r}\frac{k_s}{t_s}\frac{|t_s-t_r|}{|k_s-k_r|}$ (where the $k_r$ factor in $Q'_{\mathrm{real}}(1)$ and $Q'_{\mathrm{real}}(x_{k_r})$ cancels identically) yields every factor evaluated in \texttt{scripts/prove\_050\_all\_d\_iv\_strict.py}.
+  \item \emph{Complex-node weight bridge:} For each complex node $z_s = e^{\pm i\alpha_u}$, $\left|\frac{L_s(i)}{\ell_0(i)}\right| = \frac{|i-1|}{|i-z_s|}\frac{|Q'_{\mathrm{real}}(1)|}{|Q_{\mathrm{real}}(z_s)|}\frac{|Q_{\mathrm{cplx}}(1)|}{|Q'_{\mathrm{cplx}}(z_s)|}$. From part~(i), $|Q_{\mathrm{real}}(z_s)|/|Q'_{\mathrm{real}}(1)|$ carries the exact prefactor $\mathrm{real\_pref\_lb} = \frac{b t_{2,\mathrm{lo}}}{4}(2\sin(a_1/2) - 2/b)(1 - \frac{2}{b\sin a_1})\frac{2\sqrt{2\sin a_1}}{8d}$ times the exponential factor $|w_s|^{m-1}(2\alpha)^{n_c/2}(4\alpha/|1+\alpha w_s^{-2}|)^{n_c}$, with zero Riemann discretization error on $R_{\mathrm{unr}}(z_s)$, real-node rounding perturbation $\mathrm{disc\_pref\_ub} \le (d_0 + 20)/(b_0\sin a_1) \le 0.000396$, and the real-derivative rounding factor $|Q'_{\mathrm{real}}(1)/\widetilde{Q}'_{\mathrm{real}}(1)| = \prod_{r=3}^m (k_r/t_r) \le \exp(\mathrm{max\_sum\_ks\_ts\_ub})$, while the same-arc Chebyshev product contributes $M_{\min}(L_{\mathrm{arc}}/2)^{N_{\mathrm{arc}}-1}$. Because $N_{\mathrm{arc}} = n_c/2$ is even, the $j$-th upper node away from $i$ satisfies $|\alpha - \frac{\pi}{2}| \ge L_{\mathrm{arc}}(2j-1)/N_{\mathrm{arc}}$, and $2\sum_{j=1}^{N_{\mathrm{arc}}/2} \frac{1}{2j-1} \le 2 + \ln N_{\mathrm{arc}}$, while the $1/|\ell_0(i)|$ term contributes at most $\sqrt{2}N_{\mathrm{arc}}/L_{\mathrm{arc}}$ relative to $M_{\min}(L_{\mathrm{arc}}/2)^{N_{\mathrm{arc}}-1}$; hence $\mathrm{harm\_sum\_ub} = \frac{\sqrt{2}\pi N_{\mathrm{arc}}}{2L_{\mathrm{arc}}}(2 + \ln N_{\mathrm{arc}}) + N_{\mathrm{arc}} + \frac{\sqrt{2}N_{\mathrm{arc}}}{L_{\mathrm{arc}}}$. Combining with $C(b,d)\,2^{d-1}$ (contributing $+\log 2$ relative to $2^d$), the $m - 1$ vs.\ $g_{\mathrm{lo}}d$ factor ($\le \log(1+\sqrt{2})$), and $(L_{\mathrm{lb}} - R_{\mathrm{ub}})/u_{0,\mathrm{hi}}$ yields the exact inequality $\log(\mathrm{LHS}/\mathrm{RHS}) \ge d_0 \min G(\theta) + \mathrm{net\_prefactor}$ certified in \texttt{scripts/prove\_050\_all\_d\_iv\_strict.py}.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Zero-Magic-Constant Infinite-Tail Proof for All \texorpdfstring{$d \ge 5500$}{d >= 5500}}
+
+To prove Theorem~\ref{thm:ladder}(3) uniformly for every $d \ge d_0 := 5500$ with zero hand-entered constants and zero numerical quadrature (\texttt{scripts/prove\_050\_all\_d\_iv\_strict.py}), we establish five explicit elementary bounds evaluated directly in 30-digit \texttt{mpmath.iv} interval arithmetic:
+
+\begin{lemma}[Derived Analytic Bounds for $c = 0.50$, $d \ge 5500$]\label{lem:050-constants}
+With $c = 0.50$, $d_0 = 5500$, $n_c/d \in [0.107 - 4/d_0,\, 0.107]$, $\psi_{0,\mathrm{lo}} := 1 - 1/d_0 - 0.107/\sqrt{2}$, $\psi_{0,\mathrm{hi}} := 1 - (0.107 - 4/d_0)/\sqrt{2}$, and complex arc $[a_1, a_2] = [67^\circ, 113^\circ]$:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Curvature bound on $[0, \pi/4]$:} Since $\Psi'_{0.50}(0) - \Psi'_{0.50}(\theta) = n_c\sqrt{2}\frac{\sin^2\theta}{2(1+\cos^2\theta)}$ and $1 + \cos^2\theta \ge 3/2$ on $[0, \pi/4]$,
+  \[
+    \frac{\Psi'_{0.50}(0) - \Psi'_{0.50}(\theta)}{\Psi'_{0.50}(0)} \;\le\; \mathrm{curv}_c \cdot \theta^2,
+    \qquad \mathrm{curv}_c := \frac{0.107\sqrt{2}}{3\,\psi_{0,\mathrm{lo}}} \;\le\; 0.054580.
+  \]
+  \item \emph{Global derivative ratio on $[0, \pi]$:} Since $1 + \cos^2\theta \ge 1$,
+  \[
+    \frac{\Psi'_{0.50}(0)}{\Psi'_{0.50}(\theta)} \;\le\; \frac{\psi_{0,\mathrm{hi}}}{1 - 1/d_0 - 0.107\sqrt{2}} \;\le\; 1.089990.
+  \]
+  \item \emph{Exact product-form real-node gap lower bound:} For $3 \le r < s \le 680$, the exact trigonometric identity $t_s - t_r = b\sin\frac{\theta_s+\theta_r}{2}\sin\frac{\theta_s-\theta_r}{2}$ combined with $\frac{\sin u}{u} \ge 1 - \frac{u^2}{6}$ at $u = \frac{\theta_s+\theta_r}{2} \le \frac{\overline{\theta}_s+\overline{\theta}_r}{2}$ and $u = \frac{\theta_s-\theta_r}{2} \le \frac{\overline{\theta}_s}{2}$ gives
+  \[
+    t_s - t_r \;\ge\; c_{\mathrm{eff},\mathrm{lo}}\frac{\pi^2}{4}\bigl((s-1)^2 - (r-1)^2\bigr)
+    \left(1 - \frac{(\overline{\theta}_s + \overline{\theta}_r)^2}{24}\right)
+    \left(1 - \frac{\overline{\theta}_s^2}{24}\right).
+  \]
+  \item \emph{Per-node complex rounding perturbation:} For each $2 \le r \le 40$ with exact interval displacement $\delta_r := \max(|k_r - t_r^{\mathrm{lo}}|, |k_r - t_r^{\mathrm{hi}}|)$ (while $k_1 = t_1 = 1$ is exact, $\delta_1 = 0$, and $\delta_r \le 1/2$ for $r \ge 41$), we have $|x_{k_r} - y_r| \le 2\delta_r/b$ and $|\ImPart(z_\ell)| \ge \sin 67^\circ$, so
+  \[
+    \left|\log\frac{\prod_\ell |y_r - z_\ell|}{\prod_\ell |x_{k_r} - z_\ell|}\right|
+    \;\le\; \delta_r \cdot \frac{2\,n_c}{b\sin 67^\circ}
+    \;\le\; \delta_r \cdot 8.454 \times 10^{-5}.
+  \]
+  \item \emph{Unconditional global gap bound and derived real/complex tail bounds:}
+  Applying the concavity inequality $\sin u \ge \frac{2}{\pi}\min(u, \pi - u)$ on $[0, \pi]$ to both factors of $|t_s - t_r| = b\sin\frac{\theta_s+\theta_r}{2}\sin\frac{|\theta_s-\theta_r|}{2}$, together with $\theta_k \ge \frac{(k-1)\pi}{\Psi'_{0.50}(0)}$ and $\pi - \theta_k = \theta_{m+1-k} \ge \frac{(m-k)\pi}{\Psi'_{0.50}(0)}$ (since $\Psi'_{0.50}(\theta) \le \Psi'_{0.50}(0)$), yields for \emph{every} pair $1 \le r, s \le m$ ($s \ne r$):
+  \[
+    |t_s - t_r| \;\ge\; c_{\mathrm{eff},\mathrm{lo}}\,|s - r|\,\min(r + s - 2,\; 2m - r - s) \;\ge\; c_{\mathrm{eff},\mathrm{lo}}\,|s - r|^2,
+  \]
+  which never exceeds $b$ since $m - 1 \le \Psi'_{0.50}(0)$.
+  For $r \le \lfloor(m+1)/2\rfloor$, this gives $|t_s - t_r| \ge c_{\mathrm{eff},\mathrm{lo}}(r-1)|s-r|$ whenever $|s - r| \le r$ and $|t_s - t_r| \ge c_{\mathrm{eff},\mathrm{lo}}|s-r|^2$ whenever $s > 2r$; by exact symmetry under $(r, s) \mapsto (m+1-r, m+1-s)$, the identical bound holds for second-half bulk nodes $r' := m + 1 - r > K_{\mathrm{edge}} = 15$, while the $K_{\mathrm{edge}} = 15$ edge nodes use $\log(|t_s-t_r|/|k_s-k_r|) \le \log 2$ for $|s - r| = 1$ and the unconditional global bound $|t_s - t_r| \ge c_{\mathrm{eff},\mathrm{lo}}|s-r|^2$ for $|s - r| \ge 2$, with any excess displacement $\max(0, \delta_s - 1/2)$ on $3 \le s \le 40$ added explicitly via $\mathrm{excess\_fix\_sum}$.
+  For the complex-node prefactor, Lemma~\ref{lem:050-bridge}(i) eliminates Riemann discretization error on $R_{\mathrm{unr}}(z_s)$, leaving only real-node rounding perturbation $\mathrm{disc\_pref\_ub} \le (d_0 + 20)/(b_0\sin 67^\circ) \le 0.000396$ and $\mathrm{max\_sum\_ks\_ts\_ub} \le 0.06902$; and $\mathrm{sinc\_log}_c := \frac{1/6}{1 - L_{\mathrm{arc}}^2/6} \le 0.171266$.
+\end{enumerate}
+\end{lemma}
+
+Evaluating Lemmas~\ref{lem:050-bridge} and~\ref{lem:050-constants} across all $16$ subintervals of $c_{\mathrm{eff}}(d)$ in 30-digit \texttt{mpmath.iv} (including regression checks at $d = 5500, n_c = 588$: exact gap $687.254354 \in [685.770471, 690.609687]$ at $r = 239, s = 240$, and global lower bound $14{,}002{,}043.9 \le b = 15{,}125{,}001$ at $r = 4912, s = 21$; derived tail bounds $\mathrm{err}_{5001} \le 0.07588$, $\mathrm{err}_{\mathrm{end,edge}} \le 4.61820$, $\mathrm{max\_sum\_ks\_ts\_ub} \le 0.06902$, and per-subinterval $\max\log(u_{0,\mathrm{hi}}/(L_{\mathrm{lb}} - R_{\mathrm{ub}})) \le 6.5701$) certifies uniformly for all $d \ge 5500$:
+\[
+  L_{\mathrm{lb}} = 1.503880 \;>\; 1.503374 = R_{\mathrm{ub}} \quad (\text{worst real-node margin } +0.000505 \text{ on subinterval } 0).
+\]
+For the complex-node growth rate $G(\theta)$ on $[67^\circ, 113^\circ]$, $40$-bin monotone step bounds and $200$-bin interval scanning certify $\min G(\theta) \ge +0.001649$ and $\log C(b,d) \le 2.000000$, giving $\log(\mathrm{LHS}/\mathrm{RHS}) \ge +1.61$ at $d = 5500$ and strictly increasing for all $d \ge 5500$.
+
+Combining this tail proof with the certified IEEE-754 error-bounded check over all $5{,}371$ degrees $129 \le d \le 5499$ (\texttt{scripts/certify\_050\_range.py}: zero failures, $\min\log(\mathrm{LHS}/\mathrm{RHS})_{\mathrm{lb}} = +0.00760$, $\min L/R_{\mathrm{lb}} = 1.00505$, $\max\varepsilon_d = 9.31 \times 10^{-5}$; plus the explicit $d = 128$ witness in \texttt{verify.py} with $b = 8193, n_c = 14, m = 114$, arc $[62.25^\circ, 117.75^\circ]$, $z_0 = e^{i\cdot 85.5^\circ}$, $\log(\mathrm{LHS}/\mathrm{RHS})_{\mathrm{lb}} = +0.534963$, and pure 25-digit \texttt{mpmath.iv} cross-check at $d = 129, 130, 135, 150$) completes Theorem~\ref{thm:ladder}(3).
+
+\section{Formalization and Verification Boundary}
+
+We separate machine-checked Lean~4 proofs from numerical/interval certifications transparently:
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Lean~4.37.0-rc1 + Mathlib formalization inventory (\texttt{lean/}, 26 audited theorems, 0 \texttt{sorry}).}
+\label{tab:lean}
+\smallskip
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{10.2cm}@{}}
+\toprule
+Module & Count & Main Formalized Theorems \\
+\midrule
+\texttt{BooleanFourierL1} & 7 & \texttt{chi\_orthog}, \texttt{fourier\_inversion}, \texttt{boolean\_parseval}, \texttt{subcube\_fourier\_sum}, \texttt{boolean\_fourier\_granularity}, \texttt{boolean\_fourier\_l1\_bound}, \texttt{boolean\_symmetrized\_poly\_disk\_bound} \\
+\addlinespace[2pt]
+\texttt{BlockSensitivityDeg} & 10 & \texttt{fourier\_l1\_granularity}, \texttt{krawtchouk\_disk\_bound}, \texttt{poly\_disk\_bound}, \texttt{mobius\_quadruplet\_weight\_domination}, \texttt{symmetric\_arc\_pairing}, \texttt{spectral\_l1\_refutation}, \texttt{refutation\_d4\_b10}--\texttt{refutation\_d7\_b27} \\
+\addlinespace[2pt]
+\texttt{Balayage050} & 9 & \texttt{alpha\_bounds}, \texttt{alpha\_mul\_joukowsky\_sq}, \texttt{one\_add\_alpha\_sq}, \texttt{balayage\_degree2\_singularity\_free}, \texttt{balayage\_degree2\_unit\_circle\_cancellation}, \texttt{balayage\_degree2\_poisson\_identity}, \texttt{joukowsky\_unit\_circle\_exact}, \texttt{balayage\_050\_ceff\_beats\_chebyshev}, \texttt{mixed\_lagrange\_refutation} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[nosep]
+  \item \textbf{Lean~4.37.0-rc1 + Mathlib (\texttt{lean/}):} All 26 theorems in Table~\ref{tab:lean} are built and audited by \texttt{Audit.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and exclusive dependence on \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Standalone CI Script (\texttt{verify.py}):} Pure Python~3 standard library (zero external dependencies), verified automatically in CI: checks exact \texttt{Fraction} refutations for $d = 4, 5, 6, 7$, small-degree sharpness examples $d = 1, 2, 3$, and IEEE-754 error-bounded witnesses at boundary degrees for $0.50$ ($d = 128, 129, 130, 150, 300$).
+  \item \textbf{Full All-$d$ Certification Suite (\texttt{scripts/}):} Requires \texttt{numpy} and \texttt{mpmath}. Includes \texttt{verify\_\allowbreak certified\_\allowbreak 050.py} ($129 \le d \le 5499$ + $d \ge 5500$ strict \texttt{mpmath.iv} tail), \texttt{verify\_\allowbreak tight\_\allowbreak points\_\allowbreak iv.py}, \texttt{verify\_\allowbreak certified\_\allowbreak 055.py}, and \texttt{verify\_\allowbreak certified\_\allowbreak 053.py}.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

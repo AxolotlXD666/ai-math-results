@@ -1,0 +1,371 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\JS}{\operatorname{JS}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\R}{\mathbb{R}}
+
+\title{\textbf{Variance-Normalized Decision-Tree Bounds for the Fourier Entropy--Influence Conjecture}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Fourier Entropy--Influence (FEI) conjecture of Friedgut and Kalai (1996) asserts the existence of a universal constant $C > 0$ such that $H(\widehat{f}^2) \le C\, I(f)$ for every Boolean function $f \colon \{-1, +1\}^n \to \{-1, +1\}$.
+We establish an elementary, self-contained proof of a variance-normalized single-step entropy inequality, anchored by a five-line pure-calculus reproof of the classical Jensen--Shannon versus Hellinger inequality (Taneja 2005) yielding $\JS(\widehat{f_0}^2 \,\|\, \widehat{f_1}^2) \le \frac{2}{\ln 2}\Inf_i(f)$, together with a single-point-flipped bent-function construction proving that the constant $C_{\mathrm{JS}} = 2/\ln 2$ is sharp on Boolean functions.
+Summing along any decision tree $T$ computing $f$ yields the total tree-variance bound
+\[
+  H(\widehat{f}^2) \;\le\; \left(2 + \frac{2}{\ln 2}\right) I(f) + V(T)\, h_2\!\left(\frac{I(f)}{V(T)}\right),
+\]
+where $V(T) := \sum_{v \in T} \Prb[v]\,\Var(f_v) \le D_{\mathrm{avg}}(T)$ is the total expected node variance of $T$.
+This bound asymptotically improves the $12\,D_{\mathrm{avg}}(T)\,I(f)$ bound of Wan, Wright, and Wu (ITCS 2014, assuming $I(f) \ge 1$) and the $2\,D_{\mathrm{avg}}(T)$ bound of Chakraborty et al.\ (TCS 2016) and Arunachalam et al.\ (ACM TOCT 2021) in the regime $I(f) \ll D_{\mathrm{avg}}(T)$.
+Evaluating the bound on any greedy threshold-influence tree yields a general hereditary meta-theorem: if every non-constant restriction $g$ of $f$ satisfies $\max_j \Inf_j(g) \ge \Var(g)/M$, then $H(\widehat{f}^2) \le (\log_2 M + 2 + 3/\ln 2)\, I(f)$.
+Immediate consequences include:
+(i) $H(\widehat{f}^2) \le (\log_2\log_2 S + \kappa_0)\,I(f)$ for decision trees with $S \ge 2$ leaves ($\kappa_0 := 3 + 3/\ln 2 \approx 7.328$), exponentially improving the $O(I\log S)$ bound of Wan, Wright, and Wu;
+(ii) $H(\widehat{f}^2) \le (\log_2 R_0(f) + \kappa_0)\,I(f)$ and unified $O(I\log(2\mu))$ bounds for $\mu \in \{D, R, Q, C, \deg, \operatorname{bs}, s\}$; and
+(iii) via a six-line hypercube Abel-summation proof of the sharp certificate max-influence bound $\max_j \Inf_j(g) \ge \frac{2}{2^w - 1}(1 - p)$ (attaining exact equality on $\mathrm{AND}_w$), the DNF/CNF bounds $H(\widehat{f}^2) \le (\log_2 m + \kappa_0)\,I(f) = O(I\log(2m))$ for $m$-term DNFs/CNFs and $H(\widehat{f}^2) \le (\min(C_0, C_1) + \kappa_0)\,I(f) \le (w + \kappa_0)\,I(f)$ for width-$w$ DNFs/CNFs.
+The entire end-to-end decision-tree FEI chain—including Boolean Walsh--Fourier analysis, Parseval's identity, the pointwise JS inequality, the variance-normalized single-step lemma, Theorem~\ref{thm:tree-var}, the constructive greedy-tree existence and full hereditary meta-theorem (Theorem~\ref{thm:meta}), and the Abel-summation binomial weight inequality—is formally verified in Lean~4.37.0-rc1 with Mathlib (8 audited theorems, 1,802 lines, zero \texttt{sorry}, standard kernel axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+Let $f \colon \{-1, +1\}^n \to \{-1, +1\}$ be a Boolean function with Walsh--Fourier expansion
+\[
+  f(x) = \sum_{S \subseteq [n]} \widehat{f}(S)\,\chi_S(x),
+  \qquad \chi_S(x) := \prod_{i \in S} x_i,
+  \qquad \widehat{f}(S) := \E_{x \sim \{-1,+1\}^n}[f(x)\chi_S(x)].
+\]
+By Parseval's identity, $\sum_{S \subseteq [n]} \widehat{f}(S)^2 = \E[f^2] = 1$, so the squared Fourier coefficients $\widehat{f}^2$ form a probability distribution on $2^{[n]}$.
+The \emph{Fourier entropy} and \emph{total influence} of $f$ are defined by
+\[
+  H(\widehat{f}^2) := \sum_{S \subseteq [n]} \widehat{f}(S)^2 \log_2\frac{1}{\widehat{f}(S)^2},
+  \qquad
+  I(f) := \sum_{i=1}^n \Inf_i(f) = \sum_{S \subseteq [n]} |S|\,\widehat{f}(S)^2,
+\]
+where $\Inf_i(f) := \Prb_x[f(x) \ne f(x^{\oplus i})] = \sum_{S \ni i} \widehat{f}(S)^2$, with the standard convention $0\log_2(1/0) = 0$.
+The \emph{variance} of $f$ is $\Var(f) = 1 - \widehat{f}(\emptyset)^2 = \sum_{S \ne \emptyset} \widehat{f}(S)^2$.
+
+In 1996, Friedgut and Kalai \cite{FriedgutKalai1996} formulated the \emph{Fourier Entropy--Influence (FEI) conjecture}, which asserts that there exists a universal constant $C > 0$ such that
+\[
+  H(\widehat{f}^2) \;\le\; C\, I(f)
+\]
+for every Boolean function $f$.
+Despite extensive attention \cite{ODonnell2014}, the conjecture remains open in general, and significant effort has gone into proving FEI for structured classes of Boolean functions and bounding $H(\widehat{f}^2)$ in terms of query complexity and decision-tree parameters.
+Wan, Wright, and Wu \cite{WanWrightWu2014} introduced a decision-tree induction method and proved $H(\widehat{f}^2) \le 12\,D_{\mathrm{avg}}(T)\,I(f)$ (assuming $I(f) \ge 1$) as well as $H(\widehat{f}^2) = O(I(f)\log S)$ for decision trees with $S$ leaves.
+Chakraborty, Kulkarni, Lokam, and Saurabh \cite{Chakraborty2016} proved that Fourier entropy is at most twice the leaf-distribution entropy of any decision tree computing $f$, yielding the linear average-depth bound $H(\widehat{f}^2) \le 2\,D_{\mathrm{avg}}(T)$ under the uniform distribution; Arunachalam, Chakraborty, Kouck{\'y}, Saurabh, and de Wolf \cite{Arunachalam2021} extended this line to average unambiguous and parity certificate complexities.
+More recently, Gonz{\'a}lez, MacManus, and Pereyra \cite{GonzalezMacManusPereyra2026} developed a stopping-binary-tree inductive framework controlling single-step entropy changes by local coordinate influence.
+
+Notice, however, a substantial gap when a Boolean function is strongly biased or has small influence relative to its decision-tree depth ($I(f) \ll D_{\mathrm{avg}}(T)$): the bound $2\,D_{\mathrm{avg}}(T)$ does not scale with $I(f)$ at all (though on balanced low-depth functions such as a dictator of depth $1$, $2\,D_{\mathrm{avg}}(T) = 2$ is smaller than our constant $2 + 2/\ln 2 \approx 4.885$, so the two bounds are incomparable in general), while $12\,D_{\mathrm{avg}}(T)\,I(f)$ loses a full factor of $D_{\mathrm{avg}}(T)$ rather than $\log(D_{\mathrm{avg}}(T)/I(f))$.
+The root cause is that previous single-step induction bounds normalized the conditional entropy term against the total mass $1$ rather than against the node variance $\Var(f_v) = 1 - \widehat{f_v}(\emptyset)^2$.
+
+\subsection{Main Results}
+
+By isolating the empty-set Fourier coefficient $S = \emptyset$ and normalizing the remaining conditional entropy against $\Var(f)$, we obtain a strictly tighter single-step induction whose telescoping sum depends only on the total expected node variance $V(T) := \sum_{v \in T} \Prb[v]\,\Var(f_v) \le D_{\mathrm{avg}}(T)$.
+
+\begin{theorem}[Total Tree-Variance FEI Bound]\label{thm:tree-var}
+Let $T$ be any valid decision tree computing a Boolean function $f \colon \{-1, +1\}^n \to \{-1, +1\}$, and let $V(T) := \sum_{v \in T} \Prb[v]\,\Var(f_v)$ denote its total expected node variance. Then $0 \le I(f) \le V(T) \le D_{\mathrm{avg}}(T)$ and
+\begin{equation}\label{eq:tree-var}
+  H(\widehat{f}^2)
+  \;\le\; \left(2 + \frac{2}{\ln 2}\right) I(f) + V(T)\, h_2\!\left(\frac{I(f)}{V(T)}\right),
+\end{equation}
+where $h_2(u) := -u\log_2 u - (1 - u)\log_2(1 - u)$ is extended continuously by $0\cdot h_2(0/0) := 0$ (so \eqref{eq:tree-var} holds with equality $0 = 0$ when $f$ is constant and $V(T) = 0$).
+Whenever $f$ is non-constant ($V(T) \ge I(f) > 0$), \eqref{eq:tree-var} implies
+\[
+  H(\widehat{f}^2) \;\le\; \left(\log_2\frac{V(T)}{I(f)} + 2 + \frac{3}{\ln 2}\right) I(f).
+\]
+Since $V \mapsto V h_2(I/V)$ is non-decreasing for $V \ge I$, the same inequality holds with $V(T)$ replaced by $D_{\mathrm{avg}}(T)$ or by the zero-error randomized average depth $R_{0,\mathrm{avg}}(f)$.
+\end{theorem}
+
+The key algorithmic consequence of replacing $D_{\mathrm{avg}}(T)$ by $V(T)$ is that one may choose $T$ adaptively: if at every internal node $v$ we query any coordinate $i_v$ achieving the threshold $\Inf_{i_v}(f_v) \ge \Var(f_v)/M$ (in particular, a coordinate maximizing $\Inf_{i_v}(f_v)$), then any hereditary lower bound on the maximum influence immediately controls the ratio $V(T_{\mathrm{greedy}})/I(f)$.
+
+\begin{theorem}[Hereditary Max-Influence Meta-Theorem]\label{thm:meta}
+Suppose $M \ge 1$ is such that every non-constant restriction $g$ of $f$ satisfies
+\[
+  \max_{j \in [n]} \Inf_j(g) \;\ge\; \frac{\Var(g)}{M}.
+\]
+Then there exists a valid greedy decision tree $T_{\mathrm{greedy}}$ computing $f$ with $V(T_{\mathrm{greedy}}) \le M\,I(f)$, and consequently for every non-constant $f$,
+\[
+  H(\widehat{f}^2) \;\le\; \left(\log_2 M + 2 + \frac{3}{\ln 2}\right) I(f) \;\approx\; (\log_2 M + 6.328)\, I(f).
+\]
+\end{theorem}
+
+Combining Theorem~\ref{thm:meta} with the OSSS inequality \cite{OSSS2005} and a new elementary certificate max-influence bound (Lemma~\ref{lem:cert-inf}) yields four concrete applications in a uniform framework, summarized in Table~\ref{tab:apps}.
+
+\begin{corollary}[Double-Log Tree Size, Query Measures, and DNF/CNF Bounds]\label{cor:apps}
+Let $\kappa_0 := 3 + 3/\ln 2 \approx 7.328$. For every non-constant Boolean function $f$:
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item \emph{Decision tree size $S \ge 2$:} If $f$ is computed by a decision tree with $S \ge 2$ leaves, then
+  \[
+    H(\widehat{f}^2) \;\le\; (\log_2\log_2 S + \kappa_0)\, I(f),
+  \]
+  exponentially improving the $O(I(f)\log S)$ bound of \cite{WanWrightWu2014}.
+  \item \emph{Zero-error randomized query complexity:} We have $H(\widehat{f}^2) \le (\log_2 R_0(f) + \kappa_0)\,I(f)$, which yields $H(\widehat{f}^2) = O(I(f)\log(2\mu(f)))$ uniformly for every complexity measure $\mu \in \{D, R, Q, C, \deg, \operatorname{bs}, s\}$ (with the factor $2$ inside the logarithm protecting small-parameter cases such as $R(\mathrm{OR}_2) = 1$).
+  \item \emph{$m$-term DNF and $m$-clause CNF:} If $f$ is represented by an $m$-term DNF or $m$-clause CNF ($m \ge 1$), then
+  \[
+    H(\widehat{f}^2) \;\le\; (\log_2 m + \kappa_0)\, I(f) \;=\; O\bigl(I(f)\log(2m)\bigr).
+  \]
+  \item \emph{Width-$w$ DNF/CNF and one-sided certificate complexity:}
+  \[
+    H(\widehat{f}^2) \;\le\; \bigl(\min(C_0(f), C_1(f)) + \kappa_0\bigr)\, I(f) \;\le\; (w + \kappa_0)\, I(f).
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Summary of bounds obtained from Theorem~\ref{thm:meta} ($\kappa_0 = 3 + 3/\ln 2 \approx 7.328$).}
+\label{tab:apps}
+\smallskip
+\begin{tabular}{@{}llll@{}}
+\toprule
+Function Class / Measure & Parameter $M$ & Max-Influence Source & Resulting FEI Bound \\
+\midrule
+Decision tree of size $S \ge 2$ & $2\log_2 S$ & OSSS + leaf entropy $\le \log_2 S$ & $(\log_2\log_2 S + \kappa_0)\,I(f)$ \\
+Randomized query $R_0(f)$ & $2R_0(f)$ & OSSS \cite{OSSS2005} & $(\log_2 R_0(f) + \kappa_0)\,I(f)$ \\
+$m$-term DNF / CNF & $2m$ & Union bound + Lemma~\ref{lem:cert-inf} & $(\log_2 m + \kappa_0)\,I(f)$ \\
+Width-$w$ DNF / CNF & $2 \cdot 2^w$ & Lemma~\ref{lem:cert-inf} (sharp on $\mathrm{AND}_w$) & $(w + \kappa_0)\,I(f)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Organization.}
+In Section~\ref{sec:single} we prove the sharp Jensen--Shannon influence bound (Lemma~\ref{lem:js}) and the variance-normalized single-step entropy inequality (Lemma~\ref{lem:single}).
+In Section~\ref{sec:main-proofs} we prove Theorems~\ref{thm:tree-var} and~\ref{thm:meta}, establish the sharp certificate max-influence bound via hypercube Abel summation (Lemma~\ref{lem:cert-inf}), and deduce Corollary~\ref{cor:apps}.
+Section~\ref{sec:formal} summarizes the end-to-end Lean~4 formalization and empirical checks.
+
+\section{Sharp JS--Influence Constant and Variance-Normalized Single-Step Lemma}\label{sec:single}
+
+Fix a coordinate $i \in [n]$, let $f_0 = f|_{x_i = +1}$ and $f_1 = f|_{x_i = -1}$ denote the two subfunctions, and set $q := \Inf_i(f)$ and $v := \Var(f) = 1 - \widehat{f}(\emptyset)^2$.
+For every subset $S \subseteq [n]$ with $i \notin S$, we have $\widehat{f_0}(S) = \widehat{f}(S) + \widehat{f}(S \cup \{i\})$ and $\widehat{f_1}(S) = \widehat{f}(S) - \widehat{f}(S \cup \{i\})$, whereas $\widehat{f_0}(S) = \widehat{f_1}(S) = 0$ whenever $i \in S$.
+Setting $p(S) := \frac{1}{2}(\widehat{f_0}(S)^2 + \widehat{f_1}(S)^2) = \widehat{f}(S)^2 + \widehat{f}(S \cup \{i\})^2$ for $S \not\ni i$, the exact chain rule for Shannon entropy gives
+\begin{equation}\label{eq:chain}
+  H(\widehat{f}^2) - \frac{H(\widehat{f_0}^2) + H(\widehat{f_1}^2)}{2}
+  = \JS(\widehat{f_0}^2 \,\|\, \widehat{f_1}^2)
+    + \sum_{S \not\ni i} p(S)\, h_2\!\left(\frac{\widehat{f}(S \cup \{i\})^2}{p(S)}\right),
+\end{equation}
+where $\JS(P \,\|\, Q) := \frac{1}{2} D_{\mathrm{KL}}(P \,\|\, \frac{P+Q}{2}) + \frac{1}{2} D_{\mathrm{KL}}(Q \,\|\, \frac{P+Q}{2})$ is the base-2 Jensen--Shannon divergence.
+
+\begin{lemma}[Sharp JS--Influence Inequality]\label{lem:js}
+For every Boolean function $f \colon \{-1, +1\}^n \to \{-1, +1\}$ and every coordinate $i \in [n]$,
+\[
+  \JS(\widehat{f_0}^2 \,\|\, \widehat{f_1}^2) \;\le\; \frac{2}{\ln 2}\,\Inf_i(f),
+\]
+and the constant $2/\ln 2$ is sharp on Boolean functions.
+\end{lemma}
+
+\begin{proof}
+The underlying pointwise inequality between Jensen--Shannon divergence and Hellinger discrimination is classical (see Taneja \cite[Eq.~(3.6)]{Taneja2005}); we include a five-line self-contained calculus proof both to keep the paper and Lean formalization self-contained and to extract the exact fourth-order Taylor expansion needed for Boolean sharpness.
+Since $\Inf_i(f) = \sum_{S \not\ni i} \widehat{f}(S \cup \{i\})^2 = \frac{1}{4}\sum_{S \not\ni i} (\widehat{f_0}(S) - \widehat{f_1}(S))^2$, and since $(|\widehat{f_0}(S)| - |\widehat{f_1}(S)|)^2 \le (\widehat{f_0}(S) - \widehat{f_1}(S))^2$, it suffices to prove the pointwise inequality
+\begin{equation}\label{eq:js-pw}
+  \frac{a^2}{2}\ln\frac{2a^2}{a^2 + b^2} + \frac{b^2}{2}\ln\frac{2b^2}{a^2 + b^2} \;\le\; \frac{(a - b)^2}{2}
+\end{equation}
+for all real numbers $a, b \ge 0$, and then divide by $\ln 2$ and sum over all $S \not\ni i$.
+
+By symmetry we may assume $a \ge b \ge 0$.
+If $a = 0$, both sides vanish.
+If $a > 0$ and $b = 0$, the left-hand side is $\frac{a^2}{2}\ln 2 < \frac{a^2}{2}$, which equals the right-hand side.
+When $a \ge b > 0$, dividing \eqref{eq:js-pw} by $a^2$ and setting $t := b/a \in (0, 1]$ reduces the inequality to $\phi(t) \ge 0$, where
+\[
+  \phi(t) := \frac{(1 - t)^2}{2} - \frac{1}{2}\ln\frac{2}{1 + t^2} - \frac{t^2}{2}\ln\frac{2t^2}{1 + t^2}.
+\]
+Differentiating twice on $(0, \infty)$ gives
+\[
+  \phi'(t) = -(1 - t) - t\ln\frac{2t^2}{1 + t^2},
+  \qquad
+  \phi''(t) = -\ln u - (1 - u),
+\]
+where $u := \frac{2t^2}{1 + t^2} > 0$.
+Since $\ln u \le u - 1$ for all $u > 0$, we have $\phi''(t) \ge 0$ everywhere on $(0, \infty)$, so $\phi'$ is non-decreasing.
+Because $\phi'(1) = 0$, we obtain $\phi'(t) \le 0$ for all $t \in (0, 1]$, so $\phi$ is non-increasing on $(0, 1]$.
+Since $\phi(1) = 0$, it follows that $\phi(t) \ge 0$ for all $t \in (0, 1]$.
+Finally, expanding $\phi(t) = \frac{1}{24}(1 - t)^4 + O((1-t)^5)$ as $t \to 1^-$ shows that the ratio of the two sides of \eqref{eq:js-pw} approaches $1$.
+To realize the limiting ratio $2/\ln 2$ on Boolean functions (note that $\mathrm{AND}_k$ only achieves $\lim_{k\to\infty} \JS/\Inf_i = 2$ because its non-empty Fourier mass sits at $t = 0$), take $n = 2m$ ($N := 2^{2m} > 4$), let $g(x, y) := (-1)^{x \cdot y}$ be the inner-product bent function on $\mathbb{F}_2^m \times \mathbb{F}_2^m$, and let $g'$ be obtained from $g$ by flipping a single input point.
+Then $|\widehat{g}(S)| = N^{-1/2}$ and $|\widehat{g}(S) - \widehat{g'}(S)| = 2/N$ for every $S \subseteq [2m]$, so all $N$ Fourier coefficients preserve their sign and satisfy $t_S = |\widehat{g'}(S)|/|\widehat{g}(S)| = 1 \pm 2/\sqrt{N} \to 1$ uniformly.
+Forming $f$ on $2m + 1$ variables with selector coordinate $i$ choosing $f_0 = g$ and $f_1 = g'$ gives $\Inf_i(f) = 1/N$ and, by the pointwise Taylor expansion summed uniformly over all $N$ terms,
+\[
+  \JS(\widehat{g}^2 \,\|\, \widehat{g'}^2)
+  = \frac{1}{\ln 2} \sum_{S} \left(\frac{1}{2}\cdot\frac{4}{N^2} + O(N^{-3})\right)
+  = \frac{2}{N\ln 2} + O(N^{-2}),
+\]
+so $\JS(\widehat{f_0}^2 \,\|\, \widehat{f_1}^2)/\Inf_i(f) \to 2/\ln 2$ as $m \to \infty$, establishing sharpness.
+\end{proof}
+
+\begin{lemma}[Variance-Normalized Single-Step Lemma]\label{lem:single}
+For every Boolean function $f \colon \{-1, +1\}^n \to \{-1, +1\}$ and every coordinate $i \in [n]$,
+\[
+  H(\widehat{f}^2) - \frac{H(\widehat{f_0}^2) + H(\widehat{f_1}^2)}{2}
+  \;\le\; \left(2 + \frac{2}{\ln 2}\right)\Inf_i(f) + \Var(f)\, h_2\!\left(\frac{\Inf_i(f)}{\Var(f)}\right),
+\]
+where $0 \cdot h_2(0/0) := 0$.
+\end{lemma}
+
+\begin{proof}
+Let $E_{\mathrm{cond}} := \sum_{S \not\ni i} p(S)\, h_2(\widehat{f}(S \cup \{i\})^2 / p(S))$, $w_0 := p(\emptyset) = \widehat{f}(\emptyset)^2 + \widehat{f}(\{i\})^2 \le 1$, and $a_0 := \widehat{f}(\{i\})^2$.
+We first verify that $a_0 \le q^2$.
+Indeed, $\widehat{f}(\{i\}) = \E_x[(f_0(x) - f_1(x))/2]$ while $f_0(x), f_1(x) \in \{\pm 1\}$ implies $|f_0(x) - f_1(x)|/2 = (f_0(x) - f_1(x))^2/4$, so
+\[
+  |\widehat{f}(\{i\})|
+  \;\le\; \E_x\!\left[\frac{|f_0(x) - f_1(x)|}{2}\right]
+  = \E_x\!\left[\frac{(f_0(x) - f_1(x))^2}{4}\right]
+  = \Inf_i(f) = q.
+\]
+We separate the $S = \emptyset$ term from the tail $S \ne \emptyset$ without any case split on $w_0$.
+For the tail, $\sum_{S \ne \emptyset, i \notin S} p(S) = 1 - w_0 = v - a_0$ and $\sum_{S \ne \emptyset, i \notin S} \widehat{f}(S \cup \{i\})^2 = q - a_0$.
+By Jensen's inequality for the concave function $h_2$ (with continuous extension $0\cdot h_2(0/0) := 0$ when $v = a_0$),
+\[
+  \sum_{\substack{S \not\ni i \\ S \ne \emptyset}} p(S)\, h_2\!\left(\frac{\widehat{f}(S \cup \{i\})^2}{p(S)}\right)
+  \;\le\; (v - a_0)\, h_2\!\left(\frac{q - a_0}{v - a_0}\right).
+\]
+Setting $r := v - q \ge 0$, the function $y \mapsto (r + y)h_2(y/(r+y)) = \frac{1}{\ln 2}((r+y)\ln(r+y) - y\ln y - r\ln r)$ has derivative $\frac{1}{\ln 2}\ln\frac{r+y}{y} \ge 0$ for $y > 0$, so it is non-decreasing on $[0, \infty)$.
+Hence $(v - a_0)h_2((q - a_0)/(v - a_0)) \le v\,h_2(q/v)$.
+
+For the single term $w_0 h_2(a_0 / w_0)$, if $a_0 = 0$ or $a_0 = w_0$ the term vanishes.
+Otherwise $0 < a_0 < w_0 \le 1$, and the elementary bound $h_{\mathrm{nat}}(u) := -(u\ln u + (1-u)\ln(1-u)) \le u(1 - \ln u)$ (from $-\ln(1-u) = \ln(1/(1-u)) \le \frac{1}{1-u} - 1 = \frac{u}{1-u}$) together with $a_0/w_0 \ge a_0$ gives
+\[
+  w_0 h_{\mathrm{nat}}\!\left(\frac{a_0}{w_0}\right)
+  \;\le\; a_0\left(1 - \ln\frac{a_0}{w_0}\right)
+  \;\le\; a_0(1 - \ln a_0).
+\]
+Writing $-\ln a_0 = 2\ln\bigl(\frac{1}{2\sqrt{a_0}}\bigr) + 2\ln 2 \le 2\bigl(\frac{1}{2\sqrt{a_0}} - 1\bigr) + 2\ln 2$ and multiplying by $a_0$ yields
+\[
+  a_0(1 - \ln a_0) \;\le\; \sqrt{a_0} + (2\ln 2 - 1)\,a_0 \;\le\; q + (2\ln 2 - 1)\,q^2 \;\le\; (2\ln 2)\,q,
+\]
+since $a_0 \le q^2 \le q$ and $2\ln 2 - 1 > 0$.
+Dividing by $\ln 2$ gives $w_0 h_2(a_0/w_0) \le 2q$, and therefore $E_{\mathrm{cond}} \le 2q + v\,h_2(q/v)$.
+Adding Lemma~\ref{lem:js} to \eqref{eq:chain} yields $(2 + 2/\ln 2)q + v\,h_2(q/v)$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:tree-var}, \ref{thm:meta}, and Corollary~\ref{cor:apps}}\label{sec:main-proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree-var}]
+We proceed by structural induction on any valid decision tree $T$ computing $f$ (meaning no coordinate is queried twice along any root-to-leaf path).
+If $T$ is a leaf, then $f$ is constant, so $H(\widehat{f}^2) = 0$, $I(f) = 0$, and $V(T) = 0$, and \eqref{eq:tree-var} holds with equality.
+
+Now suppose $T$ queries coordinate $i$ at the root and branches to valid subtrees $T_0$ (for $x_i = +1$, computing $f_0$) and $T_1$ (for $x_i = -1$, computing $f_1$).
+By definition, $V(T) = \Var(f) + \frac{1}{2}(V(T_0) + V(T_1))$, and the Walsh--Fourier splitting identity gives $I(f) = \Inf_i(f) + \frac{1}{2}(I(f_0) + I(f_1))$.
+Since $\Inf_i(f) \le \Var(f)$ and $I(f_b) \le V(T_b)$ by induction, we have $I(f) \le V(T)$.
+Combining Lemma~\ref{lem:single} with the induction hypotheses for $T_0$ and $T_1$ yields
+\begin{align*}
+  H(\widehat{f}^2)
+  &\le \left(2 + \frac{2}{\ln 2}\right) I(f) + \Var(f)\,h_2\!\left(\frac{\Inf_i(f)}{\Var(f)}\right) \\
+  &\quad + \frac{1}{2}\left(V(T_0)\,h_2\!\left(\frac{I(f_0)}{V(T_0)}\right) + V(T_1)\,h_2\!\left(\frac{I(f_1)}{V(T_1)}\right)\right).
+\end{align*}
+Because $h_2$ is concave on $[0, 1]$, its perspective function $(v, q) \mapsto v\,h_2(q/v)$ (extended continuously by $0\cdot h_2(0/0) := 0$) is superadditive on $\{0 \le q \le v\}$ (including the boundary $q = v > 0$ where $h_2(1) = 0$ and the region $q/v > 1/2$):
+\[
+  v_1 h_2(q_1/v_1) + v_2 h_2(q_2/v_2) \;\le\; (v_1 + v_2)\,h_2\!\left(\frac{q_1 + q_2}{v_1 + v_2}\right).
+\]
+Applying this inequality first to $(V(T_0), I(f_0))$ and $(V(T_1), I(f_1))$, and then to $(\Var(f), \Inf_i(f))$ and $(\frac{V(T_0)+V(T_1)}{2}, \frac{I(f_0)+I(f_1)}{2})$, establishes \eqref{eq:tree-var}.
+When $f$ is non-constant, $0 < I(f) \le V(T)$; if $I(f) = V(T)$ then $h_2(1) = 0$ and the second bound is immediate, while if $I(f) < V(T)$, substituting $h_2(u) \le \frac{u}{\ln 2}(1 - \ln u) = u(\log_2(1/u) + 1/\ln 2)$ at $u = I(f)/V(T)$ gives
+\[
+  V(T)\,h_2\!\left(\frac{I(f)}{V(T)}\right) \;\le\; \left(\log_2\frac{V(T)}{I(f)} + \frac{1}{\ln 2}\right) I(f). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:meta}]
+Under the hereditary assumption $\max_j \Inf_j(g) \ge \Var(g)/M$ ($M \ge 1$), we construct a valid greedy decision tree $T_{\mathrm{greedy}}$ by induction on the number of unqueried coordinates: if $\Var(g) = 0$ then $g$ is constant and we output a leaf; otherwise $\Var(g) > 0$, so the hereditary assumption gives a coordinate $i$ with $\Var(g) \le M\,\Inf_i(g)$, which implies $\Inf_i(g) > 0$ and hence $i$ has not yet been queried.
+Branching on $i$ strictly decreases the number of unqueried coordinates, so the recursion terminates in a valid decision tree $T_{\mathrm{greedy}}$ computing $f$ with $\Var(f_v) \le M\,\Inf_{i_v}(f_v)$ at every internal node $v$.
+Structural induction gives $V(T_{\mathrm{greedy}}) \le M\,I(f)$, and the Poincar{\'e} inequality gives $I(f) \ge \Var(f) > 0$.
+Applying Theorem~\ref{thm:tree-var} yields $H(\widehat{f}^2) \le (\log_2 M + 2 + 3/\ln 2)\,I(f)$.
+\end{proof}
+
+To apply Theorem~\ref{thm:meta} to DNFs, CNFs, and one-sided certificate complexity, we establish a sharp elementary lower bound on the maximum influence of any function possessing a small certificate.
+
+\begin{lemma}[Sharp Certificate-Size Max-Influence via Abel Summation]\label{lem:cert-inf}
+If $g \colon \{0,1\}^n \to \{0,1\}$ is non-constant with $p = \Prb[g = 1]$ and has a $1$-certificate of size $w \ge 1$, then
+\[
+  \max_{j \in [n]} \Inf_j(g) \;\ge\; \frac{2}{2^w - 1}(1 - p) \;>\; 2^{1 - w}(1 - p),
+\]
+with exact equality on $\mathrm{AND}_w$.
+\end{lemma}
+
+\begin{proof}
+After negating literals if necessary, assume the $1$-certificate fixes the first $w$ coordinates to $y = 1^w \in \{0,1\}^w$.
+Average $g$ over the remaining $n - w$ coordinates $z$ by setting $h(y) := \E_z[g(y, z)] \in [0, 1]$, so that $h(1^w) = 1$, $\E_y[h(y)] = p$, and $\Inf_j(h) := \E_y[|h(y) - h(y^{\oplus j})|] \le \Inf_j(g)$ for every $j \in [w]$ by the triangle inequality.
+
+For each $0 \le k \le w$, let $c_k := \E_{|y|=k}[h(y)]$ be the layer average (so $c_w = 1$), and for $1 \le m \le w$, let $E_m$ denote the average of $|h(v) - h(u)|$ over all directed edges $(u, v)$ of the $w$-cube from Hamming weight $m - 1$ to Hamming weight $m$.
+By biregularity of the bipartite graph between layers $m - 1$ and $m$, we have $c_m - c_{m-1} \le E_m$ and
+\[
+  \frac{1}{w}\sum_{j=1}^w \Inf_j(h) = 2^{1 - w}\sum_{m=1}^w \binom{w - 1}{m - 1} E_m.
+\]
+Telescoping $1 - c_k = c_w - c_k \le \sum_{m=k+1}^w E_m$ and applying Abel summation yields
+\[
+  1 - p
+  = 2^{-w}\sum_{k=0}^{w-1} \binom{w}{k}(1 - c_k)
+  \le \sum_{m=1}^w \left(2^{-w}\sum_{k=0}^{m-1} \binom{w}{k}\right) E_m.
+\]
+For every $1 \le m \le w$, we have the exact binomial bound $\sum_{k=0}^{m-1}\binom{w}{k} \le 2^w - 1 \le (2^w - 1)\binom{w - 1}{m - 1}$ (formalized in Lean~4 as \texttt{certificate\_abel\_weight\_bound}).
+Substituting this into the Abel sum gives
+\[
+  1 - p
+  \;\le\; \frac{2^w - 1}{2}\cdot 2^{1 - w}\sum_{m=1}^w \binom{w - 1}{m - 1} E_m
+  = \frac{2^w - 1}{2}\cdot \frac{1}{w}\sum_{j=1}^w \Inf_j(h)
+  \;\le\; \frac{2^w - 1}{2}\max_{j \in [n]} \Inf_j(g). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:apps}]
+(a) Every non-constant restriction $g$ of a size-$S$ decision tree is computed by a decision tree $T_g$ with at most $S$ leaves.
+Under the uniform input distribution, a leaf at depth $d_\ell$ is reached with probability $2^{-d_\ell}$, so $D_{\mathrm{avg}}(T_g) = \sum_\ell 2^{-d_\ell} d_\ell = H(\text{leaf distribution}) \le \log_2 S$.
+By the OSSS inequality \cite{OSSS2005}, $\max_j \Inf_j(g) \ge \Var(g)/(2 D_{\mathrm{avg}}(T_g)) \ge \Var(g)/(2\log_2 S)$, so Theorem~\ref{thm:meta} applies with $M = 2\log_2 S$.
+
+(b) For every restriction $g$ of $f$, $R_0(g) \le R_0(f)$, and the OSSS inequality gives $\max_j \Inf_j(g) \ge \Var(g)/(2R_0(f))$, so Theorem~\ref{thm:meta} applies with $M = 2R_0(f)$.
+The unified $O(I(f)\log(2\mu(f)))$ bounds follow from the polynomial query-complexity relations $R_0 \le D$, $R_0 = O(R^2)$, $R_0 = O(Q^4)$, and $D \le \min(C^2, \deg^3, \operatorname{bs}^3)$ \cite{BuhrmanDeWolf2002}, together with $\deg(f) \le s(f)^2$ (hence $D(f) \le s(f)^6$) from the resolution of the sensitivity conjecture \cite{Huang2019}.
+
+(c) If $g$ is a non-constant restriction of an $m$-term DNF with $p = \Prb[g = 1] > 0$, then by the union bound at least one surviving term has width $w_r$ satisfying $2^{-w_r} \ge p/m$.
+Since that term is a $1$-certificate of size $w_r$, the weakened form $\max_j \Inf_j(g) > 2^{1 - w_r}(1 - p)$ of Lemma~\ref{lem:cert-inf} yields $\max_j \Inf_j(g) > \frac{2p(1-p)}{m} = \frac{\Var(g)}{2m}$, so Theorem~\ref{thm:meta} applies with $M = 2m$ (and by duality for $m$-clause CNFs).
+
+(d) Every non-constant restriction $g$ of a width-$w$ DNF has a $1$-certificate of size at most $w$ (or symmetrically a $0$-certificate of size at most $C_0(f)$).
+Using the weakened form of Lemma~\ref{lem:cert-inf} gives $\max_j \Inf_j(g) > 2^{1 - w}(1 - p) \ge \frac{4p(1-p)}{2\cdot 2^w} = \frac{\Var(g)}{2\cdot 2^w}$, so Theorem~\ref{thm:meta} applies with $M = 2\cdot 2^w$ (and symmetrically with $w$ replaced by $\min(C_0(f), C_1(f))$).
+\end{proof}
+
+\section{Formalization and Verification}\label{sec:formal}
+
+The entire end-to-end decision-tree FEI chain is formally verified in Lean~4.37.0-rc1 with Mathlib in \texttt{lean/FeiVarianceTree.lean} (1,802 lines) and audited by \texttt{lean/Audit.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and exclusive dependence on \texttt{[propext, Classical.choice, Quot.sound]}:
+\begin{enumerate}[nosep]
+  \item \texttt{js\_influence\_phi\_nonneg}: five-line calculus proof of the pointwise JS inequality $\phi(t) \ge 0$ (Boolean sharpness via single-point-flipped bent functions is proved analytically in Lemma~\ref{lem:js} and checked numerically in \texttt{verify.py});
+  \item \texttt{binary\_entropy\_nat\_le}: $-(u\ln u + (1-u)\ln(1-u)) \le u(1 - \ln u)$ on $(0, 1)$;
+  \item \texttt{variance\_normalized\_single\_step}: full proof of Lemma~\ref{lem:single} with constant $2 + 2/\ln 2$ over Walsh--Fourier coefficients on $\{-1, +1\}^n$;
+  \item \texttt{total\_tree\_variance\_fei\_bound}: full proof of Theorem~\ref{thm:tree-var} by structural induction on \texttt{DecisionTree n};
+  \item \texttt{hereditary\_max\_inf\_fei\_step} and \texttt{hereditary\_max\_inf\_fei\_bound}: Theorem~\ref{thm:meta} given any valid threshold-greedy tree (\texttt{IsGreedy M f}, requiring $\Var(g) \le M\Inf_i(g)$ at every internal node, which is strictly more general than strict argmax-influence selection);
+  \item \texttt{hereditary\_max\_inf\_fei\_theorem}: complete constructive proof of Theorem~\ref{thm:meta} directly from the hereditary hypothesis \texttt{HereditaryMaxInf M f} and \texttt{0 < Var f} (constructing a valid threshold-greedy decision tree internally);
+  \item \texttt{certificate\_abel\_weight\_bound}: exact binomial weight bound $\sum_{k < m}\binom{w}{k} \le (2^w - 1)\binom{w-1}{m-1}$ for Lemma~\ref{lem:cert-inf}.
+\end{enumerate}
+The OSSS inequality and the four downstream applications in Corollary~\ref{cor:apps} are proved analytically in Section~\ref{sec:main-proofs} rather than formalized in Lean.
+The standalone pure-stdlib script \texttt{verify.py} empirically checks the single-point-flipped bent sharpness ($m = 2, 3, 4$), the single-step bound and recursive greedy-tree $V(T_{\mathrm{greedy}})$ bound across $\mathrm{AND}_k$, $\mathrm{PARITY}_k$, $\mathrm{MAJ}_3$, $\mathrm{MAJ}_5$, $\mathrm{Tribes}_{2\times 3}$, $\mathrm{ADDR}_2$, and random biased functions, as well as the certificate max-influence and DNF bounds.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "M09",
+  "result_dir": "2026-12-31-xor-logrank-ff-partition",
+  "title": "Finite-field affine partitions refuting single-step greedy potentials for the XOR Log-Rank conjecture",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M09",
+  "date": "2026-12-31",
+  "theorems": [
+    "XorLogrankPartition.hyperplane_l1_drop_pointwise",
+    "XorLogrankPartition.hyperplane_l1_drop_sum",
+    "XorLogrankPartition.v_add_lam_ne_zero",
+    "XorLogrankPartition.affine_partition_cover_unique",
+    "XorLogrankPartition.affine_partition_disjoint",
+    "XorLogrankPartition.perp_solution_pair",
+    "XorLogrankPartition.fd_is_boolean",
+    "XorLogrankPartition.fd_monochromatic_on_Va",
+    "XorLogrankPartition.fd_sparsity",
+    "XorLogrankPartition.fd_l1_norm",
+    "XorLogrankPartition.fd_hyperplane_l1_drop_le_one",
+    "XorLogrankPartition.abs_fdHat_eq_fdSpecAbs",
+    "XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "XorLogrankPartition"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

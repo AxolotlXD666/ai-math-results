@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "M06",
+  "result_dir": "2026-12-31-block-sensitivity-degree-balayage",
+  "title": "A half-quadratic upper bound bs(f) <= (1/2) deg(f)^2 via Fourier L1 granularity and degree-2 Balayage-Chebyshev interpolation",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M06",
+  "date": "2026-12-31",
+  "theorems": [
+    "BooleanFourierL1.boolean_fourier_granularity",
+    "BooleanFourierL1.boolean_fourier_l1_bound",
+    "BooleanFourierL1.boolean_symmetrized_poly_disk_bound",
+    "BlockSensitivityDeg.krawtchouk_disk_bound",
+    "BlockSensitivityDeg.poly_disk_bound",
+    "BlockSensitivityDeg.mobius_quadruplet_weight_domination",
+    "BlockSensitivityDeg.spectral_l1_refutation",
+    "BlockSensitivityDeg.refutation_d4_b10",
+    "BlockSensitivityDeg.refutation_d5_b15",
+    "BlockSensitivityDeg.refutation_d6_b21",
+    "BlockSensitivityDeg.refutation_d7_b27",
+    "Balayage050.balayage_degree2_singularity_free",
+    "Balayage050.balayage_degree2_unit_circle_cancellation",
+    "Balayage050.balayage_degree2_poisson_identity",
+    "Balayage050.balayage_050_ceff_beats_chebyshev",
+    "Balayage050.mixed_lagrange_refutation"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "BlockSensitivityDegreeBalayage"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

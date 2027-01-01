@@ -1,0 +1,10 @@
+import FeiVarianceTree
+
+#print axioms FeiVarianceTree.js_influence_phi_nonneg
+#print axioms FeiVarianceTree.binary_entropy_nat_le
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_step
+#print axioms FeiVarianceTree.certificate_abel_weight_bound
+#print axioms FeiVarianceTree.variance_normalized_single_step
+#print axioms FeiVarianceTree.total_tree_variance_fei_bound
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_bound
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_theorem

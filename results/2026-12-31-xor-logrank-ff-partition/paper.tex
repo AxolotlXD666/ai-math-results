@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\codim}{\operatorname{codim}}
+
+\title{\textbf{Finite-Field Affine Partitions and Quantitative Single-Step Barriers for the XOR Log-Rank Conjecture}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a Boolean function $f \colon \F_2^n \to \{\pm 1\}$ with Fourier sparsity $s = |\supp(\widehat{f})|$ and spectral $L_1$ norm $L = \|\widehat{f}\|_1 \le \sqrt{s}$, the XOR Log-Rank conjecture asks whether $f$ admits a monochromatic affine subspace of codimension $\operatorname{poly}(\log s)$.
+For over a decade, the best general upper bound has remained $\widetilde{O}(\sqrt{s})$ (Tsang, Wong, Xie, and Zhang, FOCS 2013; Shpilka, Tal, and Volk, ITCS 2014), obtained by iteratively restricting $f$ to a single affine hyperplane that greedily decreases a Fourier potential such as $s$, $L$, or $\|\widehat{f}\|_\infty^{-1}$.
+
+We first establish an exact identity for the average spectral $L_1$ drop under a hyperplane restriction:
+\[
+  \frac{\|\widehat{f_0}\|_1 + \|\widehat{f_1}\|_1}{2} = \|\widehat{f}\|_1 - \Delta(\alpha),
+  \qquad
+  \Delta(\alpha) := \sum_{\{\beta, \beta \oplus \alpha\}} \min\bigl(|\widehat{f}(\beta)|,\, |\widehat{f}(\beta \oplus \alpha)|\bigr).
+\]
+We then give a five-line finite-field affine partition over $F = \F_{2^d}$: choosing $\lambda \in F$ with $\Tr(\lambda) = 1$ and $H = \ker(\Tr)$, the $2^d$ codimension-$d$ affine subspaces $V_a := \{(a(v + \lambda), v) : v \in H\}$ partition $F \times H \cong \F_2^{2d-1}$ such that every nonzero frequency $\alpha$ lies in $V_a^\perp$ for \emph{either $0$ or exactly $2$} values of $a \in F$.
+This partition yields explicit Boolean function families $f_d$ and $F_{d,2}$ with $s = \Theta(4^d)$, $L = \Theta(\sqrt{s})$, $\codim_{\min} = d + 1 = O(\log s)$ (with a full monochromatic affine partition of maximum codimension $d+1$ for $f_d$ and $d+2$ for $F_{d,2}$), and $\|\widehat{F_{d,2}}\|_\infty = 1/2$.
+Improving the $O(s^{5/6})$ folding barrier of Hatami, Hosseini, Lovett, and Ostuni (ICALP 2024) to the $O(\sqrt{s})$ scale (attained by our construction), these families rule out any uniform single-step hyperplane progress lemma guaranteeing $\Delta L = \omega(1)$, $\Delta s = \omega(\sqrt{s})$, or (via $F_{d,2}$) a relative increase of $\omega(1/\sqrt{s})$ in $\|\widehat{f}\|_\infty$.
+All 13 algebraic, Walsh--Fourier bridge, and counterexample theorems (including the exact Walsh transform identity $|\widehat{f_d}(\omega)| = \mathrm{fdSpecAbs}(\omega)$ and the uniform Walsh-domain bound $\Delta_{f_d}(\alpha) \le 1$ for all $\alpha \ne 0$) are formally verified in Lean~4.37.0-rc1 with Mathlib (858 lines, zero \texttt{sorry}, standard kernel axioms only).
+\end{abstract}
+
+\section{Introduction}
+
+Let $f \colon \F_2^n \to \{\pm 1\}$ be a Boolean function with Fourier expansion $f(x) = \sum_{\beta \in \F_2^n} \widehat{f}(\beta)(-1)^{\langle \beta, x \rangle}$, where $\widehat{f}(\beta) := 2^{-n}\sum_{x \in \F_2^n} f(x)(-1)^{\langle \beta, x \rangle}$.
+Two fundamental spectral complexity measures of $f$ are its \emph{Fourier sparsity} $s(f) := |\supp(\widehat{f})|$ and its \emph{spectral $L_1$ norm} $L(f) := \|\widehat{f}\|_1 = \sum_\beta |\widehat{f}(\beta)|$, which satisfies $L(f) \le \sqrt{s(f)}$ by Parseval's identity and Cauchy--Schwarz \cite{ODonnell2014}.
+Let $\codim_{\min}(f)$ denote the minimum codimension of an affine subspace $A \subseteq \F_2^n$ on which $f$ is constant.
+A central special case of the log-rank conjecture, the \emph{XOR Log-Rank conjecture} \cite{TWXZ2013,ShpilkaTalVolk2014,OSTWZ2014}, is equivalent (up to polynomial factors) to asking whether
+\[
+  \codim_{\min}(f) \;\le\; \operatorname{poly}(\log s(f))
+\]
+for every non-constant Boolean function $f \colon \F_2^n \to \{\pm 1\}$.
+
+Over a decade ago, Tsang, Wong, Xie, and Zhang \cite{TWXZ2013} and Shpilka, Tal, and Volk \cite{ShpilkaTalVolk2014} established the upper bound $\codim_{\min}(f) = \widetilde{O}(\sqrt{s(f)})$ (more precisely, $O(L(f)\log L(f))$).
+One natural route to improving the exponent $1/2$ is a uniform single-step hyperplane progress lemma: given any non-constant Boolean function $f$, find a nonzero direction $\alpha \in \F_2^n$ and a bit $b \in \{0, 1\}$ such that the hyperplane restriction $f|_{\langle \alpha, x \rangle = b}$ reduces $L$ by $\omega(1)$, reduces $s$ by $\omega(\sqrt{s})$, or increases $\|\widehat{f}\|_\infty$ by a relative factor of $\omega(1/\sqrt{s})$.
+Hatami, Hosseini, Lovett, and Ostuni \cite{HHLO2024} initiated the systematic refutation of such additive-structure and Fourier-folding approaches using subspace-addressing constructions, obtaining an $O(s^{5/6})$ upper bound on single-step Fourier collisions.
+
+\subsection{Main Results}
+
+We sharpen this single-step folding barrier from $O(s^{5/6})$ to the $O(\sqrt{s})$ scale via an exact finite-field affine partition whose addressing blocks cover the entire domain with dual multiplicity strictly in $\{0, 2\}$, simultaneously controlling $L_1$, sparsity $s$, and (via the hybrid family $F_{d,2}$) $\|\widehat{f}\|_\infty$.
+
+\begin{theorem}[Exact Hyperplane $L_1$-Drop Identity]\label{thm:l1-drop}
+For every function $f \colon \F_2^n \to \R$ and every nonzero $\alpha \in \F_2^n$, let $f_b := f|_{\langle \alpha, x \rangle = b}$ ($b \in \{0, 1\}$). Then
+\begin{equation}\label{eq:l1-drop}
+  \frac{\|\widehat{f_0}\|_1 + \|\widehat{f_1}\|_1}{2} = \|\widehat{f}\|_1 - \Delta(\alpha),
+  \qquad
+  \Delta(\alpha) := \sum_{\{\beta, \beta \oplus \alpha\}} \min\bigl(|\widehat{f}(\beta)|,\, |\widehat{f}(\beta \oplus \alpha)|\bigr),
+\end{equation}
+where the sum ranges over all $2^{n-1}$ unordered pairs $\{\beta, \beta \oplus \alpha\} \subseteq \F_2^n$.
+\end{theorem}
+
+Theorem~\ref{thm:l1-drop} shows that achieving a large average $L_1$ drop requires finding a direction $\alpha$ that creates many collisions among the Fourier support of $f$.
+Our second theorem constructs an explicit affine partition of $\F_2^{2d-1}$ whose dual subspaces have minimum possible nonzero multiplicity, preventing any direction $\alpha$ from creating more than two block-level collisions.
+
+\begin{theorem}[Exact Finite-Field Affine Partition with Multiplicity $\in \{0, 2\}$]\label{thm:ff-part}
+Let $F = \F_{2^d}$ ($d \ge 1$), let $\Tr \colon F \to \F_2$ be the field trace, pick $\lambda \in F$ with $\Tr(\lambda) = 1$, and let $H := \ker(\Tr)$ ($\dim_{\F_2} H = d - 1$).
+For each $a \in F$, define the codimension-$d$ affine subspace
+\[
+  V_a := \bigl\{\bigl(a(v + \lambda),\, v\bigr) : v \in H\bigr\} \subseteq F \times H \cong \F_2^{2d-1}.
+\]
+Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Exact disjoint partition:} Every $(u, v) \in F \times H$ belongs to a unique $V_a$, namely $a = u(v + \lambda)^{-1}$.
+  \item \emph{Multiplicity strictly in $\{0, 2\}$:} Every nonzero frequency $\alpha \in \F_2^{2d-1} \setminus \{0\}$ belongs to the orthogonal complement $V_a^\perp$ of the linear part of $V_a$ for \emph{either $0$ or exactly $2$} values of $a \in F$. Specifically, $2^{d-1} - 1$ nonzero frequencies have multiplicity $0$, and $\binom{2^d}{2}$ nonzero frequencies have multiplicity $2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Simultaneous $O(\sqrt{s})$ Barrier for Single-Step Hyperplane Potentials]\label{cor:refute}
+Define $f_d \colon F \times H \times \F_2^{2^d} \to \{\pm 1\}$ and $F_{d,2} \colon F \times H \times (\F_2^2)^{2^d} \to \{\pm 1\}$ (with data variables $y_a, y^{(a)}_1, y^{(a)}_2 \in \{0, 1\}$) by
+\[
+  f_d(u, v, y) := \sum_{a \in F} \mathbf{1}_{V_a}(u, v)\, (-1)^{y_a},
+  \qquad
+  F_{d,2}(u, v, y) := \sum_{a \in F} \mathbf{1}_{V_a}(u, v)\, \mathrm{AND}_2\bigl(y^{(a)}_1, y^{(a)}_2\bigr),
+\]
+where $\mathrm{AND}_2 \colon \{0, 1\}^2 \to \{\pm 1\}$ is defined by $\mathrm{AND}_2(y_1, y_2) := 1 - 2 y_1 y_2 \in \{\pm 1\}$.
+Then:
+\begin{enumerate}[nosep,label=(\arabic*)]
+  \item For $f_d$: $s(f_d) = 4^d$, $L(f_d) = 2^d = \sqrt{s}$, $\|\widehat{f_d}\|_\infty = 2^{-d}$, and $\codim_{\min}(f_d) = d + 1 = O(\log s)$ (with a full monochromatic affine partition of codimension $d+1$), yet for every nonzero hyperplane restriction $\langle \alpha, \cdot \rangle = b$, $L(f_d) - L(f_d|_{\alpha=b}) \le 1$ (and $\Delta_{f_d}(\alpha) \le 1$), $s(f_d) - s(f_d|_{\alpha=b}) \le \frac{3}{2}\cdot 2^d$, and $\|\widehat{f_d}|_{\alpha=b}\|_\infty \le 2^{1-d}$.
+  \item For $F_{d,2}$: $s(F_{d,2}) = 3 \cdot 4^d + 1$, $L(F_{d,2}) = \frac{3}{2} \cdot 2^d + \frac{1}{2} = \Theta(\sqrt{s})$, $\|\widehat{F_{d,2}}\|_\infty = \widehat{F_{d,2}}(0) = 1/2$, and $\codim_{\min}(F_{d,2}) = d + 1 = O(\log s)$ (with a full monochromatic affine partition of maximum codimension $d+2$), yet for \emph{every} nonzero hyperplane restriction $\langle \alpha, \cdot \rangle = b$:
+  \[
+    L - L|_{\alpha=b} \le \frac{3}{2}, \qquad
+    s - s|_{\alpha=b} \le \frac{9}{2} \cdot 2^d, \qquad
+    \|\widehat{F_{d,2}}|_{\alpha=b}\|_\infty - \|\widehat{F_{d,2}}\|_\infty \le 2^{-d-1}.
+  \]
+\end{enumerate}
+\end{corollary}
+
+Table~\ref{tab:potentials} summarizes the simultaneous barrier exhibited by $f_d$ and $F_{d,2}$.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Parameters and maximum single-step hyperplane progress for $f_d$ and $F_{d,2}$ ($N := 2^d = \Theta(\sqrt{s})$).}
+\label{tab:potentials}
+\smallskip
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Quantity & $f_d$ & Max 1-step ($f_d$) & $F_{d,2}$ & Max 1-step ($F_{d,2}$) \\
+\midrule
+Fourier sparsity $s$ & $N^2$ & $\le \frac{3}{2}N = O(\sqrt{s})$ & $3N^2 + 1$ & $\le \frac{9}{2}N = O(\sqrt{s})$ \\
+Spectral $L_1$ norm $L$ & $N$ & $\le 1$ (rel.\ $1/N$) & $\frac{3}{2}N + \frac{1}{2}$ & $\le \frac{3}{2}$ (rel.\ $O(1/N)$) \\
+Max coeff.\ $\|\widehat{f}\|_\infty$ & $1/N$ & $\le 1/N$ & $1/2$ & $\le 1/(2N)$ \\
+True $\codim_{\min}$ & $d + 1$ & \multicolumn{3}{l}{Attained by $(u,v) \in V_a$ and one bit of $y^{(a)}$ ($O(\log s)$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proofs of Theorems~\ref{thm:l1-drop} and~\ref{thm:ff-part}}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:l1-drop}]
+Restricting $f$ to the affine hyperplane $\langle \alpha, x \rangle = 0$ replaces each pair of characters $\{\chi_\beta, \chi_{\beta \oplus \alpha}\}$ by their common restriction, merging the pair of coefficients $\{\widehat{f}(\beta), \widehat{f}(\beta \oplus \alpha)\}$ into $\widehat{f}(\beta) + \widehat{f}(\beta \oplus \alpha)$.
+Similarly, restricting to $\langle \alpha, x \rangle = 1$ merges the pair into $\widehat{f}(\beta) - \widehat{f}(\beta \oplus \alpha)$ (up to an overall sign on the representative).
+For any real numbers $u, v$, case analysis on the signs of $u, v, u+v, u-v$ verifies the exact identity
+\[
+  |u + v| + |u - v| = 2\max(|u|, |v|) = 2\bigl(|u| + |v| - \min(|u|, |v|)\bigr)
+\]
+(formalized as \texttt{hyperplane\_l1\_drop\_pointwise}).
+Summing over all $2^{n-1}$ unordered pairs $\{\beta, \beta \oplus \alpha\} \subseteq \F_2^n$ and dividing by $2$ yields \eqref{eq:l1-drop}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ff-part}]
+(i) For every $v \in H = \ker(\Tr)$, linearity of the trace gives $\Tr(v + \lambda) = \Tr(v) + \Tr(\lambda) = 0 + 1 = 1 \ne 0$, so $v + \lambda \ne 0$.
+Because $F$ is a field, $v + \lambda$ is invertible.
+Hence, for any $(u, v) \in F \times H$, the defining equation $u = a(v + \lambda)$ has the unique solution $a = u(v + \lambda)^{-1} \in F$.
+This simultaneously proves that $\bigcup_{a \in F} V_a = F \times H$ and that $V_a \cap V_b = \emptyset$ whenever $a \ne b$.
+
+(ii) For each $a \in F$, the linear part of $V_a$ is the $(d - 1)$-dimensional subspace $L_a := \{(av, v) : v \in H\}$.
+Because the trace form $(x, y) \mapsto \Tr(xy)$ on $F = \F_{2^d}$ is nondegenerate over $\F_2$, every linear functional on $F \times H$ has the unique form $(u, v) \mapsto \Tr(\xi u) + \eta(v)$ for a pair $(\xi, \eta) \in F \times H^*$.
+By definition, $(\xi, \eta) \in V_a^\perp = L_a^\perp$ if and only if
+\begin{equation}\label{eq:perp-eq}
+  \Tr(\xi a v) + \eta(v) = 0 \qquad (\forall\, v \in H).
+\end{equation}
+We analyze the number of solutions $a \in F$ to \eqref{eq:perp-eq} for a nonzero frequency $(\xi, \eta) \ne (0, 0)$ by splitting on whether $\xi = 0$:
+\begin{itemize}[nosep]
+  \item \emph{Case 1: $\xi = 0$ and $\eta \ne 0$.} Then \eqref{eq:perp-eq} reduces to $\eta(v) = 0$ for all $v \in H$, which fails since $\eta \ne 0$. Thus there are $0$ solutions, accounting for $|H^* \setminus \{0\}| = 2^{d-1} - 1$ frequencies.
+  \item \emph{Case 2: $\xi \ne 0$.} Consider the $\F_2$-linear map $\Phi_\xi \colon F \to H^*$ sending $a \mapsto (v \mapsto \Tr(\xi a v))$. Since $\Tr$ is nondegenerate and $\dim_{\F_2} H = d - 1$, the annihilator $\{x \in F : \forall v \in H,\; \Tr(xv) = 0\}$ is a $1$-dimensional $\F_2$-subspace of $F$ containing $1$, hence equals $\{0, 1\}$. Therefore $\ker(\Phi_\xi) = \{a \in F : \xi a \in \{0, 1\}\} = \{0, \xi^{-1}\}$ has dimension $1$. By rank--nullity, $\dim_{\F_2}\operatorname{im}(\Phi_\xi) = d - 1 = \dim_{\F_2} H^*$, so $\Phi_\xi$ is surjective and a solution $a_1 \in F$ to \eqref{eq:perp-eq} always exists. Subtracting \eqref{eq:perp-eq} for $a$ and $a_1$ shows that $a \in F$ is a solution if and only if $a - a_1 \in \ker(\Phi_\xi) = \{0, \xi^{-1}\}$, i.e., $a \in \{a_1, a_1 + \xi^{-1}\}$. Since $\xi \ne 0$ implies $\xi^{-1} \ne 0$, these two solutions are distinct.
+\end{itemize}
+Finally, each $a \in F$ has $|V_a^\perp \setminus \{0\}| = 2^d - 1$ nonzero frequencies; since every nonzero frequency with $\xi \ne 0$ has multiplicity $2$, the number of multiplicity-$2$ frequencies is $\frac{1}{2}\cdot 2^d(2^d - 1) = \binom{2^d}{2}$, and together with the $2^{d-1} - 1$ multiplicity-$0$ frequencies this accounts for all $2^{2d-1} - 1$ nonzero frequencies in $F \times H^*$.
+\end{proof}
+
+\section{Analysis of the Counterexample Families \texorpdfstring{$f_d$}{f\_d} and \texorpdfstring{$F_{d,2}$}{F\_\{d,2\}}}\label{sec:refute}
+
+\begin{proof}[Proof of Corollary~\ref{cor:refute}]
+We first analyze $f_d$ and then extend the calculation to $F_{d,2}$.
+
+\medskip\noindent\textbf{Step 1: Exact Fourier spectrum of $f_d$.}
+For each $a \in F$, the indicator of the codimension-$d$ affine subspace $V_a = (a\lambda, 0) + L_a$ has the exact Fourier expansion
+\[
+  \mathbf{1}_{V_a}(u, v) = 2^{-d}\sum_{\gamma \in V_a^\perp} (-1)^{\langle \gamma, (a\lambda, 0) \rangle} \chi_\gamma(u, v).
+\]
+Multiplying by $(-1)^{y_a}$ and summing over $a \in F$ shows that the Fourier support of $f_d$ decomposes into $2^d$ pairwise disjoint blocks indexed by $a \in F$:
+\[
+  \supp(\widehat{f_d}) = \bigsqcup_{a \in F} \bigl\{(\gamma, e_a) : \gamma \in V_a^\perp\bigr\},
+\]
+where $e_a \in \F_2^{2^d}$ is the $a$-th standard basis vector and every coefficient in $\supp(\widehat{f_d})$ has magnitude $|\widehat{f_d}(\gamma, e_a)| = 2^{-d}$.
+Since $|V_a^\perp| = 2^d$ for every $a \in F$, we immediately obtain $s(f_d) = 4^d$, $L(f_d) = 2^d = \sqrt{s(f_d)}$, and $\|\widehat{f_d}\|_\infty = 2^{-d}$.
+Moreover, fixing $(u, v) \in V_a$ (codimension $d$) and $y_a = 0$ (codimension $1$) makes $f_d \equiv +1$, so $\codim_{\min}(f_d) \le d + 1$.
+Conversely, on any affine subspace $A$ of codimension $k \le d$, averaging the Fourier expansion of $f_d$ over $A$ yields $|\E_{x \in A}[f_d(x)]| \le \sum_{\omega \in A^\perp} |\widehat{f_d}(\omega)| \le (2^k - 1)2^{-d} < 1$ (since $\widehat{f_d}(0) = 0$), so no subspace of codimension at most $d$ can be monochromatic, proving $\codim_{\min}(f_d) = d + 1$.
+
+\medskip\noindent\textbf{Step 2: Single-step hyperplane bounds for $f_d$.}
+Let $\alpha = (\alpha_{u,v}, \alpha_y) \ne 0$ be any nonzero frequency, and fix $b \in \{0, 1\}$.
+We split into two exhaustive cases:
+\begin{itemize}[nosep]
+  \item \emph{Case 1: $\alpha_y = 0$ and $\alpha_{u,v} = (\xi, \eta) \ne 0$.}
+  For both $(\gamma, e_a)$ and $(\gamma \oplus \alpha_{u,v}, e_a)$ to lie in $\supp(\widehat{f_d})$, we need $\alpha_{u,v} \in V_a^\perp$.
+  By Theorem~\ref{thm:ff-part}(ii), either $0$ or exactly $2$ values $a_1, a_2 = a_1 + \xi^{-1} \in F$ satisfy $\alpha_{u,v} \in V_a^\perp$.
+  When two such blocks exist, the inner product of $\alpha_{u,v} = (\xi, \eta)$ with the translation shifts $(a_1\lambda, 0)$ and $(a_2\lambda, 0)$ differs by $\Tr(\xi(a_2 - a_1)\lambda) = \Tr(\lambda) = 1$.
+  Consequently, $V_{a_1}$ and $V_{a_2}$ lie on \emph{opposite sides} of the hyperplane $\langle \alpha_{u,v}, (u, v) \rangle = b$: one coset lies entirely inside the hyperplane (merging its $2^d$ frequencies into $2^{d-1}$ frequencies of weight $2^{1-d}$, keeping its $L_1$ mass $1$ unchanged while reducing sparsity by $2^{d-1}$), while the other coset is disjoint from the hyperplane (canceling all $2^d$ frequencies to $0$, reducing $L_1$ mass by $1$ and sparsity by $2^d$).
+  Hence for \emph{both} $b \in \{0, 1\}$, we have $L(f_d) - L(f_d|_{\alpha=b}) \le 1$ (matching $\Delta_{f_d}(\alpha) \le 1$), $s(f_d) - s(f_d|_{\alpha=b}) \le 2^{d-1} + 2^d = \frac{3}{2}\cdot 2^d$, and $\|\widehat{f_d}|_{\alpha=b}\|_\infty \le 2^{1-d}$.
+
+  \item \emph{Case 2: $\alpha_y \ne 0$.}
+  For $(\gamma, e_a)$ and $(\gamma \oplus \alpha_{u,v}, e_a \oplus \alpha_y)$ to both lie in $\supp(\widehat{f_d})$, we must have $e_a \oplus \alpha_y = e_b$ for some $b \ne a$, so $\alpha_y = e_a \oplus e_b$ (if $\alpha_y$ has Hamming weight other than $2$, there are zero collisions).
+  This determines the unordered pair $\{a, b\}$ uniquely.
+  For fixed $a \ne b$, writing $\gamma = (\xi, \eta) \in V_a^\perp$ and $\gamma \oplus \alpha_{u,v} \in V_b^\perp$ eliminates $\eta$ and leaves a trace equation $\Tr(\xi(a + b)v) + \text{const}(v) = 0$ for all $v \in H$.
+  Since $a + b \ne 0$ in characteristic $2$, the annihilator argument gives at most $2$ solutions for $\xi$, differing by $(a + b)^{-1}$.
+  For these two colliding unordered pairs, the ratio of their Fourier sign products equals $(-1)^{\Tr((a+b)^{-1}(a+b)\lambda)} = (-1)^{\Tr(\lambda)} = -1$; hence on \emph{every} side $b \in \{0, 1\}$, exactly one colliding pair cancels and the other doubles.
+  Consequently, whenever two colliding pairs exist (i.e., when $\alpha_y = e_a \oplus e_b$ with $a \ne b$ and the trace equation has solutions), for \emph{all} $d \ge 1$ the single-sided drops are exactly $L(f_d) - L(f_d|_{\alpha=b}) = 2 \cdot 2^{-d} \le 1$ (matching $\Delta_{f_d}(\alpha) = 2 \cdot 2^{-d} \le 1$) and $s(f_d) - s(f_d|_{\alpha=b}) = 3 \le \frac{3}{2}\cdot 2^d$; when no colliding pair exists, all drops vanish.
+\end{itemize}
+
+\medskip\noindent\textbf{Step 3: Extension to $F_{d,2}$ (defeating relative $\|\widehat{f}\|_\infty$ progress as well).}
+Note that for $f_d$ alone, $\|\widehat{f_d}\|_\infty$ can double from $2^{-d}$ to $2^{1-d}$ in one step (a $100\%$ relative gain).
+To block relative $\|\widehat{f}\|_\infty$ progress as well, we pass to $F_{d,2}$.
+Because $\mathrm{AND}_2(y_1, y_2) = 1 - 2 y_1 y_2 = \frac{1}{2} + \frac{1}{2}(-1)^{y_1} + \frac{1}{2}(-1)^{y_2} - \frac{1}{2}(-1)^{y_1 \oplus y_2}$ for $y_1, y_2 \in \{0, 1\}$, summing over the partition $\{V_a\}$ collapses the constant $1/2$ terms into $\frac{1}{2}\sum_a \mathbf{1}_{V_a} = \frac{1}{2}$ (producing $\widehat{F_{d,2}}(0) = 1/2$), while each of the three non-constant characters of $\mathrm{AND}_2$ generates an independent copy of the $f_d$ spectrum scaled by $1/2$.
+Hence $s(F_{d,2}) = 3 \cdot 4^d + 1$, $L(F_{d,2}) = \frac{3}{2}\cdot 2^d + \frac{1}{2}$, and $\|\widehat{F_{d,2}}\|_\infty = 1/2$.
+Fixing $(u, v) \in V_a$ together with $y^{(a)}_1 = 0$ makes $F_{d,2} \equiv +1$, so $\codim_{\min}(F_{d,2}) \le d + 1$ (and partitioning each $V_a$ further into $\{y^{(a)}_1 = 0\}$, $\{y^{(a)}_1 = 1, y^{(a)}_2 = 0\}$, and $\{y^{(a)}_1 = 1, y^{(a)}_2 = 1\}$ gives a full monochromatic affine partition of maximum codimension $d + 2 = O(\log s)$); conversely, on any affine subspace $A$ of codimension $k \le d$, $|\E_{x \in A}[F_{d,2}(x)]| \le \frac{1}{2} + (2^k - 1)2^{-d-1} < 1$, proving $\codim_{\min}(F_{d,2}) = d + 1$.
+
+Under any nonzero hyperplane $\alpha = (\alpha_{u,v}, \alpha_y)$ and bit $b \in \{0, 1\}$:
+\begin{itemize}[nosep]
+  \item If $\alpha_y = 0$, we split according to Theorem~\ref{thm:ff-part}(ii): when $\alpha_{u,v} = (0, \eta)$ with $\eta \ne 0$, no block satisfies $\alpha_{u,v} \in V_a^\perp$ and all three potentials are unchanged; when $\alpha_{u,v} = (\xi, \eta)$ with $\xi \ne 0$, the opposite-sides property from Step~2 applies identically to all three non-constant branches of the two matching blocks $a_1, a_2$: on each side $b$, one coset survives and one vanishes, so $L$ drops by $3 \cdot \frac{1}{2} = \frac{3}{2}$, $s$ drops by $3 \cdot \frac{3}{2}\cdot 2^d = \frac{9}{2}\cdot 2^d$, and $\widehat{F_{d,2}}(0)$ is unchanged ($\|\widehat{F_{d,2}}|_{\alpha=b}\|_\infty = 1/2$).
+  \item If $\alpha_y \ne 0$ is supported within a single block $a$, write $\alpha = (\beta, c)$ where $c \in \{(1,0), (0,1), (1,1)\}$ is a nonzero label on block $a$. Collisions occur if and only if $\beta \in V_a^\perp$ (otherwise no two support frequencies differ by $\alpha$ and all drops vanish). Assume $\beta \in V_a^\perp$, let $\sigma_1, \sigma_2, \sigma_3 \in \{\pm 1\}$ be the Fourier signs of the three non-constant $\mathrm{AND}_2$ characters (so $\sigma_1\sigma_2\sigma_3 = -1$), and set $\tau := (-1)^{b + \langle \beta, (a\lambda, 0) \rangle}\sigma_c \in \{\pm 1\}$. The two non-$c$ branches of block $a$ pair with each other (total $L_1$ mass $1$, $2N$ frequencies, $N := 2^d$), while the single frequency $(\beta, c)$ of the $c$-branch pairs with the global DC frequency $(0, 0)$ (which is the zero address frequency when $\beta = 0$, and in general satisfies $(\beta, c) \oplus \alpha = (0, 0)$). Because $\sigma_1\sigma_2\sigma_3 = -1$, the two pairings have complementary signs:
+  \begin{itemize}[nosep]
+    \item when $\tau = +1$, the two non-$c$ branches cancel completely ($\Delta L_{\mathrm{int}} = 1$, losing $2N$ frequencies) while $(\beta, c)$ merges constructively with the DC term ($\Delta L_{\mathrm{DC}} = 0$, absorbing $1$ frequency), giving $\Delta L = 1 \le \frac{3}{2}$, $\Delta s = 2N + 1 \le \frac{9}{2}N$, and $\widehat{F_{d,2}}(0)$ increasing by $2^{-d-1}$;
+    \item when $\tau = -1$, the two non-$c$ branches merge constructively ($\Delta L_{\mathrm{int}} = 0$, losing $N$ frequencies) while $(\beta, c)$ cancels destructively against the DC term ($\Delta L_{\mathrm{DC}} = 2 \cdot 2^{-d-1} = 1/N$, absorbing $1$ frequency), giving $\Delta L = 1/N \le 1 < \frac{3}{2}$, $\Delta s = N + 1 \le \frac{9}{2}N$, and $\widehat{F_{d,2}}(0)$ decreasing by $2^{-d-1}$.
+  \end{itemize}
+  \item If $\alpha_y \ne 0$ is supported on exactly two distinct blocks $a \ne b$, its restrictions to blocks $a$ and $b$ uniquely fix the two participating non-constant $\mathrm{AND}_2$ labels; the trace-annihilator equation on the address part then yields at most $2$ colliding unordered pairs (weight $2^{-d-1}$ each) with opposite sign products as in Step~2, giving $L - L|_{\alpha=b} \le 2^{-d} \le \frac{1}{2} < \frac{3}{2}$, $s - s|_{\alpha=b} \le 3 < \frac{9}{2}\cdot 2^d$, and $\|\widehat{F_{d,2}}|_{\alpha=b}\|_\infty = 1/2$.
+  \item If $\alpha_y$ is supported on three or more blocks, no two support frequencies can differ by $\alpha_y$, so there are zero collisions and all three potentials are unchanged.
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Scope of the Barrier and Comparison with \cite{HHLO2024}]
+Hatami, Hosseini, Lovett, and Ostuni \cite[Theorem~8]{HHLO2024} constructed Boolean functions of Fourier sparsity $s \approx 2^{6k}$ whose maximum single-step Fourier folding overlap (number of colliding support pairs along any nonzero direction) is at most $2^{5k+4} = O(s^{5/6})$.
+Measured under the same sparsity and unordered-pair collision metric, our family $f_d$ has $s = N^2$ and at most $N = \sqrt{s}$ colliding unordered pairs along every nonzero direction (and single-sided sparsity drop $\le \frac{3}{2}\sqrt{s}$, attained by pure-address directions with $\xi \ne 0$), sharpening the quantitative folding barrier from $O(s^{5/6})$ to $O(\sqrt{s})$—matching the $\sqrt{s}$ scale of the known general upper bounds \cite{TWXZ2013,ShpilkaTalVolk2014}, though we do not claim a global lower bound over all Boolean functions—while simultaneously controlling $\Delta L = O(1)$ and (via $F_{d,2}$) relative $\|\widehat{f}\|_\infty$ growth $O(1/\sqrt{s})$.
+Equally importantly, Corollary~\ref{cor:refute} does \emph{not} rule out multi-step amortized analyses, adaptive sequences of correlated hyperplanes, or the parity-decision-tree equivalence itself: the monochromatic subspaces—$V_a \cap \{y_a = b\}$ (codimension $d + 1$) for $f_d$, and the three-way partition of $V_a$ by $y^{(a)}_1, y^{(a)}_2$ from Step~3 (maximum codimension $d + 2$) for $F_{d,2}$—become visible once $d$ linear address equations are chosen coherently rather than via isolated single-step potential drops.
+\end{remark}
+
+\section{Formalization and Verification}\label{sec:formal}
+
+All 13 algebraic, Walsh--Fourier bridge, and counterexample theorems are formally verified in Lean~4.37.0-rc1 with Mathlib in \texttt{lean/XorLogrankPartition.lean} (858 lines) and audited by \texttt{lean/Audit.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and exclusive dependence on \texttt{[propext, Classical.choice, Quot.sound]}:
+\begin{enumerate}[nosep]\sloppy
+  \item \texttt{hyperplane\_\allowbreak l1\_\allowbreak drop\_\allowbreak pointwise} and \texttt{hyperplane\_\allowbreak l1\_\allowbreak drop\_\allowbreak sum}: exact hyperplane $L_1$-drop identity (Theorem~\ref{thm:l1-drop});
+  \item \texttt{v\_\allowbreak add\_\allowbreak lam\_\allowbreak ne\_\allowbreak zero}, \texttt{affine\_\allowbreak partition\_\allowbreak cover\_\allowbreak unique}, \texttt{affine\_\allowbreak partition\_\allowbreak disjoint}, and \texttt{perp\_\allowbreak solution\_\allowbreak pair}: exact finite-field affine partition and multiplicity-$\{0, 2\}$ solution pairing (Theorem~\ref{thm:ff-part}, parameterized by the trace nondegeneracy hypothesis \texttt{hnondeg});
+  \item \texttt{fd\_\allowbreak is\_\allowbreak boolean}, \texttt{fd\_\allowbreak monochromatic\_\allowbreak on\_\allowbreak Va}, \texttt{fd\_\allowbreak sparsity}, \texttt{fd\_\allowbreak l1\_\allowbreak norm}, and \texttt{fd\_\allowbreak hyperplane\_\allowbreak l1\_\allowbreak drop\_\allowbreak le\_\allowbreak one}: construction of $f_d$ over any finite field $F$ of characteristic $2$, exact $s = |F|^2$, $L = |F|$, monochromaticity on $V_a \cap \{y_a = b\}$, and $\Delta_{f_d}(\alpha) \le 1$ on the spectral magnitude model \texttt{fdSpecAbs};
+  \item \texttt{abs\_\allowbreak fdHat\_\allowbreak eq\_\allowbreak fdSpecAbs} and \texttt{fd\_\allowbreak walsh\_\allowbreak hyperplane\_\allowbreak l1\_\allowbreak drop\_\allowbreak le\_\allowbreak one}: exact Walsh--Fourier transform bridge proving $|\widehat{f_d}(\omega)| = \mathrm{fdSpecAbs}(\omega)$ directly from the normalized correlation sum over $F \times \ker(\Tr) \times \F_2^{|F|}$, and deducing the true Walsh-domain average hyperplane drop bound $\Delta_{f_d}(\alpha) \le 1$ for every $\alpha \ne 0$.
+\end{enumerate}
+Single-sided (fixed-$b$) signed-cancellation bounds, the hybrid family $F_{d,2}$, and the codimension lower bound $\codim_{\min} = d + 1$ are proved analytically in Section~\ref{sec:refute}. Independently, the standalone pure-stdlib script \texttt{verify.py} checks the finite-field partition and $\{0, 2\}$-multiplicity for $d = 1, \dots, 6$ and builds the full Boolean truth tables and exact FWHT spectra of $f_1, f_2, f_3, F_{1,2}, F_{2,2}$ to exhaustively verify all colliding single-sided hyperplane drops on both sides $b \in \{0, 1\}$ (the codimension lower bound is proved analytically from the exact spectrum rather than by enumerating all affine subspaces).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

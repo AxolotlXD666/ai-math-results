@@ -1,0 +1,15 @@
+import XorLogrankPartition
+
+#print axioms XorLogrankPartition.hyperplane_l1_drop_pointwise
+#print axioms XorLogrankPartition.hyperplane_l1_drop_sum
+#print axioms XorLogrankPartition.v_add_lam_ne_zero
+#print axioms XorLogrankPartition.affine_partition_cover_unique
+#print axioms XorLogrankPartition.affine_partition_disjoint
+#print axioms XorLogrankPartition.perp_solution_pair
+#print axioms XorLogrankPartition.fd_is_boolean
+#print axioms XorLogrankPartition.fd_monochromatic_on_Va
+#print axioms XorLogrankPartition.fd_sparsity
+#print axioms XorLogrankPartition.fd_l1_norm
+#print axioms XorLogrankPartition.fd_hyperplane_l1_drop_le_one
+#print axioms XorLogrankPartition.abs_fdHat_eq_fdSpecAbs
+#print axioms XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one

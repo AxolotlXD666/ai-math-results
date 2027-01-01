@@ -1,0 +1,30 @@
+import BlockSensitivityDegreeBalayage
+
+#print axioms BooleanFourierL1.chi_orthog
+#print axioms BooleanFourierL1.fourier_inversion
+#print axioms BooleanFourierL1.boolean_parseval
+#print axioms BooleanFourierL1.subcube_fourier_sum
+#print axioms BooleanFourierL1.boolean_fourier_granularity
+#print axioms BooleanFourierL1.boolean_fourier_l1_bound
+#print axioms BooleanFourierL1.boolean_symmetrized_poly_disk_bound
+
+#print axioms BlockSensitivityDeg.fourier_l1_granularity
+#print axioms BlockSensitivityDeg.krawtchouk_disk_bound
+#print axioms BlockSensitivityDeg.poly_disk_bound
+#print axioms BlockSensitivityDeg.mobius_quadruplet_weight_domination
+#print axioms BlockSensitivityDeg.symmetric_arc_pairing
+#print axioms BlockSensitivityDeg.spectral_l1_refutation
+#print axioms BlockSensitivityDeg.refutation_d4_b10
+#print axioms BlockSensitivityDeg.refutation_d5_b15
+#print axioms BlockSensitivityDeg.refutation_d6_b21
+#print axioms BlockSensitivityDeg.refutation_d7_b27
+
+#print axioms Balayage050.alpha_bounds
+#print axioms Balayage050.alpha_mul_joukowsky_sq
+#print axioms Balayage050.one_add_alpha_sq
+#print axioms Balayage050.balayage_degree2_singularity_free
+#print axioms Balayage050.balayage_degree2_unit_circle_cancellation
+#print axioms Balayage050.balayage_degree2_poisson_identity
+#print axioms Balayage050.joukowsky_unit_circle_exact
+#print axioms Balayage050.balayage_050_ceff_beats_chebyshev
+#print axioms Balayage050.mixed_lagrange_refutation

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "M07",
+  "result_dir": "2026-12-31-block-sensitivity-wigner-balayage",
+  "title": "Wigner-semicircle degree-4 Balayage-Chebyshev bound bs(f) <= 0.49 deg(f)^2 and numerical study of the spectral-L1 asymptotic floor",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M07",
+  "date": "2026-12-31",
+  "theorems": [
+    "Balayage049.poly_unit_circle_le_l1",
+    "Balayage049.poly_l1_le_sqrt_deg_mul_sup",
+    "Balayage049.quadruplet_poly_factorization",
+    "Balayage049.quadruplet_real_coefficients",
+    "Balayage049.quadruplet_poisson_removal_formula",
+    "Balayage049.semicircle_cdf_values",
+    "Balayage049.semicircle_cdf_deriv",
+    "Balayage049.semicircle_cdf_monotone",
+    "Balayage049.balayage_049_ceff_beats_chebyshev",
+    "Balayage049.balayage_049_above_spectral_l1_floor"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "BlockSensitivityWignerBalayage"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

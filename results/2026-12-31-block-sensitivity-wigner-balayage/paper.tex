@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\bs}{\operatorname{bs}}
+\newcommand{\degR}{\operatorname{deg}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+
+\title{\textbf{Wigner-Semicircle Degree-4 Balayage-Chebyshev Bounds ($\bs(f) \le 0.49\,\degR(f)^2$) and Numerical Study of the Spectral-$L_1$ Floor}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In the companion work (\textbf{M06}), single-pair ($\pm i$) degree-2 Balayage-Chebyshev interpolation combined with the Boolean Fourier $L_1$ granularity bound $\|\widehat{g}\|_1 \le 2^{d-1}$ breaks the $0.58206$ real-polynomial barrier and establishes the half-quadratic bound $\bs(f) \le \frac{1}{2}\,\degR(f)^2$ for all $\degR(f) \ge 129$.
+Concentrating all complex balayage mass at the single pair $\pm i$, however, encounters a saturation ceiling near $0.496\,\degR(f)^2$.
+
+In this paper we advance the explicit Wigner-semicircle balayage construction and investigate the asymptotic limits of the spectral-$L_1$ framework:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \textbf{Wigner-Semicircle Degree-4 Balayage Bound:} By distributing symmetric complex quadruplets $\{e^{\pm i\phi_s}, -e^{\pm i\phi_s}\}$ along the unit-circle arc $[\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]$ ($\Delta = 0.575$, $\varepsilon = 0.1180$) at the quantiles of the Wigner semicircle distribution $\rho(u) = \frac{2}{\pi}\sqrt{1 - u^2}$, and canceling their real-axis logarithmic potential with exact real-coefficient degree-4 balayage factors $B_s(w) = 1 - \frac{2\cos 2\psi_s}{R_s^2} w^2 + \frac{1}{R_s^4} w^4$, we prove
+  \[
+    \bs(f) \;\le\; \frac{49}{100}\,\degR(f)^2 = 0.49\,\degR(f)^2 \qquad (\forall\,\degR(f) \ge 398),
+  \]
+  and $\bs(f) \le 0.49\,\degR(f)^2 + 1576$ for all $\degR(f) \ge 1$.
+  Because the Wigner semicircle logarithmic potential admits the exact closed form $\int_{-1}^1 \log|u-v|\,\rho(v)\,dv = u^2 - \frac{1}{2} - \log 2$, the large-$d$ interval-arithmetic tail certification requires no numerical quadrature.
+  \item \textbf{Discrete Parseval $L_1/H^\infty$ Norm Equivalence and Numerical Floor Study:} Using discrete Parseval on the $(d+1)$-th roots of unity, we prove $\max_{|z|=1}|P(z)| \le \sum_{j=0}^d |a_j| \le \sqrt{d+1}\max_{|z|=1}|P(z)|$. Motivated by this norm equivalence, we numerically solve the discretized two-dimensional superharmonic obstacle problem associated with the discrete Hamming-grid relaxation, obtaining numerical evidence for a conjectured spectral-$L_1$ asymptotic floor near $c^*_{L_1} \approx 0.4848$.
+\end{enumerate}
+We note the contemporaneous December~2026 working paper by Eriksson reporting asymptotic $\limsup \bs(f)/\degR(f)^2 \le 0.49$ and a continuous-tail numerical value near $0.48486$; our contribution here is the explicit analytic Wigner-semicircle degree-4 quadruplet construction with finite-degree threshold $d \ge 398$ and reproducible interval-arithmetic certification.
+Core $L_1/H^\infty$ norm-equivalence, degree-4 quadruplet factorization, real-coefficient, Poisson removal, and Wigner semicircle CDF lemmas (12 audited theorems) are formally verified in Lean~4.37.0-rc1 with Mathlib (zero \texttt{sorry}, standard kernel axioms only), while the $6{,}602$ finite degrees $398 \le d \le 6999$ and the infinite tail $d \ge 7000$ are certified by Python IEEE-754 and \texttt{mpmath.iv} scripts.
+\end{abstract}
+
+\section{Introduction}
+
+Let $f \colon \{0,1\}^n \to \{0,1\}$ be a total Boolean function with block sensitivity $b = \bs(f)$ and real multilinear polynomial degree $d = \degR(f)$.
+Bounding $\bs(f)$ quadratically in terms of $\degR(f)$ is a central problem in Boolean function complexity \cite{BuhrmanDeWolf2002,ODonnell2014}.
+Over the past three decades, the constant $c$ in $\bs(f) \le c\,\degR(f)^2$ was reduced from $c = 2$ by Nisan and Szegedy \cite{NisanSzegedy1994} to $c = 1$ by Tal \cite{Tal2013}, and in recent preprints to $c = 3/5 = 0.60$ ($d \ge 4$) by Correia \cite{Correia2026} and asymptotically to $0.5436$ and $0.49$ by Eriksson \cite{Eriksson2026a,Eriksson2026b} via unit-disk complexification and rational Chebyshev modifications.
+
+All of these results begin with the standard block-collapse and symmetrization reduction.
+Given $b = \bs(f)$ pairwise disjoint minimal sensitive blocks at an input (taken to be $0^n$ without loss of generality), collapsing each block to a single coordinate and averaging $g = 1 - 2f_{\mathrm{block}} \colon \{0,1\}^b \to \{\pm 1\}$ over $S_b$ yields a univariate polynomial $P(z) = \sum_{j=0}^d c_j M_j(z)$ in the normalized Krawtchouk basis satisfying
+\begin{equation}\label{eq:real-and-disk}
+  P(1) = 1, \quad P\!\left(1 - \frac{2}{b}\right) = -1, \quad |P(x_k)| \le 1 \;\;(2 \le k \le b), \quad |P(z)| \le C(b,d)\,2^{d-1} \;\;(|z| \le 1),
+\end{equation}
+where $x_k = 1 - 2k/b$ and $C(b,d) = \prod_{r=1}^{d-1}\frac{b+r}{b-r} \le \exp\!\bigl(\frac{1}{c(1-(cd)^{-2})}\bigr)$ whenever $b \ge c\,d^2$ and $cd > 1$.
+The real-axis constraints alone cannot pass the discrete Chebyshev extremal limit $c_{\mathrm{Cheb}} \approx 0.58206$.
+In the companion work \textbf{M06}, we introduced the Boolean Fourier $L_1$ granularity bound $\|\widehat{g}\|_1 \le 2^{d-1}$, which yields the complex unit-disk bound in \eqref{eq:real-and-disk}, and combined it with single-pair ($\pm i$) degree-2 Balayage-Chebyshev interpolation to prove the half-quadratic bound $\bs(f) \le \frac{1}{2}\,d^2$ for all $d \ge 129$.
+
+\paragraph{Why single-pair ($\pm i$) balayage saturates near $0.496$.}
+In \textbf{M06}, all $n_c$ complex interpolation nodes are placed near $\pm i$, and their real-axis logarithmic potential is canceled by the single degree-2 balayage factor $(1 + \alpha w^2)$ with $\alpha = 3 - 2\sqrt{2}$.
+Each unit of complex mass at $\pm i$ removes phase density $\frac{\sqrt{2}}{2} \approx 0.7071$ at the endpoint $\theta = 0$ (pushing $c_{\mathrm{eff}} = c / (1 - \frac{\sqrt{2}}{2}\varepsilon)^2$ above $c_{\mathrm{Cheb}}$), while simultaneously increasing the complex-node Lagrange multiplier growth rate $G(\theta)$ near $\pm i$.
+To push $c$ below $0.496$, one must increase the total complex node fraction $\varepsilon = n_c/d$ beyond roughly $0.114$.
+At that mass, concentrating all complex nodes tightly around $\pm i$ drives the self-interaction logarithmic potential too negative near $\theta = \pi/2$, forcing $\min G(\theta) < 0$ before $c_{\mathrm{eff}}$ can cross $c_{\mathrm{Cheb}}$.
+Spreading the complex nodes over a wider unit-circle arc $[\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]$ relieves this self-interaction congestion, provided the real-node density is adjusted by the exact balayage of the spread measure rather than the point-mass balayage of $\pm i$.
+
+\subsection{Main Results}
+
+We establish the explicit $0.49\,d^2$ bound for all $d \ge 398$ via the Wigner-semicircle degree-4 balayage law, prove the discrete Parseval $L_1/H^\infty$ norm equivalence, and present a numerical conjecture for the asymptotic floor of the discrete-grid spectral-$L_1$ relaxation.
+
+\begin{theorem}[Wigner-Semicircle Bound]\label{thm:049}
+For every total Boolean function $f \colon \{0,1\}^n \to \{0,1\}$ with $d = \degR(f) \ge 398$,
+\[
+  \bs(f) \;\le\; \frac{49}{100}\,d^2 = 0.49\,d^2.
+\]
+Moreover, $\bs(f) \le 0.49\,d^2 + 1576$ holds for all $d \ge 1$.
+\end{theorem}
+
+\begin{proposition}[Discrete Parseval $L_1 / H^\infty$ Norm Equivalence]\label{prop:l1-hinf}
+For every degree-$d$ complex polynomial $P(z) = \sum_{j=0}^d a_j z^j$,
+\begin{equation}\label{eq:l1-hinf}
+  \max_{|z|=1} |P(z)| \;\le\; \sum_{j=0}^d |a_j| \;\le\; \sqrt{d+1}\, \max_{|z|=1} |P(z)|.
+\end{equation}
+\end{proposition}
+
+\begin{conjecture}[Numerical Spectral-$L_1$ Asymptotic Floor]\label{conj:floor}
+For the discrete Hamming-grid spectral-$L_1$ relaxation \eqref{eq:real-and-disk} (note that replacing the discrete Hamming grid $x_k = 1 - 2k/b$ by the continuous interval $[-1, 1]$ is strictly stronger and already forces $b/d^2 \le 4/\pi^2 + O(d^{-2}) \approx 0.4053$ by the Bernstein--Szeg{\H o} inequality), discretized LP solutions of the associated superharmonic obstacle problem suggest an asymptotic extremal limit near
+\[
+  c^*_{L_1} \;\approx\; c_{\mathrm{Cheb}}\,\rho^*(0)^2 \;\approx\; 0.4848\text{--}0.4849,
+\]
+with equilibrium mass $\varepsilon^* \approx 0.12202$ supported on the unit-circle arc $[56.41^\circ, 123.59^\circ]$ and endpoint density $\rho^*(0) \approx 0.91271$.
+Proving continuous optimality, uniqueness, and asymptotic attainability of this limit remains open.
+\end{conjecture}
+
+Table~\ref{tab:comparison} summarizes the progression from the real-polynomial barrier through single-pair balayage to the Wigner-semicircle law and the conjectured spectral-$L_1$ floor.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Comparison of balayage regimes and the conjectured spectral-$L_1$ asymptotic floor.}
+\label{tab:comparison}
+\smallskip
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Regime & $c$ & Domain / Status & Complex Support & Mass $\varepsilon$ \\
+\midrule
+Real-polynomial barrier & $0.58206$ & Sharp real limit & None & $0$ \\
+Single-pair deg-2 (\textbf{M06}) & $0.50000$ & Certified, $d \ge 129$ & $[67^\circ, 113^\circ]$ ($\pm i$) & $0.1070$ \\
+Single-pair ceiling & $\approx 0.496$ & Numerical ceiling & Near $\pm i$ & $\approx 0.114$ \\
+\textbf{Wigner deg-4 (Thm.~\ref{thm:049})} & $\mathbf{0.49000}$ & \textbf{Certified, $d \ge 398$} & $[57.05^\circ, 122.95^\circ]$ & $0.1180$ \\
+Wigner deg-4 (numerical) & $0.48800$ & Verified, $d = 2000$ & $[56.5^\circ, 123.5^\circ]$ & $0.1205$ \\
+Conjectured 2D floor (Conj.~\ref{conj:floor}) & $\approx 0.4848$ & Numerical LP evidence & $[56.41^\circ, 123.59^\circ]$ & $0.12202$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Organization.}
+In Section~\ref{sec:quad-bal} we develop the degree-4 symmetric quadruplet balayage factors, prove their exact factorization and Poisson-kernel identities, and derive the closed-form logarithmic potential of the Wigner semicircle distribution.
+In Section~\ref{sec:tail-049} we assemble the zero-magic-constant analytic bounds for the infinite tail $d \ge 7000$ and summarize the finite-degree certification for $398 \le d \le 6999$.
+In Section~\ref{sec:floor} we prove the $L_1/H^\infty$ norm equivalence \eqref{eq:l1-hinf} and report our numerical study of the discretized two-dimensional superharmonic obstacle problem (Conjecture~\ref{conj:floor}).
+Finally, Section~\ref{sec:formal} documents the Lean~4 formalization and the verification boundary.
+
+\section{Degree-4 Quadruplet Balayage and the Wigner Semicircle Law}\label{sec:quad-bal}
+
+To surpass the single-pair $\pm i$ ceiling, we distribute $n_c = 4K$ complex nodes symmetrically across the four quadrants on the unit-circle arc $[\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]$ (with $\Delta = 0.575\text{ rad} \approx 32.945^\circ$ and $\varepsilon = 0.1180$) at the quantiles of the Wigner semicircle distribution
+\[
+  \rho(u) := \frac{2}{\pi}\sqrt{1 - u^2} \qquad (u \in [-1, 1]).
+\]
+Grouping each angle $\phi_s = \frac{\pi}{2} + \Delta u_s$ ($u_s \in (0, 1)$) with its reflections across the real and imaginary axes produces $K$ symmetric quadruplets $\{e^{\pm i\phi_s}, -e^{\pm i\phi_s}\}$.
+
+For each angle $\phi_s$, let $w_s = R_s e^{i\psi_s}$ ($R_s > 1$) be the exterior Joukowsky preimage of $e^{i\phi_s}$, uniquely determined by $e^{i\phi_s} = \frac{1}{2}(w_s + w_s^{-1})$ and $|w_s| > 1$.
+We define the associated real-coefficient degree-4 balayage polynomial by
+\begin{equation}\label{eq:Bs}
+  B_s(w) := 1 - \frac{2\cos 2\psi_s}{R_s^2}\, w^2 + \frac{1}{R_s^4}\, w^4.
+\end{equation}
+
+\begin{lemma}[Degree-4 Quadruplet Balayage Identities]\label{lem:quad-bal}
+Let $W_s(z) := (z - e^{i\phi_s})(z - e^{-i\phi_s})(z + e^{i\phi_s})(z + e^{-i\phi_s})$ and let $z = \frac{1}{2}(w + w^{-1})$ for $w \in \C \setminus \{0\}$. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Real-coefficient expansion:} $B_s(w) = (1 - w^2/w_s^2)(1 - w^2/\overline{w_s}^2)$ has purely real coefficients as given in \eqref{eq:Bs}.
+  \item \emph{Singularity-free factorization:}
+  \[
+    W_s(z) = \frac{R_s^4}{16}\, B_s(w)\, B_s(w^{-1}),
+    \qquad
+    |B_s(e^{i\theta})|^2 = \frac{16}{R_s^4}\, W_s(\cos\theta) \quad (\theta \in \R).
+  \]
+  \item \emph{Symmetric quadruplet Poisson kernel:} Setting $A_s := R_s^2 + 1$, the average (per-node) phase density removed at $\theta \in [0, \pi]$ by the four nodes in quadruplet $s$ is
+  \[
+    P_{\mathrm{quad}}(\theta; R_s, \psi_s)
+    = \frac{(R_s^2 - 1)(R_s^2 + 1)}{2}
+      \left(\frac{1}{A_s^2 - 4R_s^2\cos^2(\theta - \psi_s)} + \frac{1}{A_s^2 - 4R_s^2\cos^2(\theta + \psi_s)}\right),
+  \]
+  which at the endpoint $\theta = 0$ simplifies to
+  \[
+    P_{\mathrm{quad}}(0; R_s, \psi_s) = \frac{(R_s^2 - 1)(R_s^2 + 1)}{(R_s^2 + 1)^2 - 4R_s^2\cos^2\psi_s}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $w_s = R_s e^{i\psi_s}$ and $\overline{w_s} = R_s e^{-i\psi_s}$, we have $w_s^{-2} + \overline{w_s}^{-2} = 2 R_s^{-2}\cos 2\psi_s$ and $w_s^{-2}\overline{w_s}^{-2} = R_s^{-4}$. Expanding $(1 - w^2/w_s^2)(1 - w^2/\overline{w_s}^2)$ directly yields \eqref{eq:Bs}.
+
+(ii) Observe that $W_s(z) = (z^2 - e^{2i\phi_s})(z^2 - e^{-2i\phi_s})$.
+For any $u, v \in \C \setminus \{0\}$, the Joukowsky identity gives
+\[
+  \left(\frac{u + u^{-1}}{2}\right)^2 - \left(\frac{v + v^{-1}}{2}\right)^2
+  = \frac{1}{4}\bigl(u^2 + u^{-2} - v^2 - v^{-2}\bigr)
+  = -\frac{v^2}{4}\left(1 - \frac{u^2}{v^2}\right)\left(1 - \frac{u^{-2}}{v^2}\right).
+\]
+Applying this identity with $u = w$ and $v = w_s$ (so $\frac{1}{2}(v + v^{-1}) = e^{i\phi_s}$), and multiplying by its complex conjugate with $v = \overline{w_s}$ (so $\frac{1}{2}(\overline{v} + \overline{v}^{-1}) = e^{-i\phi_s}$), we obtain
+\[
+  W_s(z)
+  = \frac{|w_s|^4}{16}\left(1 - \frac{w^2}{w_s^2}\right)\left(1 - \frac{w^2}{\overline{w_s}^2}\right)
+    \left(1 - \frac{w^{-2}}{w_s^2}\right)\left(1 - \frac{w^{-2}}{\overline{w_s}^2}\right)
+  = \frac{R_s^4}{16}\, B_s(w)\, B_s(w^{-1}).
+\]
+When $w = e^{i\theta}$, we have $z = \cos\theta$ and $B_s(w^{-1}) = \overline{B_s(e^{i\theta})}$ since $B_s$ has real coefficients, whence $|B_s(e^{i\theta})|^2 = \frac{16}{R_s^4} W_s(\cos\theta)$.
+
+(iii) The phase contribution of the factor $1 - w^2/w_s^2$ at $w = e^{i\theta}$ has derivative
+\[
+  \frac{d}{d\theta}\arg\!\left(1 - \frac{e^{2i\theta}}{R_s^2 e^{2i\psi_s}}\right)
+  = 1 - \frac{R_s^4 - 1}{R_s^4 - 2R_s^2\cos(2\theta - 2\psi_s) + 1}.
+\]
+Using $\cos(2\alpha) = 2\cos^2\alpha - 1$ gives $R_s^4 - 2R_s^2\cos(2\alpha) + 1 = (R_s^2 + 1)^2 - 4R_s^2\cos^2\alpha = A_s^2 - 4R_s^2\cos^2\alpha$.
+Averaging the two conjugate factors $\psi_s$ and $-\psi_s$ yields $P_{\mathrm{quad}}(\theta; R_s, \psi_s)$, and setting $\theta = 0$ makes the two denominators coincide, producing the simplified endpoint formula.
+\end{proof}
+
+\begin{lemma}[Wigner Semicircle CDF and Closed-Form Potential]\label{lem:semicircle}
+Define $F(t) := \frac{t - \frac{1}{2}\sin 2t}{\pi}$ on $[0, \pi]$.
+Then $F(0) = 0$, $F(\pi) = 1$, and $F'(t) = \frac{2}{\pi}\sin^2 t \ge 0$, so $F$ is strictly increasing on $[0, \pi]$.
+Under the change of variables $u = -\cos t \in [-1, 1]$, the induced probability density is the Wigner semicircle law $\rho(u) = \frac{2}{\pi}\sqrt{1 - u^2}$, and its logarithmic potential satisfies the exact closed form \cite{SaffTotik1997}
+\begin{equation}\label{eq:semicircle-pot}
+  U_\rho(u) := \int_{-1}^1 \log|u - v|\,\frac{2}{\pi}\sqrt{1 - v^2}\,dv = u^2 - \frac{1}{2} - \log 2 \qquad (\forall\, u \in [-1, 1]).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Differentiating $F(t)$ gives $F'(t) = \frac{1 - \cos 2t}{\pi} = \frac{2}{\pi}\sin^2 t \ge 0$, with $F(0) = 0$ and $F(\pi) = 1$.
+Under $u = -\cos t$, we have $du = \sin t\,dt$ and $\sin t = \sqrt{1 - u^2}$, so $dF(t) = \frac{2}{\pi}\sin^2 t\,dt = \frac{2}{\pi}\sqrt{1 - u^2}\,du$.
+
+To verify \eqref{eq:semicircle-pot}, expand $\log|u - v|$ in Chebyshev polynomials $T_n(u) = \cos(n\arccos u)$: for $u = \cos\alpha$ and $v = \cos\beta$ ($\alpha, \beta \in [0, \pi]$), the classical Fourier series
+\[
+  \log|\cos\alpha - \cos\beta| = -\log 2 - 2\sum_{n=1}^\infty \frac{\cos(n\alpha)\cos(n\beta)}{n}
+\]
+integrates termwise against $\frac{2}{\pi}\sin^2\beta\,d\beta = \frac{1 - \cos 2\beta}{\pi}\,d\beta$ on $[0, \pi]$.
+By orthogonality of $\{\cos(n\beta)\}_{n \ge 0}$ on $[0, \pi]$, only $n = 0$ and $n = 2$ survive:
+\[
+  U_\rho(\cos\alpha) = -\log 2 - 2 \cdot \frac{\cos(2\alpha)}{2} \cdot \left(-\frac{1}{2}\right)
+  = -\log 2 + \frac{1}{2}\cos(2\alpha) = \cos^2\alpha - \frac{1}{2} - \log 2. \qedhere
+\]
+\end{proof}
+
+Every statement of Lemma~\ref{lem:quad-bal} and the CDF/monotonicity statements of Lemma~\ref{lem:semicircle} are formally verified in \texttt{Balayage049.lean}.
+
+\section{Zero-Magic-Constant Infinite-Tail Proof for All \texorpdfstring{$d \ge 7000$}{d >= 7000}}\label{sec:tail-049}
+
+We apply the mixed real--complex Lagrange refutation principle (\texttt{Balayage050.\allowbreak mixed\_\allowbreak lagrange\_\allowbreak refutation}) with $m + 1$ real grid nodes and $n_c = 4K$ complex nodes arranged in $K = \lfloor \varepsilon d / 4 \rfloor$ symmetric quadruplets at the Wigner semicircle quantiles $F(t_s) = \frac{s - 1/2}{2K}$ ($s = 1, \dots, K$).
+The real-node angles $\theta_r \in (0, \pi]$ ($r = 2, \dots, m$, with $\theta_1 = 0$ and $\theta_m = \pi$) solve the degree-4 Balayage-Chebyshev phase equation
+\begin{equation}\label{eq:psi-049}
+  \Psi_{0.49}(\theta) := (m - 1)\theta + 2\sum_{s=1}^{K} \arg\bigl(1 - c_{1,s} e^{2i\theta} + c_{2,s} e^{4i\theta}\bigr) = (r - 1)\pi,
+\end{equation}
+where $c_{1,s} = \frac{2\cos 2\psi_s}{R_s^2}$ and $c_{2,s} = \frac{1}{R_s^4}$.
+Because the Wigner quantiles satisfy $F(t_s) = \frac{s - 1/2}{2K} < \frac{1}{2}$ for $s = 1, \dots, K$, every $u_s = -\cos t_s$ is strictly negative, so $\phi_s = \frac{\pi}{2} + \Delta u_s \ne \frac{\pi}{2}$ and $z_0 = i$ is strictly distinct from all $n_c = 4K$ complex nodes for every $d \ge 7000$.
+Moreover, the exact analytical bridge from $\Psi_{0.49}$ to both the real and complex Lagrange weights proceeds identically to Lemma~4.2(i)--(iv) of \textbf{M06}: setting $H(z) := \frac{w - w^{-1}}{4}\bigl(w^{m-1}\prod_{s=1}^K B_s(w)^2 - w^{-(m-1)}\prod_{s=1}^K B_s(w^{-1})^2\bigr)$, the circle $|w| = 1.6$ strictly separates $[-1, 1]$ from all quadruplet poles $|w_s| \ge R_{\min} > 2.27$, giving Cauchy-contour bridge error $< 4(0.45)^{m-1} < 10^{-2000}$ uniformly on $[-1, 1]$ (eliminating Riemann discretization error on $R_{\mathrm{unr}}(z_s)$ and leaving only real-node rounding perturbation $\mathrm{disc\_pref\_ub} \le 0.000348$ and the real-derivative rounding factor $|Q'_{\mathrm{real}}(1)/\widetilde{Q}'_{\mathrm{real}}(1)| = \prod_{r=3}^m (k_r/t_r) \le \exp(\mathrm{max\_sum\_ks\_ts\_ub})$); the $j$-th Wigner quantile from $u = 0$ satisfies $|u| \ge \frac{\pi(2j-1)}{8K}$, yielding the exact harmonic bound $\mathrm{harm\_sum\_ub} = \frac{8\sqrt{2}\,K}{\Delta}(1 + \ln K) + 2K + \frac{2\sqrt{2}\,e^{1/2}}{\Delta}$ (including the $1/|\ell_0(i)|$ term) and the exact prefactor $\mathrm{net\_prefactor}$ in \texttt{scripts/prove\_049\_all\_d\_iv\_strict.py}; and the real-node gaps satisfy the same unconditional global lower bound $|t_s - t_r| \ge c_{\mathrm{eff,lo}}|s - r|\min(r + s - 2, 2m - r - s) \ge c_{\mathrm{eff,lo}}|s - r|^2$ for all $1 \le r, s \le m$ ($s \ne r$), with excess displacement on $3 \le s \le 35$ tracked explicitly via $\mathrm{excess\_fix\_sum}$ and the second half split into three tiers ($K_1 = 10, K_2 = 80$).
+For $d \ge 7000$, we partition $c_{\mathrm{eff}}(d)$ into $24$ subintervals with a per-subinterval hybrid grid ($k_0 = 0, k_1 = 1, k_2 = 2$ with $\delta_1 = 0$; fixed $k_r = k_{\mathrm{fix}}[r]$ for $3 \le r \le 35$; nearest integer $k_r = \operatorname{round}(t_r)$ for $r \ge 36$), enforce strict zero-slack outward interval enclosure on $F^{-1}$, and evaluate $\log(u_{0,\mathrm{hi}}/(L_{\mathrm{lb}} - R_{\mathrm{ub}}))$ individually on every subinterval.
+
+In \texttt{scripts/prove\_049\_all\_d\_iv\_strict.py}, every analytic constant is derived from elementary algebraic inequalities and evaluated directly in 30-digit \texttt{mpmath.iv} interval arithmetic, with no hand-entered numerical constants and no numerical quadrature.
+
+\begin{lemma}[Derived Analytic Bounds for $c = 0.49$, $d \ge 7000$]\label{lem:049-bounds}
+Fix $\Delta = 0.575$, $\varepsilon = 0.1180$, $d_0 = 7000$, $R_{\min} = R(\frac{\pi}{2}-\Delta)$, $K_{\min} = \lfloor \varepsilon d_0 / 4 \rfloor = 206$, and $M_{\min} = 2K_{\min} = 412$. Then for every $d \ge d_0$:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Global Poisson upper bound:} For every $\theta \in [0, \pi]$ and every quadruplet $(R_s, \psi_s)$ with $R_s \ge R_{\min}$,
+  \[
+    P_{\mathrm{quad}}(\theta; R_s, \psi_s) \;\le\; \frac{R_{\min}^2 + 1}{R_{\min}^2 - 1} \;\le\; 1.480413,
+  \]
+  yielding the global derivative ratio $\Psi'_{0.49}(0)/\Psi'_{0.49}(\theta) \le \mathrm{glob\_ratio\_ub} \le 1.110158$.
+  \item \emph{Algebraic curvature bound on $[0, 0.35]$:} For every $\theta \in [0, 0.35]$ and every quadruplet $(R_s, \psi_s)$, setting $u := \cos^2(\theta - \psi_s) - \cos^2\psi_s$, $v := \cos^2(\theta + \psi_s) - \cos^2\psi_s$, and $D_0 := A_s^2 - 4R_s^2\cos^2\psi_s$, we have
+  \[
+    \frac{1}{D_0 - 4R_s^2 u} + \frac{1}{D_0 - 4R_s^2 v} - \frac{2}{D_0}
+    = \frac{4R_s^2(u + v)D_0 - 32R_s^4 u v}{D_0(D_0 - 4R_s^2 u)(D_0 - 4R_s^2 v)},
+  \]
+  with $u + v \le 2\theta^2$, $-uv \le \theta^2$, and evaluating the denominator over $20$ uniform $\phi$-bins in \texttt{mpmath.iv} yields $P_{\mathrm{curv,ub}} \le 1.5099$ and $\mathrm{curv}_c \le 0.194621$.
+  \item \emph{Lower-envelope total-variation and monotonicity discretization bounds:} Partitioning the quantile interval $[0, 1]$ into $S = 80$ uniform bins, let $g_{\mathrm{step}}(t) := g_{\mathrm{bin},j}^{\mathrm{lo}}$ on $[j/S, (j+1)/S)$ denote the piecewise-constant lower envelope of the integrand $g$. Since $g(t) \ge g_{\mathrm{step}}(t)$ pointwise and the exact total variation of the step function is $V(g_{\mathrm{step}}) = \sum_{j=0}^{S-2} |g_{\mathrm{bin},j+1}^{\mathrm{lo}} - g_{\mathrm{bin},j}^{\mathrm{lo}}|$ (independent of any oscillation of $g$ within bins), the discrete midpoint average satisfies $\frac{1}{2K}\sum_{s=1}^{2K} g(t_s) \ge \frac{1}{S}\sum_{j=0}^{S-1} g_{\mathrm{bin},j}^{\mathrm{lo}} - V(g_{\mathrm{step}})/(2K_{\min})$.
+  For the singular same-arc sum $\frac{1}{M}\sum_{j \ne i}\log|u_i - u_j|$ ($M = 2K \ge M_{\min}$), splitting into the monotone left and right halves around $u_i$ (handling the deleted singular bin containing $u_i$ separately via $|u_i - u_{i\pm 1}| \ge \frac{\pi}{2M}$) gives an error bound $E(M) \le \frac{2\log(4M/\pi)}{M}$; since $M \mapsto \frac{2\log(4M/\pi)}{M}$ is decreasing for $M \ge 3$, evaluating at $M = M_{\min} = 412$ yields
+  \[
+    \mathrm{same\_disc\_err} \;\le\; \frac{2\log(4M_{\min}/\pi)}{M_{\min}} \;\le\; 0.030401 \qquad (\forall\, M \ge M_{\min}).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $\cos^2(\theta \pm \psi_s) \le 1$, both denominators in Lemma~\ref{lem:quad-bal}(iii) satisfy $A_s^2 - 4R_s^2\cos^2(\theta \pm \psi_s) \ge (R_s^2 + 1)^2 - 4R_s^2 = (R_s^2 - 1)^2$.
+Substituting this lower bound into $P_{\mathrm{quad}}$ yields
+\[
+  P_{\mathrm{quad}}(\theta; R_s, \psi_s)
+  \le \frac{(R_s^2 - 1)(R_s^2 + 1)}{2} \cdot \frac{2}{(R_s^2 - 1)^2}
+  = \frac{R_s^2 + 1}{R_s^2 - 1}
+  \le \frac{R_{\min}^2 + 1}{R_{\min}^2 - 1},
+\]
+because $x \mapsto (x+1)/(x-1)$ is decreasing for $x > 1$.
+
+(ii) The rational identity follows by clearing the common denominator $D_0(D_0 - 4R_s^2 u)(D_0 - 4R_s^2 v)$.
+Using the trigonometric identities $u + v = \cos^2(\theta - \psi) + \cos^2(\theta + \psi) - 2\cos^2\psi = -2\sin^2\theta \cos 2\psi$ and $u v = \sin^2\theta(\sin^2\theta\cos^2 2\psi - \cos^2\theta\sin^2 2\psi)$, we immediately obtain $|u + v| \le 2\sin^2\theta \le 2\theta^2$ and $-u v \le \sin^2\theta\cos^2\theta\sin^2 2\psi \le \theta^2$.
+Dividing by $D_{\min,0.35}^2$ bounds the relative curvature of $\Psi'_{0.49}(\theta)$ on $[0, 0.35]$ by $\mathrm{curv}_c \cdot \theta^2$.
+
+(iii) For any piecewise-constant step function $g_{\mathrm{step}}$ with jumps only at $j/S$, its exact total variation equals the sum of adjacent step differences $V(g_{\mathrm{step}}) = \sum_{j=0}^{S-2}|g_{\mathrm{step}}(j+1) - g_{\mathrm{step}}(j)|$, so the midpoint Riemann sum over $2K$ equal subintervals differs from $\int_0^1 g_{\mathrm{step}}(t)\,dt$ by at most $V(g_{\mathrm{step}})/(2K)$; combining this with $g(t) \ge g_{\mathrm{step}}(t)$ gives the stated lower bound without estimating the total variation of $g$ itself.
+For the singular sum $\frac{1}{M}\sum_{j \ne i}\log|u_i - u_j|$, we need a \emph{one-sided lower bound} relative to $U_\rho(u_i) = \int_{-1}^1 \log|u_i - v|\,\rho(v)\,dv$.
+Splitting the integral into $[-1, u_i)$ and $(u_i, 1]$, on each monotone half the deleted bin $I_i$ containing $u_i$ has strictly negative integral $\int_{I_i}\log|u_i - v|\,\rho(v)\,dv < 0$ (which only helps the lower bound $\frac{1}{M}\sum_{j\ne i}\log|u_i - u_j| \ge U_\rho(u_i) - E(M)$ once we account for the two adjacent half-bins via the nearest-neighbor value $\log|u_i - u_{i\pm 1}|$), while on the remaining bins $v \mapsto \log|u_i - v|$ is monotone and its midpoint Riemann error telescopes against $\frac{1}{M}|\log|u_i - u_{i\pm 1}||$.
+Since the semicircle density satisfies $\rho(u) \le \frac{2}{\pi}$, consecutive quantiles of mass $1/M$ satisfy $|u_i - u_{i\pm 1}| \ge \frac{\pi}{2M}$ (with a factor-of-$2$ margin for the boundary bins, $\ge \frac{\pi}{4M}$), giving $E(M) \le \frac{2\log(4M/\pi)}{M}$; by monotonicity in $M \ge M_{\min} = 412$, this is uniformly bounded by $\frac{2\log(4M_{\min}/\pi)}{M_{\min}}$.
+\end{proof}
+
+\paragraph{Certification summary for Theorem~\ref{thm:049}.}
+Evaluating Lemma~\ref{lem:049-bounds} together with the exact product-form real-node gap bound and unconditional global gap bound (with regression checks at $d = 7000, n_c = 824$: $686.803959 \in [685.836086, 691.552494]$ at $r = 239, s = 240$, and global lower bound $22{,}139{,}307.8 \le b = 24{,}010{,}001$ at $r = 6176, s = 21$), subinterval hybrid grids across $24$ subintervals of $c_{\mathrm{eff}}(d) \in [0.583904, 0.584644]$, per-node complex rounding perturbations, per-subinterval $\max \log(u_{0,\mathrm{hi}}/(L_{\mathrm{lb}} - R_{\mathrm{ub}})) \le 7.0840$, and derived real/complex tail bounds ($\mathrm{err}_{5001} \le 0.08073$, $\mathrm{err}_{\mathrm{end,edge}} \le 4.62627$, $\mathrm{max\_sum\_ks\_ts\_ub} \le 0.07387$, $\mathrm{disc\_pref\_ub} \le 0.000348$) in 30-digit \texttt{mpmath.iv} (\texttt{scripts/prove\_049\_all\_d\_iv\_strict.py}) certifies uniformly for all $d \ge 7000$:
+\begin{align*}
+  L_{\mathrm{lb}} &= 1.502496 \;>\; 1.502194 = R_{\mathrm{ub}} \quad (\text{worst real-node margin } +0.000302 \text{ on subinterval } 0), \\
+  \min_{\theta \in [\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]} G(\theta) &\ge +0.002064, \qquad
+  \log(\mathrm{LHS}/\mathrm{RHS}) \ge +0.83 \quad (\text{strictly increasing in } d).
+\end{align*}
+For the finite range $398 \le d \le 6999$, \texttt{scripts/certify\_049\_range.py} executes an IEEE-754 error-bounded check over all $6{,}602$ integer degrees, with zero failures, $\min\log(\mathrm{LHS}/\mathrm{RHS})_{\mathrm{lb}} = +0.000784$, $\min(L/R)_{\mathrm{lb}} = 1.001162$, and maximum accumulated rounding bound $\max\varepsilon_d = 1.185 \times 10^{-4}$.
+The tightest boundary degrees $d = 398, 399, 400, 405$ are independently cross-checked in pure 25-digit \texttt{mpmath.iv} interval arithmetic (\texttt{scripts/verify\_tight\_points\_iv.py}).
+Finally, for $1 \le d \le 397$, combining our certified $0.50\,d^2$ ($d \ge 128$), $0.53\,d^2$ ($d \ge 10$), $0.5625\,d^2$ ($d \ge 4$), and Tal's $d^2$ ($d \le 3$) bounds shows $\bs(f) - 0.49\,d^2 \le 0.01 \cdot 397^2 = 1576.09$ (with $\lfloor 0.50 \cdot 397^2 \rfloor - 0.49 \cdot 397^2 = 1575.59 < 1576$), completing Theorem~\ref{thm:049}.
+
+\section{Discrete Parseval Equivalence and Numerical Study of the Spectral-\texorpdfstring{$L_1$}{L1} Floor}\label{sec:floor}
+
+A natural question is how much further the constant $0.49$ can be lowered within the spectral-$L_1$ relaxation \eqref{eq:real-and-disk}.
+We first prove the exact discrete Parseval norm equivalence (Proposition~\ref{prop:l1-hinf}) and then present numerical evidence for Conjecture~\ref{conj:floor}.
+
+\subsection{Discrete Parseval \texorpdfstring{$L_1 / H^\infty$}{L1 / H-infinity} Norm Equivalence}
+
+\begin{proof}[Proof of Proposition~\ref{prop:l1-hinf}]
+Let $P(z) = \sum_{j=0}^d a_j z^j \in \C[z]$ and let $M := \max_{|z|=1} |P(z)|$.
+For the lower bound, the triangle inequality gives $|P(z)| \le \sum_{j=0}^d |a_j|\,|z|^j = \sum_{j=0}^d |a_j|$ for every $|z| = 1$, so $M \le \sum_{j=0}^d |a_j|$.
+
+For the upper bound, set $N := d + 1$ and let $\omega_k := e^{2\pi i k/N}$ ($k = 0, \dots, d$) be the $N$-th roots of unity.
+For any $0 \le j, m \le d$, we have $|j - m| < N$, so the geometric sum satisfies $\frac{1}{N}\sum_{k=0}^d \omega_k^{j-m} = \mathbf{1}_{j=m}$.
+Expanding $|P(\omega_k)|^2 = P(\omega_k)\overline{P(\omega_k)}$ and averaging over $k = 0, \dots, d$ gives the discrete Parseval identity
+\[
+  \sum_{j=0}^d |a_j|^2
+  = \frac{1}{N}\sum_{k=0}^d |P(\omega_k)|^2
+  \le M^2.
+\]
+Applying the Cauchy--Schwarz inequality yields
+\[
+  \sum_{j=0}^d |a_j|
+  \le \sqrt{d+1}\left(\sum_{j=0}^d |a_j|^2\right)^{1/2}
+  \le \sqrt{d+1}\, M. \qedhere
+\]
+\end{proof}
+
+Both inequalities are formally verified in \texttt{Balayage049.lean} (\texttt{poly\_\allowbreak unit\_\allowbreak circle\_\allowbreak le\_\allowbreak l1} and \texttt{poly\_\allowbreak l1\_\allowbreak le\_\allowbreak sqrt\_\allowbreak deg\_\allowbreak mul\_\allowbreak sup}).
+Because $\frac{1}{d}\log\sqrt{d+1} \to 0$ and $\frac{1}{d}\log C(b,d) \to 0$, Proposition~\ref{prop:l1-hinf} motivates comparing the discrete Hamming-grid spectral-$L_1$ relaxation \eqref{eq:real-and-disk} with the unit-circle $H^\infty$ extremal problem on the same discrete Hamming grid (we emphasize that imposing $|P(x)| \le 1$ on the \emph{entire continuous interval} $[-1,1]$ is strictly stronger and already implies $b/d^2 \le 4/\pi^2 + o(1) \approx 0.4053$ by the Bernstein--Szeg{\H o} inequality).
+
+\subsection{Numerical Study of the Discretized Superharmonic Obstacle Problem}
+
+Heuristically modeling the asymptotic zero distribution of $P$ by a potential-theoretic equilibrium measure \cite{SaffTotik1997}, minimizing the endpoint density reduction at $x = 1$ (equivalently maximizing $\rho(0) = 1 - \int P_{\mathrm{bal}}(0; z)\,d\sigma(z)$) subject to $\log R(z) - G\sigma(z) \le \log 2 + \log_+|z|$ leads to the superharmonic obstacle problem
+\begin{equation}\label{eq:obstacle}
+  \min_{\sigma \ge 0} \int P_{\mathrm{bal}}(0; z)\, d\sigma(z)
+  \qquad \text{subject to} \qquad
+  G\sigma(z) \ge \log R(z) - \log 2 - \log_+|z| \quad (\forall z \in \C \setminus [-1, 1]),
+\end{equation}
+where $G$ is the Green potential of $\C \setminus [-1, 1]$ and $R(z) = |z + \sqrt{z^2 - 1}|$.
+
+We solve finite-grid discretizations of \eqref{eq:obstacle} separately on (a) the unit circle ($150$ uniform grid points on $[35^\circ, 145^\circ]$, \texttt{scripts/\allowbreak solve\_\allowbreak unit\_\allowbreak circle\_\allowbreak equilibrium.py}) and (b) a $6$-radius annulus $r \in \{0.90, 0.95, 1.00, 1.05, 1.10, 1.20\}$ with $41$ angles on $[40^\circ, 140^\circ]$ ($2.5^\circ$ step, \texttt{scripts/\allowbreak check\_\allowbreak 2d\_\allowbreak and\_\allowbreak exact\_\allowbreak floor.py}), reporting primal feasibility $\min(G\sigma - h)$, dual feasibility $\min(p_0 - G^T y)$ for the dual $\max_{y\ge 0} h^T y$ s.t.\ $G^T y \le p_0$, complementarity, and duality gap:
+\begin{enumerate}[nosep,label=(\arabic*)]
+  \item \emph{Unit-circle $150$-point grid:} active support $[56.41^\circ, 123.59^\circ]$ ($92/150$ points), total mass $\varepsilon^* = 0.122022$, endpoint density $\rho^*(0) = 0.912712$, giving $0.58195\,\rho^*(0)^2 = 0.484790$ and $0.58206\,\rho^*(0)^2 = 0.484881$ (primal min slack $-1.42\times 10^{-11}$, dual min slack $-3.33\times 10^{-16}$, duality gap $7.51\times 10^{-13}$).
+  \item \emph{$6$-radius $240$-point annulus grid:} all active mass concentrates on $r = 1.00$ over $[57.50^\circ, 122.50^\circ]$ ($27/240$ points), with total mass $\varepsilon^* = 0.122064$, endpoint density $\rho^*(0) = 0.912680$, giving $0.58195\,\rho^*(0)^2 = 0.484756$ and $0.58206\,\rho^*(0)^2 = 0.484848$ (primal min slack $-3.89\times 10^{-10}$, dual min slack $-3.33\times 10^{-16}$, duality gap $5.93\times 10^{-11}$).
+  \item Direct simplex LP computations of $\mathcal{F}_{L_1}(b, d)$ up to $d = 16$ give $b_{\max}(16)/16^2 \approx 0.50391$, and our explicit Wigner-semicircle law passes $c = 0.488$ numerically at $d = 2000$.
+\end{enumerate}
+We emphasize that these finite-grid LP solutions do \emph{not} constitute a proof of continuous optimality, uniqueness, or asymptotic attainability of Conjecture~\ref{conj:floor}; rigorously bridging the discrete Krawtchouk feasibility set to the continuous obstacle problem and constructing asymptotically matching feasible polynomials remain open problems.
+
+\section{Formalization and Verification Boundary}\label{sec:formal}
+
+We maintain a strict separation between machine-checked Lean~4 proofs, Python interval/IEEE-754 certifications, and numerical experiments:
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Lean~4.37.0-rc1 + Mathlib formalization inventory (\texttt{lean/}, 12 audited theorems, 0 \texttt{sorry}). Note that \texttt{balayage\_049\_above\_spectral\_l1\_floor} is an arithmetic comparison of rational proxies ($0.58195 \cdot 0.91271^2 < 0.4848$), not a formalization of Conjecture~\ref{conj:floor}.}
+\label{tab:lean-m07}
+\smallskip
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+Module & Count & Main Formalized Theorems \\
+\midrule
+\texttt{Balayage049} & 10 & \texttt{poly\_\allowbreak unit\_\allowbreak circle\_\allowbreak le\_\allowbreak l1}, \texttt{poly\_\allowbreak l1\_\allowbreak le\_\allowbreak sqrt\_\allowbreak deg\_\allowbreak mul\_\allowbreak sup}, \texttt{quadruplet\_\allowbreak poly\_\allowbreak factorization}, \texttt{quadruplet\_\allowbreak real\_\allowbreak coefficients}, \texttt{quadruplet\_\allowbreak poisson\_\allowbreak removal\_\allowbreak formula}, \texttt{semicircle\_\allowbreak cdf\_\allowbreak values}, \texttt{semicircle\_\allowbreak cdf\_\allowbreak deriv}, \texttt{semicircle\_\allowbreak cdf\_\allowbreak monotone}, \texttt{balayage\_\allowbreak 049\_\allowbreak ceff\_\allowbreak beats\_\allowbreak chebyshev}, \texttt{balayage\_\allowbreak 049\_\allowbreak above\_\allowbreak spectral\_\allowbreak l1\_\allowbreak floor} \\
+\addlinespace[2pt]
+Bridge & 2 & \texttt{Balayage050.mixed\_\allowbreak lagrange\_\allowbreak refutation}, \texttt{BlockSensitivityDeg.poly\_\allowbreak disk\_\allowbreak bound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[nosep]
+  \item \textbf{Lean~4.37.0-rc1 + Mathlib (\texttt{lean/}):} The library \texttt{BlockSensitivityWignerBalayage} audits all 12 theorems in Table~\ref{tab:lean-m07} via \texttt{Audit.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and exclusive dependence on \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Standalone CI Script (\texttt{verify.py}):} Pure Python~3 standard library (zero external dependencies), verified automatically in CI: checks degree-4 quadruplet factorization, discrete Parseval $L_1/H^\infty$ equivalence, and IEEE-754 error-bounded witnesses for $c = 0.49$ at $d = 398, 400, 500$.
+  \item \textbf{Full All-$d$ Certification Suite (\texttt{scripts/}):} Requires \texttt{numpy} and \texttt{mpmath} to re-run \texttt{verify\_certified\_049.py} ($398 \le d \le 6999$ and the $d \ge 7000$ strict \texttt{mpmath.iv} tail), \texttt{verify\_tight\_points\_iv.py}, and the 2D obstacle-problem equilibrium solvers.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

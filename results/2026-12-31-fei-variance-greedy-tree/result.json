@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "M08",
+  "result_dir": "2026-12-31-fei-variance-greedy-tree",
+  "title": "Variance-normalized decision-tree bounds for the Fourier Entropy-Influence conjecture",
+  "field": "boolean-complexity",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M08",
+  "date": "2026-12-31",
+  "theorems": [
+    "FeiVarianceTree.js_influence_phi_nonneg",
+    "FeiVarianceTree.binary_entropy_nat_le",
+    "FeiVarianceTree.hereditary_max_inf_fei_step",
+    "FeiVarianceTree.certificate_abel_weight_bound",
+    "FeiVarianceTree.variance_normalized_single_step",
+    "FeiVarianceTree.total_tree_variance_fei_bound",
+    "FeiVarianceTree.hereditary_max_inf_fei_bound",
+    "FeiVarianceTree.hereditary_max_inf_fei_theorem"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "FeiVarianceTree"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}
