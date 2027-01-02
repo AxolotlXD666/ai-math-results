@@ -1,5 +1,9 @@
-import NegationTightFormulas.Hypercube
-import NegationTightFormulas.Formulas
+module
+
+public import NegationTightFormulas.Hypercube
+public import NegationTightFormulas.Formulas
+
+@[expose] public section
 
 /-!
 # Pure-`Nat` Khrapchenko Lower Bound for Monotone Threshold Formulas

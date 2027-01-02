@@ -1,9 +1,17 @@
 name = "krw-polarity-depth"
 version = "0.1.0"
-defaultTargets = ["KrwPolarityDepth", "Audit"]
+defaultTargets = ["KrwPolarityDepth", "Audit", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "KrwPolarityDepth"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

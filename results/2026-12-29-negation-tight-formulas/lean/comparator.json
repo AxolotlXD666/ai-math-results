@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "NegationTightFormulas.double_shadow_connected_thm",
+    "NegationTightFormulas.double_shadow_diameter_le_two_n_thm",
+    "NegationTightFormulas.chainTight_negBudget_formulaSize_eq_thm",
+    "NegationTightFormulas.symmetric_negBudget_formulaSize_eq_thm",
+    "NegationTightFormulas.khrapchenko_threshold_mono_thm",
+    "NegationTightFormulas.parity_negBudget_cubic_lower_thm",
+    "NegationTightFormulas.one_not_circuit_exact_zero_zero_thm",
+    "NegationTightFormulas.xor3_one_not_circuit_ge_seven_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

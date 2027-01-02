@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/check_results.py",
+  "count": 16,
+  "results": [
+    {
+      "schema_version": 1,
+      "id": "P70",
+      "result_dir": "2026-12-17-binary-palindromic-subsequences",
+      "title": "Maximum number of distinct palindromic subsequences of a binary word",
+      "field": "combinatorics-on-words",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "reaslab:P70",
+      "date": "2026-12-17",
+      "theorems": [
+        "PalindromicSubsequences.main_bound",
+        "PalindromicSubsequences.M_eq",
+        "PalindromicSubsequences.attain_iff",
+        "PalindromicSubsequences.C_sum_eq_SP",
+        "PalindromicSubsequences.C_le_triangle",
+        "PalindromicSubsequences.C_eq_triangle_iff"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "PalindromicSubsequences"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/research-P70",
+      "path": "results/2026-12-17-binary-palindromic-subsequences/"
+    },
+    {
+      "schema_version": 1,
+      "id": "P93",
+      "result_dir": "2026-12-22-generalized-period-doubling-maw",
+      "title": "Generalized period-doubling words: minimal absent words",
+      "field": "combinatorics-on-words",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "reaslab:P93",
+      "date": "2026-12-22",
+      "theorems": [
+        "P93.maw_three_families",
+        "P93.closed_form_general",
+        "P93.mawset_lift_iff",
+        "P93.mawset_ncard_lift"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "Problems.P93"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/research-P93",
+      "path": "results/2026-12-22-generalized-period-doubling-maw/"
+    },
+    {
+      "schema_version": 1,
+      "id": "P87",
+      "result_dir": "2026-12-23-period-doubling-minimal-absent-words",
+      "title": "Period-doubling word: minimal absent words",
+      "field": "combinatorics-on-words",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "reaslab:P87",
+      "date": "2026-12-23",
+      "theorems": [
+        "P87.maw_length_set",
+        "P87.maw_card_two",
+        "P87.maw_card_Lk",
+        "P87.maw_recursion"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "Problems.P87"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/research-P87",
+      "path": "results/2026-12-23-period-doubling-minimal-absent-words/"
+    },
+    {
+      "schema_version": 1,
+      "id": "P94",
+      "result_dir": "2026-12-24-nu2-toeplitz-period-profile",
+      "title": "ν₂-Toeplitz words: factor period profile",
+      "field": "combinatorics-on-words",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "reaslab:P94",
+      "date": "2026-12-24",
+      "theorems": [
+        "P94.theorem1",
+        "P94.theorem2",
+        "P94.theorem3_period",
+        "P94.CE_L2_eq_7",
+        "P94.CE_L6_eq_9",
+        "P94.CE_no_uniform_g"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "Problems.P94"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/research-P94",
+      "path": "results/2026-12-24-nu2-toeplitz-period-profile/"
+    },
+    {
+      "schema_version": 1,
+      "id": "P95",
+      "result_dir": "2026-12-24-zimin-antipalindrome-involution",
+      "title": "Zimin words under alphabet involutions",
+      "field": "combinatorics-on-words",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "reaslab:P95",
+      "date": "2026-12-24",
+      "theorems": [
+        "P95.main_classification",
+        "P95.main_set",
+        "P95.corollary_ab",
+        "P95.corollary_ab_exists"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "Problems.P95"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/research-P95",
+      "path": "results/2026-12-24-zimin-antipalindrome-involution/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M01",
+      "result_dir": "2026-12-28-maj3-formula-size",
+      "title": "Exact De Morgan formula sizes of composed three-variable majority functions",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "standalone:M01",
+      "date": "2026-12-28",
+      "theorems": [
+        "Maj3FormulaSize.m5_formula_size",
+        "Maj3FormulaSize.maj3_comp_xor2_formula_size",
+        "Maj3FormulaSize.Gm_exact_size",
+        "Maj3FormulaSize.H6m_exact_size",
+        "Maj3FormulaSize.maj3_comp_ip4_formula_size",
+        "Maj3FormulaSize.maj3_comp_ip4_formula_depth",
+        "Maj3FormulaSize.k7_formula_size",
+        "Maj3FormulaSize.f8_formula_size",
+        "Maj3FormulaSize.f8_min_rigidity",
+        "Maj3FormulaSize.maj3_comp_maj3_formula_size",
+        "Maj3FormulaSize.H9m_exact_size"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "Maj3FormulaSize"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "archive": "archive/standalone-M01",
+      "path": "results/2026-12-28-maj3-formula-size/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M02",
+      "result_dir": "2026-12-29-rec-maj3-shrinkage",
+      "title": "Super-spectral exponential De Morgan formula lower bounds for balanced recursive majority-of-3",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "standalone:M02",
+      "date": "2026-12-29",
+      "theorems": [
+        "RecMaj3Shrinkage.formulaSize_comp_maj3_ge",
+        "RecMaj3Shrinkage.monoFormulaSize_comp_maj3_ge",
+        "RecMaj3Shrinkage.sharpness_Tk_exact",
+        "RecMaj3Shrinkage.brecMaj3_formulaSize_ge",
+        "RecMaj3Shrinkage.brecMaj3_monoFormulaSize_ge",
+        "RecMaj3Shrinkage.brecMaj3_3_depth_ge_7",
+        "RecMaj3Shrinkage.brecMaj3_super_spectral",
+        "RecMaj3Shrinkage.brecMaj3_depth_super_linear",
+        "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_from2"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "RecMaj3Shrinkage"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-29-rec-maj3-shrinkage/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M03",
+      "result_dir": "2026-12-29-negation-tight-formulas",
+      "title": "Exact monotone decomposition, double-shadow connectivity, and cubic parity blow-up at the negation threshold",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "standalone:M03",
+      "date": "2026-12-29",
+      "theorems": [
+        "NegationTightFormulas.double_shadow_connected",
+        "NegationTightFormulas.double_shadow_diameter_le_two_n",
+        "NegationTightFormulas.chainTight_negBudget_formulaSize_eq",
+        "NegationTightFormulas.symmetric_negBudget_formulaSize_eq",
+        "NegationTightFormulas.khrapchenko_threshold_mono",
+        "NegationTightFormulas.parity_negBudget_cubic_lower",
+        "NegationTightFormulas.one_not_circuit_exact_zero_zero",
+        "NegationTightFormulas.xor3_one_not_circuit_ge_seven"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "NegationTightFormulas"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-29-negation-tight-formulas/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M04",
+      "result_dir": "2026-12-29-krw-polarity-depth",
+      "title": "Polarity splitting, exact formula complexity of reverse parity-majority compositions, and minimal-arity negation-depth separation",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "standalone:M04",
+      "date": "2026-12-29",
+      "theorems": [
+        "KrwPolarityDepth.positive_leaf_ancestor_chain",
+        "KrwPolarityDepth.L_plus_maj3",
+        "KrwPolarityDepth.L_plus_t34",
+        "KrwPolarityDepth.formulaSize_xor_ge_two_L_plus",
+        "KrwPolarityDepth.revFamily_maj3_formula_size",
+        "KrwPolarityDepth.revFamily_thr3_4_formula_size",
+        "KrwPolarityDepth.revFamily_thr3_4_formula_depth",
+        "KrwPolarityDepth.j6_complete_profile"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "KrwPolarityDepth"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-29-krw-polarity-depth/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M05",
+      "result_dir": "2026-12-29-dag-reuse-spectrum",
+      "title": "Exact general DAG Boolean circuit complexity and the wire-split reuse spectrum",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNIQUE",
+      "source": "standalone:M05",
+      "date": "2026-12-29",
+      "theorems": [
+        "DagReuseSpectrum.Circuit.exists_deadFree",
+        "DagReuseSpectrum.Circuit.euler_wire_split",
+        "DagReuseSpectrum.universal_reuse_lifting_circuit",
+        "DagReuseSpectrum.universal_reuse_lifting",
+        "DagReuseSpectrum.restrict_drop_1",
+        "DagReuseSpectrum.restrict_drop_2",
+        "DagReuseSpectrum.restrict_drop_3"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "DagReuseSpectrum"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-29-dag-reuse-spectrum/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M06",
+      "result_dir": "2026-12-31-block-sensitivity-degree-balayage",
+      "title": "A half-quadratic upper bound bs(f) <= (1/2) deg(f)^2 via Fourier L1 granularity and degree-2 Balayage-Chebyshev interpolation",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M06",
+      "date": "2026-12-31",
+      "theorems": [
+        "BooleanFourierL1.boolean_fourier_granularity",
+        "BooleanFourierL1.boolean_fourier_l1_bound",
+        "BooleanFourierL1.boolean_symmetrized_poly_disk_bound",
+        "BlockSensitivityDeg.krawtchouk_disk_bound",
+        "BlockSensitivityDeg.poly_disk_bound",
+        "BlockSensitivityDeg.mobius_quadruplet_weight_domination",
+        "BlockSensitivityDeg.spectral_l1_refutation",
+        "BlockSensitivityDeg.refutation_d4_b10",
+        "BlockSensitivityDeg.refutation_d5_b15",
+        "BlockSensitivityDeg.refutation_d6_b21",
+        "BlockSensitivityDeg.refutation_d7_b27",
+        "Balayage050.balayage_degree2_singularity_free",
+        "Balayage050.balayage_degree2_unit_circle_cancellation",
+        "Balayage050.balayage_degree2_poisson_identity",
+        "Balayage050.balayage_050_ceff_beats_chebyshev",
+        "Balayage050.mixed_lagrange_refutation"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "BlockSensitivityDegreeBalayage"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-31-block-sensitivity-degree-balayage/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M07",
+      "result_dir": "2026-12-31-block-sensitivity-wigner-balayage",
+      "title": "Wigner-semicircle degree-4 Balayage-Chebyshev bound bs(f) <= 0.49 deg(f)^2 and numerical study of the spectral-L1 asymptotic floor",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M07",
+      "date": "2026-12-31",
+      "theorems": [
+        "Balayage049.poly_unit_circle_le_l1",
+        "Balayage049.poly_l1_le_sqrt_deg_mul_sup",
+        "Balayage049.quadruplet_poly_factorization",
+        "Balayage049.quadruplet_real_coefficients",
+        "Balayage049.quadruplet_poisson_removal_formula",
+        "Balayage049.semicircle_cdf_values",
+        "Balayage049.semicircle_cdf_deriv",
+        "Balayage049.semicircle_cdf_monotone",
+        "Balayage049.balayage_049_ceff_beats_chebyshev",
+        "Balayage049.balayage_049_above_spectral_l1_floor"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "BlockSensitivityWignerBalayage"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-31-block-sensitivity-wigner-balayage/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M08",
+      "result_dir": "2026-12-31-fei-variance-greedy-tree",
+      "title": "Variance-normalized decision-tree bounds for the Fourier Entropy-Influence conjecture",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M08",
+      "date": "2026-12-31",
+      "theorems": [
+        "FeiVarianceTree.js_influence_phi_nonneg",
+        "FeiVarianceTree.binary_entropy_nat_le",
+        "FeiVarianceTree.hereditary_max_inf_fei_step",
+        "FeiVarianceTree.certificate_abel_weight_bound",
+        "FeiVarianceTree.variance_normalized_single_step",
+        "FeiVarianceTree.total_tree_variance_fei_bound",
+        "FeiVarianceTree.hereditary_max_inf_fei_bound",
+        "FeiVarianceTree.hereditary_max_inf_fei_theorem"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "FeiVarianceTree"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-31-fei-variance-greedy-tree/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M09",
+      "result_dir": "2026-12-31-xor-logrank-ff-partition",
+      "title": "Finite-field affine partitions refuting single-step greedy potentials for the XOR Log-Rank conjecture",
+      "field": "boolean-complexity",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M09",
+      "date": "2026-12-31",
+      "theorems": [
+        "XorLogrankPartition.hyperplane_l1_drop_pointwise",
+        "XorLogrankPartition.hyperplane_l1_drop_sum",
+        "XorLogrankPartition.v_add_lam_ne_zero",
+        "XorLogrankPartition.affine_partition_cover_unique",
+        "XorLogrankPartition.affine_partition_disjoint",
+        "XorLogrankPartition.perp_solution_pair",
+        "XorLogrankPartition.fd_is_boolean",
+        "XorLogrankPartition.fd_monochromatic_on_Va",
+        "XorLogrankPartition.fd_sparsity",
+        "XorLogrankPartition.fd_l1_norm",
+        "XorLogrankPartition.fd_hyperplane_l1_drop_le_one",
+        "XorLogrankPartition.abs_fdHat_eq_fdSpecAbs",
+        "XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "XorLogrankPartition"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2026-12-31-xor-logrank-ff-partition/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M10",
+      "result_dir": "2027-01-02-chores-efx-inapproximability",
+      "title": "Tighter alpha-EFX inapproximability for complement-free chores with three agents",
+      "field": "algorithmic-game-theory",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M10",
+      "date": "2027-01-02",
+      "theorems": [
+        "ChoresEfxInapprox.strictly_monotone_perturbation",
+        "ChoresEfxInapprox.strictly_monotone_alphaEFX_transfer",
+        "ChoresEfxInapprox.weightedCoverage_submodular",
+        "ChoresEfxInapprox.no_alphaEFX_subadditive_sqrt2",
+        "ChoresEfxInapprox.no_alphaEFX_submodular_sqrt37",
+        "ChoresEfxInapprox.no_alphaEFX_submodular_4atom_sqrt3"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "ChoresEfxInapprox"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2027-01-02-chores-efx-inapproximability/"
+    },
+    {
+      "schema_version": 1,
+      "id": "M11",
+      "result_dir": "2027-01-02-narrow-admissible-ktuples",
+      "title": "Four New Narrow Admissible k-Tuple Upper Bounds Improving the MIT Polymath8 Database",
+      "field": "number-theory",
+      "status": "SOLVED_E4",
+      "level": "E4",
+      "originality": "UNKNOWN",
+      "source": "standalone:M11",
+      "date": "2027-01-02",
+      "theorems": [
+        "NarrowAdmissible.admissible_of_gt_length",
+        "NarrowAdmissible.IsAdmissible.of_subset",
+        "NarrowAdmissible.IsAdmissible.shift_sub",
+        "NarrowAdmissible.admissible_of_bitTree_cert",
+        "NarrowAdmissible.narrow_admissible_1473",
+        "NarrowAdmissible.narrow_admissible_3098",
+        "NarrowAdmissible.narrow_admissible_3097",
+        "NarrowAdmissible.narrow_admissible_3096"
+      ],
+      "lean": {
+        "dir": "lean",
+        "targets": [
+          "NarrowAdmissibleData",
+          "NarrowAdmissible"
+        ],
+        "audit": "Audit.lean"
+      },
+      "verify": {
+        "command": "python3 verify.py"
+      },
+      "path": "results/2027-01-02-narrow-admissible-ktuples/"
+    }
+  ]
+}

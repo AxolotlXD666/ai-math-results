@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact De Morgan Formula Sizes of Composed Three-Variable Majority Functions"
+  description: >-
+    Standalone zero-dependency Lean 4 formalization of exact De Morgan formula sizes
+    for composed three-variable majority functions: L(MAJ_3 ∘ XOR_2) = 20,
+    L(MAJ_3 ∘ IP_4) = 40 with exact binary-gate depth d(MAJ_3 ∘ IP_4) = 6,
+    L(MAJ_3 ∘ MAJ_3) = 25, infinite read-once lifts G_m (4m), H_{6m} (20m), and
+    H_{9m} (25m), together with exact intermediate sizes L(M_5) = 14, L(K_7) = 17,
+    L(F_8) = 19, and optimal 19-leaf rigidity for F_8.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94C10", "06E30"]
+
+sources:
+  - title: "Exact De Morgan Formula Sizes of Composed Three-Variable Majority Functions"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-28-maj3-formula-size"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-28-maj3-formula-size"
+    relationship: "other"
+    note: "Companion manuscript, standalone truth-table verifier (verify.py), and original Lean 4 proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "The quantum adversary method and classical formula size lower bounds"
+    authors:
+      - "Sophie Laplante"
+      - "Troy Lee"
+      - "Márió Szegedy"
+    id: "https://doi.org/10.1007/s00037-006-0212-7"
+    type: "paper"
+    location: "https://doi.org/10.1007/s00037-006-0212-7"
+    relationship: "background"
+    note: "Establishes the quantum adversary lower bound L(f) >= Adv(f)^2 giving L(MAJ_3 ∘ MAJ_3) >= 16."
+  - title: "A stronger LP bound for formula size lower bounds via clique constraints"
+    authors:
+      - "Kenya Ueno"
+    id: "https://doi.org/10.1016/j.tcs.2012.02.005"
+    type: "paper"
+    location: "https://doi.org/10.1016/j.tcs.2012.02.005"
+    relationship: "background"
+    note: "Establishes the prior monotone formula lower bound L_m(MAJ_3 ∘ MAJ_3) >= 20."
+  - title: "Monotone circuits for connectivity require super-logarithmic depth"
+    authors:
+      - "Mauricio Karchmer"
+      - "Avi Wigderson"
+    id: "https://doi.org/10.1137/0403021"
+    type: "paper"
+    location: "https://doi.org/10.1137/0403021"
+    relationship: "background"
+    note: "Karchmer-Wigderson game characterization equating binary-gate formula depth d(f) with D^KW(f)."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All eleven headline theorems in Challenge.lean are proved end-to-end in
+    Solution.lean and Maj3FormulaSize with zero external dependencies (no Mathlib):
+    L(M_5) = 14, L(MAJ_3 ∘ XOR_2) = 20, L(G_m) = 4m, L(H_{6m}) = 20m,
+    L(MAJ_3 ∘ IP_4) = 40, d(MAJ_3 ∘ IP_4) = 6, L(K_7) = 17, L(F_8) = 19,
+    optimal 19-leaf rigidity of F_8, L(MAJ_3 ∘ MAJ_3) = 25, and L(H_{9m}) = 25m.
+    External literature theorems on Adv^± and D^KW(f) = d(f) are cited in the
+    manuscript rather than formalized here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)", "GPT (independent review)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted combinatorial proof construction, standalone Lean 4 formalization, and independent verification under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure and cited
+    literature, verified Lean 4 outputs, and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the exact De Morgan formula size and binary-gate
+    depth theorems directly over constant-free formulas with leaves labeled by literals
+    and binary AND/OR gates, matching the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent exhaustive truth-table verifier (verify.py)
+    and Lean 4 axiom audit (Audit.lean).
+
+alignment:
+  namespace: "Maj3FormulaSize"
+  statements:
+    - source: "Intermediate Theorem (Exact size of M_5)"
+      lean: "Maj3FormulaSize.m5_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(M_5) = 14."
+    - source: "Theorem 1.1 (Exact size of MAJ_3 ∘ XOR_2)"
+      lean: "Maj3FormulaSize.maj3_comp_xor2_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(MAJ_3 ∘ XOR_2) = 20."
+    - source: "Theorem 1.1 (Read-once lift G_m)"
+      lean: "Maj3FormulaSize.Gm_exact_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(XOR_2 ∘ h_m) = 4m for every essential read-once function h_m."
+    - source: "Theorem 1.1 (Read-once lift H_{6m})"
+      lean: "Maj3FormulaSize.H6m_exact_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L((MAJ_3 ∘ XOR_2) ∘ h_m) = 20m for every essential read-once function h_m."
+    - source: "Corollary 1.2 (Exact size of MAJ_3 ∘ IP_4)"
+      lean: "Maj3FormulaSize.maj3_comp_ip4_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(MAJ_3 ∘ IP_4) = 40."
+    - source: "Corollary 1.2 (Exact depth of MAJ_3 ∘ IP_4)"
+      lean: "Maj3FormulaSize.maj3_comp_ip4_formula_depth_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves d(MAJ_3 ∘ IP_4) = 6."
+    - source: "Intermediate Theorem (Exact size of K_7)"
+      lean: "Maj3FormulaSize.k7_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(K_7) = 17."
+    - source: "Intermediate Theorem (Exact size of F_8)"
+      lean: "Maj3FormulaSize.f8_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(F_8) = 19."
+    - source: "Rigidity Lemma (Optimal F_8 formulas)"
+      lean: "Maj3FormulaSize.f8_min_rigidity_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves every 19-leaf formula for F_8 has varCount 0 = 2, varCount 1 = 2, and absorbVal = some false on all such leaves."
+    - source: "Theorem 1.3 (Exact size of MAJ_3 ∘ MAJ_3)"
+      lean: "Maj3FormulaSize.maj3_comp_maj3_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(MAJ_3 ∘ MAJ_3) = 25."
+    - source: "Theorem 1.3 (Read-once lift H_{9m})"
+      lean: "Maj3FormulaSize.H9m_exact_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L((MAJ_3 ∘ MAJ_3) ∘ h_m) = 25m for every essential read-once function h_m."
+
+acknowledgements: "Built with standalone Lean 4."

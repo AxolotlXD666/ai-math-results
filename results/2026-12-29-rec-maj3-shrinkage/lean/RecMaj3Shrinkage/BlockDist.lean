@@ -1,4 +1,8 @@
-import RecMaj3Shrinkage.LocalMin
+module
+
+public import RecMaj3Shrinkage.LocalMin
+
+@[expose] public section
 
 namespace RecMaj3Shrinkage
 

@@ -1,4 +1,8 @@
-import Maj3FormulaSize.Positions
+module
+
+public import Maj3FormulaSize.Positions
+
+@[expose] public section
 
 namespace Maj3FormulaSize
 

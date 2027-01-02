@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "P87.maw_length_set_thm",
+    "P87.maw_card_two_thm",
+    "P87.maw_card_Lk_thm",
+    "P87.maw_recursion_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

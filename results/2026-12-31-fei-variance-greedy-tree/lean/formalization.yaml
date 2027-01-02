@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Variance-normalized decision-tree bounds for the Fourier Entropy-Influence conjecture"
+  description: >-
+    Machine-checked Lean 4 proofs of the sharp JS-influence constant C_JS = 2 / ln 2,
+    the variance-normalized single-step Fourier entropy inequality, the total
+    tree-variance FEI bound H(f_hat^2) <= (2 + 2 / ln 2) I(f) + V(T) h_2(I(f) / V(T)),
+    the sharp certificate Abel-summation weight bound, and the complete hereditary
+    max-influence FEI meta-theorem via threshold-greedy decision trees.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94A17", "06E30"]
+
+sources:
+  - title: "Variance-normalized decision-tree bounds for the Fourier Entropy-Influence conjecture"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-fei-variance-greedy-tree"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-fei-variance-greedy-tree"
+    relationship: "other"
+    note: "Companion manuscript, numerical verification scripts, and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Every monotone graph property has a sharp threshold"
+    authors:
+      - "Ehud Friedgut"
+      - "Gil Kalai"
+    id: "https://doi.org/10.1090/S0002-9939-96-03732-X"
+    type: "paper"
+    location: "https://doi.org/10.1090/S0002-9939-96-03732-X"
+    relationship: "background"
+    note: "Formulates the Fourier Entropy-Influence (FEI) conjecture."
+  - title: "Decision trees, protocols and the entropy-influence conjecture"
+    authors:
+      - "Andrew Wan"
+      - "John Wright"
+      - "Chenggang Wu"
+    id: "https://doi.org/10.1145/2554797.2554806"
+    type: "paper"
+    location: "https://doi.org/10.1145/2554797.2554806"
+    relationship: "background"
+    note: "Establishes decision-tree FEI bounds via average depth."
+  - title: "Improved bounds on Fourier entropy and min-entropy"
+    authors:
+      - "Srinivasan Arunachalam"
+      - "Sourav Chakraborty"
+      - "Michal Koucky"
+      - "Nitin Saurabh"
+      - "Ronald de Wolf"
+    id: "https://doi.org/10.1145/3470860"
+    type: "paper"
+    location: "https://doi.org/10.1145/3470860"
+    relationship: "background"
+    note: "Establishes improved decision-tree and query-complexity FEI bounds."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 8 headline theorems in Challenge.lean are proved end-to-end in Solution.lean
+    and FeiVarianceTree.lean, covering the entire analytic, Boolean Fourier, and
+    decision-tree induction chain (from js_influence_phi_nonneg through
+    total_tree_variance_fei_bound and hereditary_max_inf_fei_theorem).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini Carbon"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof exploration and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, audited the proof ideas and mathematical
+    statements, and verified the Lean 4 formalization and verification scripts.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states all 8 headline theorems verbatim using the
+    exact Boolean Fourier and decision-tree definitions from FeiVarianceTree.lean.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by standalone Python verification (verify.py) and axiom audit
+    (Audit.lean).
+
+alignment:
+  namespace: "FeiVarianceTree"
+  statements:
+    - source: "Sharp JS-Influence Constant (C_JS = 2 / ln 2)"
+      lean: "FeiVarianceTree.js_influence_phi_nonneg_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves jsPhi(t) >= 0 on (0, 1], yielding JS(f_0^2 || f_1^2) <= (2 / ln 2) Inf_i(f)."
+    - source: "Binary Entropy Natural-Log Upper Bound"
+      lean: "FeiVarianceTree.binary_entropy_nat_le_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves h_nat(u) <= u (1 - ln u) for u in (0, 1)."
+    - source: "Hereditary Max-Influence Algebra Step"
+      lean: "FeiVarianceTree.hereditary_max_inf_fei_step_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Converts the variance-normalized FEI bound into (log_2 M + 2 + 3 / ln 2) I."
+    - source: "Sharp Certificate Abel-Summation Weight Bound"
+      lean: "FeiVarianceTree.certificate_abel_weight_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves sum_{k < m} C(w, k) <= (2^w - 1) C(w - 1, m - 1) for 1 <= m <= w."
+    - source: "Variance-Normalized Single-Step Lemma"
+      lean: "FeiVarianceTree.variance_normalized_single_step_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Single-coordinate Fourier entropy drop bounded by (2 + 2 / ln 2) Inf_i(f) + Var(f) h_2(Inf_i(f) / Var(f))."
+    - source: "Theorem 1.1 (Total Tree-Variance FEI Bound)"
+      lean: "FeiVarianceTree.total_tree_variance_fei_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "End-to-end decision-tree FEI bound in terms of total expected node variance V(T, f)."
+    - source: "Theorem 1.2a (Hereditary Max-Influence FEI Bound for Greedy Tree)"
+      lean: "FeiVarianceTree.hereditary_max_inf_fei_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves H(f_hat^2) <= (log_2 M + 2 + 3 / ln 2) I(f) given a valid M-greedy decision tree."
+    - source: "Theorem 1.2b (Complete Hereditary Max-Influence Meta-Theorem)"
+      lean: "FeiVarianceTree.hereditary_max_inf_fei_theorem_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Constructs the valid greedy tree from HereditaryMaxInf M f and proves the FEI bound."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

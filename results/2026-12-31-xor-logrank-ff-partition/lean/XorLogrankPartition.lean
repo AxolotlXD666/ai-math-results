@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Finite-Field Affine Partitions Refuting Single-Step Greedy Potentials for XOR Log-Rank

@@ -1,4 +1,9 @@
-import NegationTightFormulas
+module
+
+public import NegationTightFormulas
+public import Solution
+
+public section
 
 /-!
 # Axiom & Signature Audit for `NegationTightFormulas`
@@ -58,3 +63,13 @@ open NegationTightFormulas
 #print axioms pair_t1_maj3_ge_five
 #print axioms pair_t3_maj3_ge_five
 #print axioms xor3_one_not_circuit_ge_seven
+
+-- Solution headline wrappers
+#print axioms double_shadow_connected_thm
+#print axioms double_shadow_diameter_le_two_n_thm
+#print axioms chainTight_negBudget_formulaSize_eq_thm
+#print axioms symmetric_negBudget_formulaSize_eq_thm
+#print axioms khrapchenko_threshold_mono_thm
+#print axioms parity_negBudget_cubic_lower_thm
+#print axioms one_not_circuit_exact_zero_zero_thm
+#print axioms xor3_one_not_circuit_ge_seven_thm

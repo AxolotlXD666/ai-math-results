@@ -1,4 +1,8 @@
-import NegationTightFormulas.Hypercube
+module
+
+public import NegationTightFormulas.Hypercube
+
+@[expose] public section
 
 /-!
 # Boolean Formulas over `{AND, OR, NOT}` with Negation Budgets

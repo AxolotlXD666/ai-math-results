@@ -1,9 +1,17 @@
 name = "rec-maj3-shrinkage"
 version = "0.1.0"
-defaultTargets = ["RecMaj3Shrinkage", "Audit"]
+defaultTargets = ["RecMaj3Shrinkage", "Audit", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "RecMaj3Shrinkage"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

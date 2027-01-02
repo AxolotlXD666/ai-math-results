@@ -1,5 +1,9 @@
-import NegationTightFormulas.DoubleShadow
-import NegationTightFormulas.Formulas
+module
+
+public import NegationTightFormulas.DoubleShadow
+public import NegationTightFormulas.Formulas
+
+@[expose] public section
 
 /-!
 # Theorem 2: Canonical Monotone Chain & Exact Negation-Optimal Formula Size

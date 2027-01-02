@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Variance-Normalized Decision-Tree Bounds for the Fourier Entropy–Influence Conjecture

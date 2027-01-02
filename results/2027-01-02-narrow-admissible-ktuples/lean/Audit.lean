@@ -1,4 +1,9 @@
-import NarrowAdmissible
+module
+
+public import NarrowAdmissible
+public import Solution
+
+public section
 
 /-!
 # Axiom Audit for `NarrowAdmissible`
@@ -15,3 +20,8 @@ standard Lean 4 axioms (zero `sorryAx`, zero `Lean.ofReduceBool`, zero `Lean.tru
 #print axioms NarrowAdmissible.narrow_admissible_3098
 #print axioms NarrowAdmissible.narrow_admissible_3097
 #print axioms NarrowAdmissible.narrow_admissible_3096
+
+#print axioms NarrowAdmissible.narrow_admissible_1473_thm
+#print axioms NarrowAdmissible.narrow_admissible_3098_thm
+#print axioms NarrowAdmissible.narrow_admissible_3097_thm
+#print axioms NarrowAdmissible.narrow_admissible_3096_thm

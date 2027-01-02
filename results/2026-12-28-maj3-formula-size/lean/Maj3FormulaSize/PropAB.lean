@@ -1,4 +1,8 @@
-import Maj3FormulaSize.Ladder
+module
+
+public import Maj3FormulaSize.Ladder
+
+@[expose] public section
 
 namespace Maj3FormulaSize
 

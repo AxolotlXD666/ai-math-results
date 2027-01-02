@@ -1,4 +1,8 @@
-import Problems.P94
+module
+
+public import Problems.P94
+
+@[expose] public section
 
 namespace P95
 

@@ -1,4 +1,8 @@
-import KrwPolarityDepth.PositiveLeaves
+module
+
+public import KrwPolarityDepth.PositiveLeaves
+
+@[expose] public section
 
 namespace KrwPolarityDepth
 

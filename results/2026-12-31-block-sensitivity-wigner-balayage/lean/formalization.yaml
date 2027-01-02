@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Wigner-semicircle degree-4 Balayage-Chebyshev bound bs(f) <= 0.49 deg(f)^2 and numerical study of the spectral-L1 asymptotic floor"
+  description: >-
+    Machine-checked Lean 4 proofs of the discrete Parseval L1/H-infinity norm
+    equivalence on the unit circle, exact degree-4 quadruplet Balayage factorization
+    and real coefficients, symmetric quadruplet Poisson kernel removal formula,
+    Wigner semicircle quantile CDF properties, and effective spacing bounds
+    underlying the bs(f) <= 0.49 deg(f)^2 construction.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "31A15", "06E30"]
+
+sources:
+  - title: "Wigner-semicircle degree-4 Balayage-Chebyshev bound bs(f) <= 0.49 deg(f)^2 and numerical study of the spectral-L1 asymptotic floor"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-block-sensitivity-wigner-balayage"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-block-sensitivity-wigner-balayage"
+    relationship: "other"
+    note: "Companion manuscript, interval-arithmetic certification scripts, and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "On the degree of Boolean functions as real polynomials"
+    authors:
+      - "Noam Nisan"
+      - "Mario Szegedy"
+    id: "https://doi.org/10.1007/BF01263419"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01263419"
+    relationship: "background"
+    note: "Establishes the classical quadratic bound bs(f) <= 2 deg(f)^2."
+  - title: "Sharp Bounds for Block Sensitivity versus Exact and Approximate Degree of Boolean Functions"
+    authors:
+      - "Tomas Correia"
+    id: "https://doi.org/10.5281/zenodo.25285613"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25285613"
+    relationship: "background"
+    note: "Improves the real-polynomial bound to bs(f) <= (3/5) deg(f)^2 for deg(f) >= 4."
+  - title: "Logarithmic Potentials with External Fields"
+    authors:
+      - "Edward B. Saff"
+      - "Vilmos Totik"
+    id: "https://doi.org/10.1007/978-3-662-03329-6"
+    type: "book"
+    location: "https://doi.org/10.1007/978-3-662-03329-6"
+    relationship: "background"
+    note: "Foundational reference on logarithmic potential theory and balayage measures."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 10 headline theorems in Challenge.lean (Balayage049) are proved end-to-end
+    in Solution.lean and BlockSensitivityWignerBalayage. Finite-degree range sweeps
+    (398 <= d <= 6999) and the infinite tail (d >= 7000) are certified separately in
+    Python interval arithmetic under scripts/.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini Carbon"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof exploration, Lean 4 formalization, and interval-arithmetic verification under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, audited the proof ideas and mathematical
+    statements, and verified the Lean 4 formalization and Python certification outputs.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the 10 Balayage049 theorems verbatim with
+    respect to BlockSensitivityWignerBalayage; finite-degree numerical sweeps and
+    the analytic tail d >= 7000 are verified in Python rather than in Lean 4.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by standalone Python verification scripts (verify.py) and
+    axiom audit (Audit.lean).
+
+alignment:
+  namespace: "Balayage049"
+  statements:
+    - source: "Proposition 1.2a (Unit-Circle Upper Bound by L1 Norm)"
+      lean: "Balayage049.poly_unit_circle_le_l1_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |P(z)| <= sum |a_j| for |z| = 1."
+    - source: "Proposition 1.2b (Discrete Parseval L1/H-infinity Equivalence)"
+      lean: "Balayage049.poly_l1_le_sqrt_deg_mul_sup_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves (sum |a_j|)^2 <= (d + 1) M^2 from sup_{|z|=1} |P(z)| <= M via roots of unity."
+    - source: "Degree-4 Quadruplet Balayage Factorization"
+      lean: "Balayage049.quadruplet_poly_factorization_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Singularity-free factorization of symmetric complex quadruplet polynomial."
+    - source: "Real Coefficients of Degree-4 Balayage Factor"
+      lean: "Balayage049.quadruplet_real_coefficients_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Explicit real-coefficient expansion B_s(w) = 1 - (2 cos(2 psi)/R^2) w^2 + (1/R^4) w^4."
+    - source: "Symmetric Quadruplet Poisson Removal Formula"
+      lean: "Balayage049.quadruplet_poisson_removal_formula_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Closed-form average Poisson kernel and positivity for R > 1."
+    - source: "Wigner Semicircle CDF Boundary Values"
+      lean: "Balayage049.semicircle_cdf_values_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves F(0) = 0, F(pi/2) = 1/2, and F(pi) = 1."
+    - source: "Wigner Semicircle CDF Derivative"
+      lean: "Balayage049.semicircle_cdf_deriv_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves F'(t) = 2 sin^2(t) / pi."
+    - source: "Wigner Semicircle CDF Monotonicity"
+      lean: "Balayage049.semicircle_cdf_monotone_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves Monotone semicircleCDF."
+    - source: "Effective Spacing Beats Chebyshev Wall at c = 0.49"
+      lean: "Balayage049.balayage_049_ceff_beats_chebyshev_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves c_eff > 0.5838 > 0.58206 for p0 in [0.71474, 1]."
+    - source: "Rational-Proxy Arithmetic Check for Spectral-L1 Floor"
+      lean: "Balayage049.balayage_049_above_spectral_l1_floor_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Verifies 0.58195 * 0.91271^2 < 0.4848."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

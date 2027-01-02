@@ -1,4 +1,9 @@
-import XorLogrankPartition
+module
+
+public import XorLogrankPartition
+public import Solution
+
+public section
 
 #print axioms XorLogrankPartition.hyperplane_l1_drop_pointwise
 #print axioms XorLogrankPartition.hyperplane_l1_drop_sum
@@ -13,3 +18,17 @@ import XorLogrankPartition
 #print axioms XorLogrankPartition.fd_hyperplane_l1_drop_le_one
 #print axioms XorLogrankPartition.abs_fdHat_eq_fdSpecAbs
 #print axioms XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one
+
+#print axioms XorLogrankPartition.hyperplane_l1_drop_pointwise_thm
+#print axioms XorLogrankPartition.hyperplane_l1_drop_sum_thm
+#print axioms XorLogrankPartition.v_add_lam_ne_zero_thm
+#print axioms XorLogrankPartition.affine_partition_cover_unique_thm
+#print axioms XorLogrankPartition.affine_partition_disjoint_thm
+#print axioms XorLogrankPartition.perp_solution_pair_thm
+#print axioms XorLogrankPartition.fd_is_boolean_thm
+#print axioms XorLogrankPartition.fd_monochromatic_on_Va_thm
+#print axioms XorLogrankPartition.fd_sparsity_thm
+#print axioms XorLogrankPartition.fd_l1_norm_thm
+#print axioms XorLogrankPartition.fd_hyperplane_l1_drop_le_one_thm
+#print axioms XorLogrankPartition.abs_fdHat_eq_fdSpecAbs_thm
+#print axioms XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one_thm

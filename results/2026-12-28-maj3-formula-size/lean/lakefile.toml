@@ -1,6 +1,14 @@
 name = "maj3-formula-size"
 version = "0.1.0"
-defaultTargets = ["Maj3FormulaSize"]
+defaultTargets = ["Maj3FormulaSize", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "Maj3FormulaSize"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

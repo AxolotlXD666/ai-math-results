@@ -1,4 +1,8 @@
-import KrwPolarityDepth.DepthBarriers
+module
+
+public import KrwPolarityDepth.DepthBarriers
+
+@[expose] public section
 
 namespace KrwPolarityDepth
 

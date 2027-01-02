@@ -1,23 +1,8 @@
+module
 
+public import Problems.P93
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import Problems.P93
+@[expose] public section
 
 namespace P87
 

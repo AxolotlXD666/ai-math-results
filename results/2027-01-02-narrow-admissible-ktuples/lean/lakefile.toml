@@ -1,9 +1,17 @@
 name = "narrow-admissible-ktuples"
 version = "0.1.0"
-defaultTargets = ["NarrowAdmissible"]
+defaultTargets = ["NarrowAdmissible", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "NarrowAdmissibleData"
 
 [[lean_lib]]
 name = "NarrowAdmissible"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

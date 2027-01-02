@@ -1,5 +1,9 @@
-import NegationTightFormulas.ChainTight
-import NegationTightFormulas.Khrapchenko
+module
+
+public import NegationTightFormulas.ChainTight
+public import NegationTightFormulas.Khrapchenko
+
+@[expose] public section
 
 /-!
 # Theorem 3: Exact Negation-Optimal Formula Size for All Symmetric Functions,

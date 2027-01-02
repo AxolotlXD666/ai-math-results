@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Balayage049.poly_unit_circle_le_l1_thm",
+    "Balayage049.poly_l1_le_sqrt_deg_mul_sup_thm",
+    "Balayage049.quadruplet_poly_factorization_thm",
+    "Balayage049.quadruplet_real_coefficients_thm",
+    "Balayage049.quadruplet_poisson_removal_formula_thm",
+    "Balayage049.semicircle_cdf_values_thm",
+    "Balayage049.semicircle_cdf_deriv_thm",
+    "Balayage049.semicircle_cdf_monotone_thm",
+    "Balayage049.balayage_049_ceff_beats_chebyshev_thm",
+    "Balayage049.balayage_049_above_spectral_l1_floor_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

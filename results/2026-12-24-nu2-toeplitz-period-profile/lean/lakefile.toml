@@ -1,9 +1,17 @@
 name = "nu2-toeplitz-period-profile"
 version = "0.1.0"
-defaultTargets = ["Problems.P94"]
+defaultTargets = ["Problems.P94", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "Problems"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"

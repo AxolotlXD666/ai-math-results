@@ -1,3 +1,7 @@
-import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
-import BlockSensitivityDegreeBalayage.BooleanFourierL1
-import BlockSensitivityDegreeBalayage.Balayage050
+module
+
+public import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
+public import BlockSensitivityDegreeBalayage.BooleanFourierL1
+public import BlockSensitivityDegreeBalayage.Balayage050
+
+@[expose] public section

@@ -1,5 +1,9 @@
-import Mathlib
-import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
+module
+
+public import Mathlib
+public import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
+
+@[expose] public section
 
 /-!
 # End-to-End Boolean Function Fourier L1 Bound in Lean 4

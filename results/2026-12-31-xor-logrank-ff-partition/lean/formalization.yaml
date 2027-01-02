@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finite-field affine partitions refuting single-step greedy potentials for the XOR Log-Rank conjecture"
+  description: >-
+    Machine-checked Lean 4 proofs of the exact hyperplane Fourier L1-drop identity,
+    an explicit finite-field affine partition V_a of F x ker(Tr) over characteristic-2
+    fields with exact orthogonal multiplicity 0 or 2, the Boolean counterexample family
+    f_d with sparsity |F|^2 and spectral L1 norm |F|, the Walsh-Fourier spectrum bridge,
+    and the uniform single-step hyperplane L1-drop bound <= 1.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "11T06", "06E30"]
+
+sources:
+  - title: "Finite-field affine partitions refuting single-step greedy potentials for the XOR Log-Rank conjecture"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-xor-logrank-ff-partition"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-xor-logrank-ff-partition"
+    relationship: "other"
+    note: "Companion manuscript, FWHT truth-table verification script, and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Fourier sparsity, spectral norm, and the log-rank conjecture"
+    authors:
+      - "Hing Yin Tsang"
+      - "Chung Hoi Wong"
+      - "Ning Xie"
+      - "Shengyu Zhang"
+    id: "https://doi.org/10.1109/FOCS.2013.76"
+    type: "paper"
+    location: "https://doi.org/10.1109/FOCS.2013.76"
+    relationship: "background"
+    note: "Establishes the O-tilde(sqrt(s)) upper bound for XOR communication complexity and monochromatic affine codimension."
+  - title: "On the structure of Boolean functions with small spectral norm"
+    authors:
+      - "Amir Shpilka"
+      - "Avishay Tal"
+      - "Ben lee Volk"
+    id: "https://doi.org/10.1145/2554797.2554803"
+    type: "paper"
+    location: "https://doi.org/10.1145/2554797.2554803"
+    relationship: "background"
+    note: "Studies Boolean functions with small spectral L1 norm and affine subspace structure."
+  - title: "Refuting Approaches to the Log-Rank Conjecture for XOR Functions"
+    authors:
+      - "Hamed Hatami"
+      - "Kaave Hosseini"
+      - "Shachar Lovett"
+      - "Anthony Ostuni"
+    id: "https://doi.org/10.4230/LIPIcs.ICALP.2024.82"
+    type: "paper"
+    location: "https://doi.org/10.4230/LIPIcs.ICALP.2024.82"
+    relationship: "background"
+    note: "Establishes the prior O(s^(5/6)) folding barrier for single-step hyperplane progress approaches."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 13 headline theorems in Challenge.lean are proved end-to-end in Solution.lean
+    and XorLogrankPartition.lean for arbitrary finite fields F of characteristic 2
+    equipped with a nondegenerate trace homomorphism tr : F ->+ ZMod 2. Explicit small-d
+    FWHT spectra and hybrid F_{d,2} checks are additionally verified by verify.py.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini Carbon"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof exploration and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, audited the proof ideas and mathematical
+    statements, and verified the Lean 4 formalization and Python FWHT verification outputs.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states all 13 algebraic, spectral, and Walsh-Fourier
+    bridge theorems verbatim using the exact definitions from XorLogrankPartition.lean.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by standalone Python FWHT verification (verify.py) and axiom audit
+    (Audit.lean).
+
+alignment:
+  namespace: "XorLogrankPartition"
+  statements:
+    - source: "Pointwise Hyperplane L1-Drop Identity"
+      lean: "XorLogrankPartition.hyperplane_l1_drop_pointwise_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |u + v| + |u - v| = 2 (|u| + |v| - min |u| |v|)."
+    - source: "Finite-Sum Hyperplane L1-Drop Identity"
+      lean: "XorLogrankPartition.hyperplane_l1_drop_sum_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-sum identity for the average hyperplane restriction spectral L1 norm."
+    - source: "Non-vanishing of v + lam on ker(tr)"
+      lean: "XorLogrankPartition.v_add_lam_ne_zero_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves v + lam != 0 whenever tr(lam) = 1 and tr(v) = 0."
+    - source: "Exact Cover and Uniqueness of Affine Partition V_a"
+      lean: "XorLogrankPartition.affine_partition_cover_unique_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Every (u, v) in F x ker(tr) lies in a unique affine subspace V_a."
+    - source: "Pairwise Disjointness of V_a"
+      lean: "XorLogrankPartition.affine_partition_disjoint_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Distinct parameters a != b give disjoint affine subspaces V_a and V_b."
+    - source: "Exact Multiplicity-2 Theorem for Orthogonal Frequencies"
+      lean: "XorLogrankPartition.perp_solution_pair_thm"
+      module: "Solution"
+      status: "proved"
+      note: "For xi != 0, solutions a to (xi, eta) in V_a^perp form an empty set or a pair {a1, a1 + xi^-1}."
+    - source: "Boolean-Valuedness of f_d"
+      lean: "XorLogrankPartition.fd_is_boolean_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves fd takes values in {-1, +1}."
+    - source: "Monochromaticity of f_d on V_a"
+      lean: "XorLogrankPartition.fd_monochromatic_on_Va_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Restricting (u, v) to V_a and y(a) = b makes f_d constant (-1)^b."
+    - source: "Exact Fourier Sparsity of f_d"
+      lean: "XorLogrankPartition.fd_sparsity_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |supp(fdSpecAbs)| = |F|^2."
+    - source: "Exact Spectral L1 Norm of f_d"
+      lean: "XorLogrankPartition.fd_l1_norm_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves sum |fdSpecAbs| = |F| = sqrt(s)."
+    - source: "Single-Step Hyperplane L1-Drop Upper Bound (Symbolic Spectrum)"
+      lean: "XorLogrankPartition.fd_hyperplane_l1_drop_le_one_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves Delta_{f_d}(alpha) <= 1 for every nonzero frequency alpha."
+    - source: "Walsh-Fourier Spectrum Bridge"
+      lean: "XorLogrankPartition.abs_fdHat_eq_fdSpecAbs_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |fdHat(omega)| = fdSpecAbs(omega) for every frequency omega."
+    - source: "True Walsh-Domain Single-Step Hyperplane L1-Drop Upper Bound"
+      lean: "XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the single-step hyperplane L1-drop bound <= 1 directly on the true Walsh-Fourier coefficients fdHat."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

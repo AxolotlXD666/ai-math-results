@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "P93.maw_three_families_thm",
+    "P93.closed_form_general_thm",
+    "P93.mawset_lift_iff_thm",
+    "P93.mawset_ncard_lift_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -1,4 +1,8 @@
-import NarrowAdmissibleData
+module
+
+public import NarrowAdmissibleData
+
+@[expose] public section
 
 /-!
 # End-to-End Formal Verification of Four New Narrow Admissible $k$-Tuple Records

@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Maj3FormulaSize.m5_formula_size_thm",
+    "Maj3FormulaSize.maj3_comp_xor2_formula_size_thm",
+    "Maj3FormulaSize.Gm_exact_size_thm",
+    "Maj3FormulaSize.H6m_exact_size_thm",
+    "Maj3FormulaSize.maj3_comp_ip4_formula_size_thm",
+    "Maj3FormulaSize.maj3_comp_ip4_formula_depth_thm",
+    "Maj3FormulaSize.k7_formula_size_thm",
+    "Maj3FormulaSize.f8_formula_size_thm",
+    "Maj3FormulaSize.f8_min_rigidity_thm",
+    "Maj3FormulaSize.maj3_comp_maj3_formula_size_thm",
+    "Maj3FormulaSize.H9m_exact_size_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

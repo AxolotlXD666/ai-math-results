@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Factor Period Profiles of nu_2-Toeplitz Words"
+  description: >-
+    Machine-checked Lean 4 proofs characterizing the factor period profile L_f(p)
+    of nu_2-Toeplitz words c_f(j) = f(nu_2(j)): exact closed forms for full difference
+    sets (L_f(p) = p + 2^t - 1, covering the ruler/Zimin word), odd difference sets
+    (L_f(p) = p + 3 * 2^t - 1, covering the period-doubling word), global 2^t-periodicity
+    in the degenerate case B_t = empty, and the explicit counterexample f_3(s) = s mod 3
+    showing L_{f_3}(2) = 7 and L_{f_3}(6) = 9 despite nu_2(2) = nu_2(6) = 1.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["math.CO", "cs.FL"]
+  msc2020: ["68R15", "05A05", "11B85"]
+
+sources:
+  - title: "nu_2-Toeplitz words: factor period profile"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-24-nu2-toeplitz-period-profile"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-24-nu2-toeplitz-period-profile"
+    relationship: "other"
+    note: "Companion English paper (paper.tex / paper.pdf), Chinese proof manuscript (PROOF.md), standalone Python verifier (verify.py), and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "0-1-sequences of Toeplitz type"
+    authors:
+      - "Konrad Jacobs"
+      - "Michael Keane"
+    id: "https://doi.org/10.1007/BF00537017"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF00537017"
+    relationship: "background"
+    note: "Foundational paper introducing Toeplitz sequences."
+  - title: "Toeplitz words, generalized periodicity and periodically iterated morphisms"
+    authors:
+      - "Julien Cassaigne"
+      - "Juhani Karhumaki"
+    id: "https://doi.org/10.1006/eujc.1996.0110"
+    type: "paper"
+    location: "https://doi.org/10.1006/eujc.1996.0110"
+    relationship: "background"
+    note: "Combinatorial study of Toeplitz words and periodicity properties."
+  - title: "The periodic complexity function of the Thue-Morse word, the Rudin-Shapiro word, and the period-doubling word"
+    authors:
+      - "Narad Rampersad"
+    id: "https://ajc.maths.uq.edu.au/pdf/85/ajc_v85_p150.pdf"
+    type: "paper"
+    location: "https://ajc.maths.uq.edu.au/pdf/85/ajc_v85_p150.pdf"
+    relationship: "background"
+    note: "Related study of periodic complexity for automatic words including the period-doubling word."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All six headline theorems in Challenge.lean are proved end-to-end in Solution.lean
+    and Problems/P94.lean in pure Lean 4 core (no Mathlib imports required in the
+    specification or proofs), with zero sorry and zero native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["DeepSeek V4.1 Flash 1214", "Gemini Neon"]
+      framework: "reaslab-auto-research"
+      tool_setup: "AI-assisted proof construction, independent Python verification, and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, read and understood the proof, verified
+    alignment between the mathematical statements and the Lean 4 formalization,
+    and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. The alphabet is modeled by Nat (matching c f j = f (nu2 j) for
+    f : Nat -> Nat); all six headline statements match Theorems 1-4 in README.md
+    and paper.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent zero-dependency Python verifier (verify.py)
+    validating the 2-adic trichotomy, scaled mismatch criterion, modulo-16 witness
+    table, closed-form profiles, and f_3 counterexample, and verified axiom-clean
+    via Audit.lean.
+
+alignment:
+  namespace: "P94"
+  statements:
+    - source: "Theorem 1 (Full Difference Set Profile)"
+      lean: "P94.theorem1_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L_f(p) = p + 2^(nu2 p) - 1 whenever B_t = Z_{>= 1}."
+    - source: "Theorem 2 (Odd Difference Set Profile)"
+      lean: "P94.theorem2_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L_f(p) = p + 3 * 2^(nu2 p) - 1 whenever B_t = 2 Z_{>= 0} + 1."
+    - source: "Theorem 3 (Degenerate Global Periodicity)"
+      lean: "P94.theorem3_period_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves c_f(j + 2^(nu2 p)) = c_f(j) for all j >= 1 when B_t = empty."
+    - source: "Theorem 4a (Counterexample f_3 at p = 2)"
+      lean: "P94.CE_L2_eq_7_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L_{f_3}(2) = 7."
+    - source: "Theorem 4b (Counterexample f_3 at p = 6)"
+      lean: "P94.CE_L6_eq_9_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L_{f_3}(6) = 9."
+    - source: "Theorem 4c (Non-Existence of Uniform g(nu_2(p)))"
+      lean: "P94.CE_no_uniform_g_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves no function g satisfies g(1) = 5 and g(1) = 3."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

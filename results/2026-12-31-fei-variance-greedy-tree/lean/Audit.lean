@@ -1,4 +1,9 @@
-import FeiVarianceTree
+module
+
+public import FeiVarianceTree
+public import Solution
+
+public section
 
 #print axioms FeiVarianceTree.js_influence_phi_nonneg
 #print axioms FeiVarianceTree.binary_entropy_nat_le
@@ -8,3 +13,12 @@ import FeiVarianceTree
 #print axioms FeiVarianceTree.total_tree_variance_fei_bound
 #print axioms FeiVarianceTree.hereditary_max_inf_fei_bound
 #print axioms FeiVarianceTree.hereditary_max_inf_fei_theorem
+
+#print axioms FeiVarianceTree.js_influence_phi_nonneg_thm
+#print axioms FeiVarianceTree.binary_entropy_nat_le_thm
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_step_thm
+#print axioms FeiVarianceTree.certificate_abel_weight_bound_thm
+#print axioms FeiVarianceTree.variance_normalized_single_step_thm
+#print axioms FeiVarianceTree.total_tree_variance_fei_bound_thm
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_bound_thm
+#print axioms FeiVarianceTree.hereditary_max_inf_fei_theorem_thm

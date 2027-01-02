@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # Hypercube Foundations (`Q_n = {0,1}^n`)
 

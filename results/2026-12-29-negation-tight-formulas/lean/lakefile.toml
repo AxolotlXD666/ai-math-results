@@ -1,9 +1,17 @@
 name = "negation-tight-formulas"
 version = "0.1.0"
-defaultTargets = ["NegationTightFormulas", "Audit"]
+defaultTargets = ["NegationTightFormulas", "Audit", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "NegationTightFormulas"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

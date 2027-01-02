@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # General Fan-Out DAG Boolean Circuits, Bases, and the Euler Wire-Split Identity
 
@@ -11,7 +15,7 @@ namespace DagReuseSpectrum
 
 /-! ### Elementary `Nat` minimization (zero external dependencies) -/
 
-private theorem exists_min_nat (P : Nat → Prop) (h : ∃ n, P n) :
+theorem exists_min_nat (P : Nat → Prop) (h : ∃ n, P n) :
     ∃ m, P m ∧ ∀ k, P k → m ≤ k := by
   classical
   obtain ⟨n, hn⟩ := h

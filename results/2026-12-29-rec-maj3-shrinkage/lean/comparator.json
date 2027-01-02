@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RecMaj3Shrinkage.formulaSize_comp_maj3_ge_thm",
+    "RecMaj3Shrinkage.monoFormulaSize_comp_maj3_ge_thm",
+    "RecMaj3Shrinkage.sharpness_Tk_exact_thm",
+    "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_thm",
+    "RecMaj3Shrinkage.brecMaj3_monoFormulaSize_ge_thm",
+    "RecMaj3Shrinkage.brecMaj3_3_depth_ge_7_thm",
+    "RecMaj3Shrinkage.brecMaj3_super_spectral_thm",
+    "RecMaj3Shrinkage.brecMaj3_depth_super_linear_thm",
+    "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_from2_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

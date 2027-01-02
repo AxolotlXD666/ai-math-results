@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Polarity Splitting, Exact Formula Complexity of Reverse Parity-Majority Compositions, and Minimal-Arity Negation-Depth Separation"
+  description: >-
+    Standalone zero-dependency Lean 4 formalization of positive-leaf complexity L^+(f),
+    the one-sided positive-leaf ancestor-chain lemma, polarity-split XOR composition
+    lower bounds L(f ⊕ g) >= 2 L^+(f) + 2 L^+(g), exact sizes and KRW binary-gate depths
+    of bi-parametric reverse parity-majority (20mr) and parity-threshold-3/4 (32mr, depth 5+k+l)
+    families, and the minimal-arity (n = 6) negation-depth separation d(J_6) = 4 < 5 = d_m(J_6)
+    with L(J_6) = L_m(J_6) = 11.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94C10", "06E30"]
+
+sources:
+  - title: "Polarity Splitting, Exact Formula Complexity of Reverse Parity-Majority Compositions, and Minimal-Arity Negation-Depth Separation"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-krw-polarity-depth"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-krw-polarity-depth"
+    relationship: "other"
+    note: "Companion manuscript, standalone verification script (verify.py), and original Lean 4 proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Super-logarithmic depth lower bounds via the direct sum in communication complexity"
+    authors:
+      - "Mauricio Karchmer"
+      - "Ran Raz"
+      - "Avi Wigderson"
+    id: "https://doi.org/10.1007/BF01206317"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01206317"
+    relationship: "background"
+    note: "Formulates the KRW composition conjecture for formula depth."
+  - title: "A counterexample to a strong form of the KRW conjecture"
+    authors:
+      - "Ari Karchmer"
+      - "Mauricio Karchmer"
+    id: "https://arxiv.org/abs/2612.41222"
+    type: "paper"
+    location: "https://arxiv.org/abs/2612.41222"
+    relationship: "background"
+    note: "Recent work on strong forms of the KRW conjecture."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All eight headline theorems in Challenge.lean are proved end-to-end in
+    Solution.lean and KrwPolarityDepth with zero external dependencies (no Mathlib)
+    and zero native_decide: the one-sided positive-leaf ancestor-chain lemma,
+    L^+(MAJ_3) = 5, L^+(T_3^4) = 8, L(f ⊕ g) >= 2 L^+(f) + 2 L^+(g), exact sizes
+    and depths of the reverse parity-majority and parity-threshold-3/4 families,
+    and the complete size/depth profile of J_6.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted combinatorial proof construction and standalone Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure and cited
+    literature, verified Lean 4 outputs, and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean models standard and monotone De Morgan formulas,
+    positive-leaf complexity L^+(f), and the reverse composition families directly,
+    matching Sections 2-5 of the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by verify.py and Lean 4 axiom audit (Audit.lean).
+
+alignment:
+  namespace: "KrwPolarityDepth"
+  statements:
+    - source: "Theorem 3.2 (One-Sided Positive-Leaf Ancestor-Chain Lemma)"
+      lean: "KrwPolarityDepth.positive_leaf_ancestor_chain_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Decomposes any formula with a single positive occurrence of w into alpha and beta bounding L^+(alpha) + L^+(beta) + 1 <= posCount."
+    - source: "Theorem 3.3 (Exact L^+(MAJ_3))"
+      lean: "KrwPolarityDepth.L_plus_maj3_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L^+(MAJ_3) = 5."
+    - source: "Theorem 3.3 (Exact L^+(T_3^4))"
+      lean: "KrwPolarityDepth.L_plus_t34_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L^+(T_3^4) = 8."
+    - source: "Theorem 3.4 (Polarity-Split XOR Composition Lower Bound)"
+      lean: "KrwPolarityDepth.formulaSize_xor_ge_two_L_plus_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(f ⊕ g) >= 2 L^+(f) + 2 L^+(g) for non-constant f and g."
+    - source: "Theorem 4.2 (Reverse Parity-Majority Family Size)"
+      lean: "KrwPolarityDepth.revFamily_maj3_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L((XOR_2 ∘ (h_m ∘ MAJ_3)) ∘ h'_r) = 20 m r."
+    - source: "Theorem 4.3 (Reverse Parity-Threshold-3/4 Family Size)"
+      lean: "KrwPolarityDepth.revFamily_thr3_4_formula_size_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L((XOR_2 ∘ (h_m ∘ T_3^4)) ∘ h'_r) = 32 m r."
+    - source: "Theorem 4.4 (Reverse Parity-Threshold-3/4 KRW Depth)"
+      lean: "KrwPolarityDepth.revFamily_thr3_4_formula_depth_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves exact binary-gate depth d = 5 + k + l for balanced read-once trees."
+    - source: "Theorem 5.3 (Minimal-Arity Negation-Depth Separation on J_6)"
+      lean: "KrwPolarityDepth.j6_complete_profile_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L(J_6) = L_m(J_6) = 11 and d(J_6) = 4 < 5 = d_m(J_6)."
+
+acknowledgements: "Built with standalone Lean 4."

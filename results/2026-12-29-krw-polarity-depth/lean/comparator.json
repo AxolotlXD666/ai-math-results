@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "KrwPolarityDepth.positive_leaf_ancestor_chain_thm",
+    "KrwPolarityDepth.L_plus_maj3_thm",
+    "KrwPolarityDepth.L_plus_t34_thm",
+    "KrwPolarityDepth.formulaSize_xor_ge_two_L_plus_thm",
+    "KrwPolarityDepth.revFamily_maj3_formula_size_thm",
+    "KrwPolarityDepth.revFamily_thr3_4_formula_size_thm",
+    "KrwPolarityDepth.revFamily_thr3_4_formula_depth_thm",
+    "KrwPolarityDepth.j6_complete_profile_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

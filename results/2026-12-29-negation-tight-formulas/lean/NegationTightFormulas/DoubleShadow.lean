@@ -1,4 +1,8 @@
-import NegationTightFormulas.Hypercube
+module
+
+public import NegationTightFormulas.Hypercube
+
+@[expose] public section
 
 /-!
 # Theorem 1: Double-Shadow Hypercube Connectivity

@@ -1,4 +1,9 @@
-import BlockSensitivityWignerBalayage
+module
+
+public import BlockSensitivityWignerBalayage
+public import Solution
+
+public section
 
 #print axioms Balayage049.poly_unit_circle_le_l1
 #print axioms Balayage049.poly_l1_le_sqrt_deg_mul_sup
@@ -12,3 +17,14 @@ import BlockSensitivityWignerBalayage
 #print axioms Balayage049.balayage_049_above_spectral_l1_floor
 #print axioms Balayage050.mixed_lagrange_refutation
 #print axioms BlockSensitivityDeg.poly_disk_bound
+
+#print axioms Balayage049.poly_unit_circle_le_l1_thm
+#print axioms Balayage049.poly_l1_le_sqrt_deg_mul_sup_thm
+#print axioms Balayage049.quadruplet_poly_factorization_thm
+#print axioms Balayage049.quadruplet_real_coefficients_thm
+#print axioms Balayage049.quadruplet_poisson_removal_formula_thm
+#print axioms Balayage049.semicircle_cdf_values_thm
+#print axioms Balayage049.semicircle_cdf_deriv_thm
+#print axioms Balayage049.semicircle_cdf_monotone_thm
+#print axioms Balayage049.balayage_049_ceff_beats_chebyshev_thm
+#print axioms Balayage049.balayage_049_above_spectral_l1_floor_thm

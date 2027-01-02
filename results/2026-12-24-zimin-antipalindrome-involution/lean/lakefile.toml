@@ -1,9 +1,17 @@
 name = "zimin-antipalindrome-involution"
 version = "0.1.0"
-defaultTargets = ["Problems.P95"]
+defaultTargets = ["Problems.P95", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "Problems"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"

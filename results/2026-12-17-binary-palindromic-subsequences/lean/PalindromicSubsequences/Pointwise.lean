@@ -1,4 +1,8 @@
-import PalindromicSubsequences.Main
+module
+
+public import PalindromicSubsequences.Main
+
+@[expose] public section
 
 namespace PalindromicSubsequences
 

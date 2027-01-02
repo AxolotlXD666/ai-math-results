@@ -1,5 +1,9 @@
-import Mathlib
-import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
+module
+
+public import Mathlib
+public import BlockSensitivityDegreeBalayage.BlockSensitivityDeg
+
+@[expose] public section
 
 /-!
 # Formal Verification of the `0.50` Half-Quadratic Theorem (`bs(f) <= (1/2) * deg(f)^2`)

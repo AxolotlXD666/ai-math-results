@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Four New Narrow Admissible k-Tuple Upper Bounds Improving the MIT Polymath8 Database"
+  description: >-
+    Pure, Mathlib-free Lean 4 machine-checked proofs of four explicit narrow
+    admissible k-tuple upper bounds improving records in the MIT Polymath8
+    Narrow Admissible Tuples database: H(1473) <= 12060, H(3098) <= 27578,
+    H(3097) <= 27570, and H(3096) <= 27562, verified end-to-end via balanced
+    64-bit BitTree arithmetic-progression-skip certificates and a pure-Lean
+    pigeonhole proof for all primes p > k.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11N05", "11N36", "11Y35"]
+
+sources:
+  - title: "Four New Narrow Admissible k-Tuple Upper Bounds Improving the MIT Polymath8 Database"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2027-01-02-narrow-admissible-ktuples"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2027-01-02-narrow-admissible-ktuples"
+    relationship: "other"
+    note: "Companion manuscript, selective-Schinzel simulated annealing search code, explicit tuple data, and original Lean 4 certificate verification."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Narrow Admissible Tuples Database"
+    authors:
+      - "Andrew V. Sutherland"
+    id: "https://math.mit.edu/~primegaps/"
+    type: "other"
+    location: "https://math.mit.edu/~primegaps/"
+    relationship: "background"
+    note: "MIT Polymath8 Narrow Admissible Tuples database containing the prior Engelsma (2013-06-27) records for k = 1473, 3096, 3097, 3098."
+  - title: "Variants of the Selberg sieve, and bounded intervals containing many primes"
+    authors:
+      - "D. H. J. Polymath"
+    id: "https://doi.org/10.1186/s40687-014-0012-7"
+    type: "paper"
+    location: "https://doi.org/10.1186/s40687-014-0012-7"
+    relationship: "background"
+    note: "Polymath8b paper connecting narrow admissible k-tuples to bounded prime gaps."
+  - title: "Small gaps between primes"
+    authors:
+      - "James Maynard"
+    id: "https://doi.org/10.4007/annals.2015.181.1.7"
+    type: "paper"
+    location: "https://doi.org/10.4007/annals.2015.181.1.7"
+    relationship: "background"
+    note: "Multi-dimensional Selberg sieve for bounded gaps between primes."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All four narrow admissible k-tuple upper-bound theorems (k = 1473, 3098, 3097,
+    3096) in Challenge.lean are proved end-to-end in Solution.lean and
+    NarrowAdmissible.lean with zero Mathlib dependencies, zero sorry, and zero
+    native_decide. Historical attribution and database priority are documented
+    externally rather than formalized in Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted C++ selective-Schinzel simulated annealing search and pure Lean 4 BitTree certificate formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the search and formalization, reviewed the baseline
+    database records, and verified the Lean 4 kernel build and standalone Python checks.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the four existential upper bounds on
+    strictly increasing admissible lists of natural numbers starting at 0 and
+    ending at the claimed diameter, matching the mathematical definition of H(k).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by standalone Python verification (verify.py) and kernel-only
+    axiom audit (Audit.lean).
+
+alignment:
+  namespace: "NarrowAdmissible"
+  statements:
+    - source: "Record Upper Bound H(1473) <= 12060"
+      lean: "NarrowAdmissible.narrow_admissible_1473_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a strictly increasing admissible 1473-tuple from 0 to 12060."
+    - source: "Record Upper Bound H(3098) <= 27578"
+      lean: "NarrowAdmissible.narrow_admissible_3098_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a strictly increasing admissible 3098-tuple from 0 to 27578."
+    - source: "Record Upper Bound H(3097) <= 27570"
+      lean: "NarrowAdmissible.narrow_admissible_3097_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a strictly increasing admissible 3097-tuple from 0 to 27570."
+    - source: "Record Upper Bound H(3096) <= 27562"
+      lean: "NarrowAdmissible.narrow_admissible_3096_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a strictly increasing admissible 3096-tuple from 0 to 27562."
+
+acknowledgements: "Built with pure Lean 4 (no external dependencies)."

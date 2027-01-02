@@ -1,3 +1,7 @@
-import BlockSensitivityWignerBalayage.BlockSensitivityDeg
-import BlockSensitivityWignerBalayage.Balayage050
-import BlockSensitivityWignerBalayage.Balayage049
+module
+
+public import BlockSensitivityWignerBalayage.BlockSensitivityDeg
+public import BlockSensitivityWignerBalayage.Balayage050
+public import BlockSensitivityWignerBalayage.Balayage049
+
+@[expose] public section

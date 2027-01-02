@@ -1,9 +1,17 @@
 name = "xor-logrank-ff-partition"
 version = "0.1.0"
-defaultTargets = ["XorLogrankPartition"]
+defaultTargets = ["XorLogrankPartition", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "XorLogrankPartition"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"

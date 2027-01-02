@@ -58,10 +58,6 @@ The collection originates from two complementary AI-assisted mathematical workfl
 
 ## Versions, verification, and license
 
-Revisions, errata, and additional formalizations are preserved in the git history of this repository. To reproduce any result locally, run `cd lean && lake build && lake env lean Audit.lean` and `python3 ../verify.py` inside its directory under `results/`.
+Revisions, errata, and additional formalizations are preserved in the git history of this repository. Every Lean 4 formalization under `results/*/lean/` follows the Palomar Registry standard (`module` headers, self-contained `Challenge.lean` / `Solution.lean` pairs, `comparator.json`, and `formalization.yaml` v0.4). To reproduce any result locally, run `cd lean && lake build && lake env lean Audit.lean` and `python3 ../verify.py` inside its directory under `results/`.
 
-This repository is governed by a custom **Source-Available License** ([`LICENSE`](LICENSE)):
-
-- **Attribution & Link (`BY`)**: Any public publication or open-source repository using this work must credit `Fangyu Kong (AxolotlXD666)` and link back to this repository.
-- **No Unauthorized Commercial or Closed-Source Use (`NC` + `SA`)**: Commercial use and closed-source derivatives of any part of this repository (papers, proofs, Lean 4 code, or scripts) require prior written authorization from the author; public derivatives must be shared under the same terms (see [`LICENSES/CC-BY-NC-SA-4.0.txt`](LICENSES/CC-BY-NC-SA-4.0.txt)).
-- **No Capture & Named Exclusions**: Entities excluded under [`LICENSES/MITNC-1.1.txt`](LICENSES/MITNC-1.1.txt) Section 2 or listed in [`EXCLUDED_ENTITIES.md`](EXCLUDED_ENTITIES.md) (including their models, agents, and crawlers) are strictly prohibited from accessing, scraping, training on, or using any part of this repository.
+This repository is released under the **MIT License** ([`LICENSE`](LICENSE)).

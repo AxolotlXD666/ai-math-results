@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DagReuseSpectrum.Circuit.exists_deadFree_thm",
+    "DagReuseSpectrum.Circuit.euler_wire_split_thm",
+    "DagReuseSpectrum.universal_reuse_lifting_circuit_thm",
+    "DagReuseSpectrum.universal_reuse_lifting_thm",
+    "DagReuseSpectrum.Circuit.restrict_drop_1_thm",
+    "DagReuseSpectrum.Circuit.restrict_drop_2_thm",
+    "DagReuseSpectrum.Circuit.restrict_drop_3_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FeiVarianceTree.js_influence_phi_nonneg_thm",
+    "FeiVarianceTree.binary_entropy_nat_le_thm",
+    "FeiVarianceTree.hereditary_max_inf_fei_step_thm",
+    "FeiVarianceTree.certificate_abel_weight_bound_thm",
+    "FeiVarianceTree.variance_normalized_single_step_thm",
+    "FeiVarianceTree.total_tree_variance_fei_bound_thm",
+    "FeiVarianceTree.hereditary_max_inf_fei_bound_thm",
+    "FeiVarianceTree.hereditary_max_inf_fei_theorem_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

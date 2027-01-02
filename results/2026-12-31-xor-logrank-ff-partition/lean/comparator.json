@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "XorLogrankPartition.hyperplane_l1_drop_pointwise_thm",
+    "XorLogrankPartition.hyperplane_l1_drop_sum_thm",
+    "XorLogrankPartition.v_add_lam_ne_zero_thm",
+    "XorLogrankPartition.affine_partition_cover_unique_thm",
+    "XorLogrankPartition.affine_partition_disjoint_thm",
+    "XorLogrankPartition.perp_solution_pair_thm",
+    "XorLogrankPartition.fd_is_boolean_thm",
+    "XorLogrankPartition.fd_monochromatic_on_Va_thm",
+    "XorLogrankPartition.fd_sparsity_thm",
+    "XorLogrankPartition.fd_l1_norm_thm",
+    "XorLogrankPartition.fd_hyperplane_l1_drop_le_one_thm",
+    "XorLogrankPartition.abs_fdHat_eq_fdSpecAbs_thm",
+    "XorLogrankPartition.fd_walsh_hyperplane_l1_drop_le_one_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

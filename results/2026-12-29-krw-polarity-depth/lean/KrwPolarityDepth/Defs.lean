@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 namespace KrwPolarityDepth
 
 /-!
@@ -715,7 +719,7 @@ end Formula
 
 /-! ## Well-ordering helper on `Nat` and complexity measures `L`, `d`, `L_m`, `d_m`, `L^+`, `L^{+*}` -/
 
-private theorem exists_min_nat (P : Nat → Prop) :
+theorem exists_min_nat (P : Nat → Prop) :
     ∀ k, P k → ∃ m, P m ∧ ∀ j, P j → m ≤ j := by
   intro k
   induction k using Nat.strongRecOn with

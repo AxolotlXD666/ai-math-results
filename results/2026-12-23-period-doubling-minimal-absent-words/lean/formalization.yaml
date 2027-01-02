@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Minimal Absent Words of the Period-Doubling Word"
+  description: >-
+    Machine-checked Lean 4 proofs completely determining the minimal absent words
+    (MAWs) of the classical period-doubling word w(n) = nu_2(n + 1) mod 2
+    (OEIS A096268): nonempty MAW lengths are precisely {2} union {3 * 2^e + 1 : e >= 0},
+    exact cardinalities |M_2| = 1 and |M_{3 * 2^e + 1}| = 2, and the explicit
+    complement-and-zero-interleave lifting recurrence.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["math.CO", "cs.FL"]
+  msc2020: ["68R15", "05A05", "11B85"]
+
+sources:
+  - title: "Period-doubling word: minimal absent words"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-23-period-doubling-minimal-absent-words"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-23-period-doubling-minimal-absent-words"
+    relationship: "other"
+    note: "Companion English paper (paper.tex / paper.pdf), Chinese proof manuscript (PROOF.md), standalone Python verifier (verify.py), and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Automatic Sequences: Theory, Applications, Generalizations"
+    authors:
+      - "Jean-Paul Allouche"
+      - "Jeffrey Shallit"
+    id: "https://doi.org/10.1017/CBO9780511546563"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511546563"
+    relationship: "background"
+    note: "Standard reference on automatic sequences and the period-doubling word."
+  - title: "Words and forbidden factors"
+    authors:
+      - "Filippo Mignosi"
+      - "Antonio Restivo"
+      - "Marinella Sciortino"
+    id: "https://doi.org/10.1016/S0304-3975(00)00436-9"
+    type: "paper"
+    location: "https://doi.org/10.1016/S0304-3975(00)00436-9"
+    relationship: "background"
+    note: "Foundational theory of minimal forbidden (absent) words."
+  - title: "On the number of unbordered factors"
+    authors:
+      - "Daniel Goc"
+      - "Hamoon Mousavi"
+      - "Jeffrey Shallit"
+    id: "https://arxiv.org/abs/1211.1301"
+    type: "paper"
+    location: "https://arxiv.org/abs/1211.1301"
+    relationship: "background"
+    note: "Automata-based study of factor properties of automatic sequences including period-doubling."
+  - title: "Entry A096268: Period-doubling sequence"
+    authors:
+      - "OEIS Foundation Inc."
+    id: "https://oeis.org/A096268"
+    type: "other"
+    location: "https://oeis.org/A096268"
+    relationship: "background"
+    note: "OEIS entry for the classical period-doubling sequence."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All four headline theorems in Challenge.lean are proved end-to-end in Solution.lean,
+    Problems/P87.lean, and Problems/P93.lean with zero sorry and zero native_decide:
+    exact length set {2} union {3 * 2^e + 1}, cardinality 1 at L = 2, cardinality 2 at
+    L = 3 * 2^e + 1, and the explicit lifting recurrence.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["DeepSeek V4.1 Flash 1214", "Gemini Neon"]
+      framework: "reaslab-auto-research"
+      tool_setup: "AI-assisted proof construction, independent Python verification, and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure, verified
+    alignment between the mathematical statements and the Lean 4 formalization,
+    and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Problems/P87.lean specializes the k >= 2 framework of Problems/P93.lean
+    to k = 2; all four headline statements match Theorem 1.1 in README.md and paper.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent zero-dependency Python verifier (verify.py)
+    exhaustively up to length 16 and checking length set, counts, and recurrence up
+    to length 100, and verified axiom-clean via Audit.lean.
+
+alignment:
+  namespace: "P87"
+  statements:
+    - source: "Theorem 1.1 (1) (Nonempty MAW Length Set)"
+      lean: "P87.maw_length_set_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves M_L is nonempty iff L = 2 or L = 3 * 2^e + 1 for some e >= 0."
+    - source: "Theorem 1.1 (2a) (Exact Count at Length 2)"
+      lean: "P87.maw_card_two_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |M_2| = 1."
+    - source: "Theorem 1.1 (2b) (Exact Count at Lengths 3 * 2^e + 1)"
+      lean: "P87.maw_card_Lk_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |M_{3 * 2^e + 1}| = 2 for all e >= 0."
+    - source: "Theorem 1.1 (3) (Explicit Lifting Recurrence)"
+      lean: "P87.maw_recursion_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the sigmaWord lifting bijection for k = 2 and all m >= 2."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

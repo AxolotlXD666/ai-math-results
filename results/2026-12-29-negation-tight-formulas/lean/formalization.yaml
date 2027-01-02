@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Monotone Decomposition, Double-Shadow Connectivity, and Cubic Parity Blow-Up at the Negation Threshold"
+  description: >-
+    Standalone zero-dependency Lean 4 formalization of double-shadow hypercube
+    connectivity (diameter <= 2n), exact negation-optimal formula size for all
+    chain-tight Boolean functions via canonical monotone chain decomposition,
+    exact negation-optimal formula size for all symmetric functions, a pure-Nat
+    Khrapchenko lower bound on monotone thresholds yielding the unconditional
+    cubic parity blow-up 6 * L^(floor(n/2))(XOR_n) >= n(n+1)(n+2), and exact
+    1-negation DAG circuit complexity with C^(1)(XOR_3) >= 7.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94C10", "06E30", "05C40"]
+
+sources:
+  - title: "Exact Monotone Decomposition, Double-Shadow Connectivity, and Cubic Parity Blow-Up at the Negation Threshold"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-negation-tight-formulas"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-negation-tight-formulas"
+    relationship: "other"
+    note: "Companion manuscript, standalone verification script (verify.py), and original Lean 4 proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Limiting negations in formulas"
+    authors:
+      - "Hiroki Morizumi"
+    id: "https://doi.org/10.1007/978-3-642-03409-1_25"
+    type: "paper"
+    location: "https://doi.org/10.1007/978-3-642-03409-1_25"
+    relationship: "background"
+    note: "Establishes formula inversion complexity I_F(f) = d(f) for negation-limited formulas."
+  - title: "Negation-limited formulas"
+    authors:
+      - "Siyao Guo"
+      - "Ilan Komargodski"
+    id: "https://doi.org/10.1016/j.tcs.2016.11.015"
+    type: "paper"
+    location: "https://doi.org/10.1016/j.tcs.2016.11.015"
+    relationship: "background"
+    note: "Studies size bounds for negation-limited Boolean formulas."
+  - title: "On the inversion complexity of a system of functions"
+    authors:
+      - "A. A. Markov"
+    id: "https://doi.org/10.1145/320941.320945"
+    type: "paper"
+    location: "https://doi.org/10.1145/320941.320945"
+    relationship: "background"
+    note: "Foundational characterization of inversion complexity of Boolean functions."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All eight headline theorems in Challenge.lean (spanning Theorems 1-4 of the
+    companion manuscript) are proved end-to-end in Solution.lean and
+    NegationTightFormulas with zero external dependencies (no Mathlib):
+    double-shadow connectivity and diameter <= 2n, exact negation-optimal formula
+    size for chain-tight and symmetric functions, pure-Nat Khrapchenko threshold
+    lower bound, unconditional cubic parity blow-up, and exact 1-negation DAG
+    circuit complexity including C^(1)(XOR_3) >= 7.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof construction and standalone Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure and cited
+    literature, verified Lean 4 outputs, and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states Theorems 1-4 directly over the Boolean
+    hypercube Q_n = Fin n -> Bool, negation-bounded formulas, and snoc-ordered
+    DAG circuits, matching the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by verify.py and Lean 4 axiom audit (Audit.lean).
+
+alignment:
+  namespace: "NegationTightFormulas"
+  statements:
+    - source: "Theorem 1 (Double-Shadow Hypercube Connectivity)"
+      lean: "NegationTightFormulas.double_shadow_connected_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves Q_n[A \\ B] is connected whenever upsets A, B satisfy double-shadow inclusion."
+    - source: "Theorem 1 (Double-Shadow Diameter Bound)"
+      lean: "NegationTightFormulas.double_shadow_diameter_le_two_n_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the induced subgraph Q_n[A \\ B] has diameter at most 2n."
+    - source: "Theorem 2 (Chain-Tight Exact Negation-Optimal Formula Size)"
+      lean: "NegationTightFormulas.chainTight_negBudget_formulaSize_eq_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L^(k)(f) = canonCost f hf for every chain-tight function f with k drops."
+    - source: "Theorem 3 (Symmetric Exact Negation-Optimal Formula Size)"
+      lean: "NegationTightFormulas.symmetric_negBudget_formulaSize_eq_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves L^(d(f))(f) equals the sum of monotone formula sizes of transition thresholds."
+    - source: "Khrapchenko Threshold Lower Bound"
+      lean: "NegationTightFormulas.khrapchenko_threshold_mono_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves r(n - r + 1) <= L_m(T_r^n) in pure Nat arithmetic."
+    - source: "Theorem 3 (Cubic Parity Blow-Up)"
+      lean: "NegationTightFormulas.parity_negBudget_cubic_lower_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves n(n + 1)(n + 2) <= 6 * L^(floor(n/2))(XOR_n)."
+    - source: "Theorem 4 (Exact 1-Negation DAG Circuit Identity)"
+      lean: "NegationTightFormulas.one_not_circuit_exact_zero_zero_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves C^(1)(f) = C_m(rho_0, delta_1) + 1 for chain-tight d(f) = 1 functions with f(0^n) = f(1^n) = 0."
+    - source: "Theorem 4 (XOR_3 1-Negation Lower Bound)"
+      lean: "NegationTightFormulas.xor3_one_not_circuit_ge_seven_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves C^(1)(XOR_3) >= 7."
+
+acknowledgements: "Built with standalone Lean 4."

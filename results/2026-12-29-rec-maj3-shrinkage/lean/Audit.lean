@@ -1,4 +1,9 @@
-import RecMaj3Shrinkage
+module
+
+public import RecMaj3Shrinkage
+public import Solution
+
+public section
 
 /-!
 # Axiom & Signature Audit for `RecMaj3Shrinkage`
@@ -45,3 +50,14 @@ open RecMaj3Shrinkage
 #print axioms brecMaj3_3_ge_113
 #print axioms brecMaj3_4_ge_509
 #print axioms brecMaj3_5_ge_2291
+
+-- Solution headline wrappers
+#print axioms formulaSize_comp_maj3_ge_thm
+#print axioms monoFormulaSize_comp_maj3_ge_thm
+#print axioms sharpness_Tk_exact_thm
+#print axioms brecMaj3_formulaSize_ge_thm
+#print axioms brecMaj3_monoFormulaSize_ge_thm
+#print axioms brecMaj3_3_depth_ge_7_thm
+#print axioms brecMaj3_super_spectral_thm
+#print axioms brecMaj3_depth_super_linear_thm
+#print axioms brecMaj3_formulaSize_ge_from2_thm

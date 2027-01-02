@@ -1,4 +1,8 @@
-import NegationTightFormulas.SymmetricParity
+module
+
+public import NegationTightFormulas.SymmetricParity
+
+@[expose] public section
 
 /-!
 # Theorem 4: Exact 1-Negation DAG Circuit Complexity (`d(f) = 1`)

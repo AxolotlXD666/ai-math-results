@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Minimal Absent Words of Generalized Period-Doubling Words"
+  description: >-
+    Machine-checked Lean 4 proofs completely classifying and counting the minimal
+    absent words (MAWs) of the generalized period-doubling word p_k(n) = nu_k(n + 1) mod 2
+    for every integer k >= 2: the three-family structural classification (0^(2k),
+    10^(L-2)1, and lifted family sigma_k(beta)), the lifted-family bijection and
+    cardinality recurrence, and the closed-form count |M_L| = phi_k(core_k(L - 1))
+    for all L >= 3.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["math.CO", "cs.FL"]
+  msc2020: ["68R15", "05A05", "11B85"]
+
+sources:
+  - title: "Generalized period-doubling words: minimal absent words"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-22-generalized-period-doubling-maw"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-22-generalized-period-doubling-maw"
+    relationship: "other"
+    note: "Companion English paper (paper.tex / paper.pdf), Chinese proof manuscript (PROOF.md), standalone Python verifier (verify.py), and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Automatic Sequences: Theory, Applications, Generalizations"
+    authors:
+      - "Jean-Paul Allouche"
+      - "Jeffrey Shallit"
+    id: "https://doi.org/10.1017/CBO9780511546563"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511546563"
+    relationship: "background"
+    note: "Standard reference on automatic sequences and the period-doubling word."
+  - title: "Words and forbidden factors"
+    authors:
+      - "Filippo Mignosi"
+      - "Antonio Restivo"
+      - "Marinella Sciortino"
+    id: "https://doi.org/10.1016/S0304-3975(00)00436-9"
+    type: "paper"
+    location: "https://doi.org/10.1016/S0304-3975(00)00436-9"
+    relationship: "background"
+    note: "Foundational theory of minimal forbidden (absent) words."
+  - title: "A new factorization of the generalized period-doubling sequence"
+    authors:
+      - "Ernest Bognini"
+      - "Hamdi Ammar"
+    id: "https://arxiv.org/abs/2511.20881"
+    type: "paper"
+    location: "https://arxiv.org/abs/2511.20881"
+    relationship: "background"
+    note: "Recent work on factorizations of the generalized period-doubling sequence."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All four headline theorems in Challenge.lean are proved end-to-end in Solution.lean
+    and Problems/P93.lean with zero sorry and zero native_decide: the three-family
+    structural classification, the lifted-family characterization, the lifted-family
+    cardinality recurrence, and the closed-form count phi_k(core_k(L - 1)) for all
+    k >= 2 and L >= 3.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["AI-assisted mathematical proof and Lean 4 formalization"]
+      framework: "reaslab-auto-research"
+      tool_setup: "Iterative AI-assisted proof construction, independent Python verification, and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure, verified
+    alignment between the mathematical statements and the Lean 4 formalization,
+    and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Finite words of length L are represented as Fin L -> Nat with
+    binary alphabet {0, 1} (proved automatically for all MAWs); all four headline
+    theorems match Theorems 1.1 and 1.2 in README.md and paper.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent zero-dependency Python verifier (verify.py)
+    covering 2 <= k <= 9, L <= 60 and large-length spot checks up to L = 161,
+    and verified axiom-clean via Audit.lean.
+
+alignment:
+  namespace: "P93"
+  statements:
+    - source: "Theorem 1.1 (Three-Family Structural Classification)"
+      lean: "P93.maw_three_families_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Classifies all minimal absent words of p_k of length L >= 2 into three families."
+    - source: "Theorem 1.2 (Closed-Form Cardinality)"
+      lean: "P93.closed_form_general_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |M_L| = phi_k(core_k(L - 1)) for all k >= 2 and L >= 3."
+    - source: "Theorem 1.1c (Lifted-Family Bijection)"
+      lean: "P93.mawset_lift_iff_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Characterizes M_{1 + k(m - 1)} as the sigma_k-image of M_m \\ {1^m}."
+    - source: "Proposition (Lifted-Family Cardinality Recurrence)"
+      lean: "P93.mawset_ncard_lift_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves |M_{1 + k(m - 1)}| = |M_m| - [m = 2] for all k >= 2 and m >= 2."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

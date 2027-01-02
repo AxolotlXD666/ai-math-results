@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact General DAG Boolean Circuit Complexity and the Wire-Split Reuse Spectrum"
+  description: >-
+    Standalone zero-dependency Lean 4 formalization of the general fan-in-2 DAG
+    Boolean circuit model across the four bases Bm ⊆ DM0 ⊆ U2 ⊆ B2 with wire-split
+    reuse budget R(C), establishing dead-free reduction, the Euler wire-split
+    identity s(C) + 1 = W_in(C) + R(C), the universal R-reuse projection lifting
+    theorem for disjoint block composition, and the 1-, 2-, and 3-gate restriction
+    drop lemmas.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94C10", "06E30"]
+
+sources:
+  - title: "Exact General DAG Boolean Circuit Complexity and the Wire-Split Reuse Spectrum"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-dag-reuse-spectrum"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-dag-reuse-spectrum"
+    relationship: "other"
+    note: "Companion manuscript, standalone verification script (verify.py), and original Lean 4 proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "The Complexity of Boolean Functions"
+    authors:
+      - "Ingo Wegener"
+    id: "https://doi.org/10.1007/978-3-322-96663-6"
+    type: "book"
+    location: "https://doi.org/10.1007/978-3-322-96663-6"
+    relationship: "background"
+    note: "Standard reference for Boolean circuit complexity over U_2 and B_2."
+  - title: "Boolean Function Complexity: Advances and Frontiers"
+    authors:
+      - "Stasys Jukna"
+    id: "https://doi.org/10.1007/978-3-642-24508-4"
+    type: "book"
+    location: "https://doi.org/10.1007/978-3-642-24508-4"
+    relationship: "background"
+    note: "Background on circuit gate-elimination and formula-vs-circuit complexity."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All seven headline theorems in Challenge.lean are proved end-to-end in
+    Solution.lean and DagReuseSpectrum with zero external dependencies (no Mathlib):
+    dead-free reduction, the Euler wire-split identity, circuit-level and
+    complexity-level universal R-reuse projection lifting, and the 1-, 2-, and
+    3-gate restriction drop lemmas. Theorems 1, 3, 4, and Proposition 5.1 of the
+    companion manuscript are proved combinatorially in paper.tex and checked on
+    small instances by verify.py.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof construction and standalone Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed the proof structure and cited
+    literature, verified Lean 4 outputs, and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean models fan-in-2 single-output DAG circuits directly
+    over Bm, DM0, U2, and B2 with explicit wire-split reuse budget R(C), matching
+    Theorem 2 and the restriction drop lemmas in the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by verify.py on small instances and Lean 4 axiom audit (Audit.lean).
+
+alignment:
+  namespace: "DagReuseSpectrum"
+  statements:
+    - source: "Dead-Free Reduction"
+      lean: "DagReuseSpectrum.Circuit.exists_deadFree_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Every non-constant circuit admits an equivalent dead-free circuit without increasing size or reuse."
+    - source: "Theorem 2(a) (Euler Wire-Split Identity)"
+      lean: "DagReuseSpectrum.Circuit.euler_wire_split_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves s(C) + 1 = W_in(C) + R(C) for every dead-free circuit C."
+    - source: "Theorem 2(b) (Universal R-Reuse Projection Lifting, Circuit Level)"
+      lean: "DagReuseSpectrum.universal_reuse_lifting_circuit_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Constructs an extracted circuit C' for f from any circuit C for f ∘ g with m(s(C')+1) <= s(C)+1+(m-1)R(C)."
+    - source: "Theorem 2(b) (Universal R-Reuse Projection Lifting, Complexity Level)"
+      lean: "DagReuseSpectrum.universal_reuse_lifting_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Lifts reuse-bounded lower bounds from f to f ∘ g across all bases B."
+    - source: "1-Gate Restriction Drop Lemma"
+      lean: "DagReuseSpectrum.Circuit.restrict_drop_1_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Eliminates at least 1 gate when restricting a variable feeding a gate."
+    - source: "2-Gate Restriction Drop Lemma"
+      lean: "DagReuseSpectrum.Circuit.restrict_drop_2_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Eliminates at least 2 gates when restricting a variable feeding two distinct gates."
+    - source: "3-Gate Restriction Drop Lemma"
+      lean: "DagReuseSpectrum.Circuit.restrict_drop_3_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Eliminates at least 3 gates when a restricted variable blocks a gate feeding another gate and also feeds a third gate."
+
+acknowledgements: "Built with standalone Lean 4."

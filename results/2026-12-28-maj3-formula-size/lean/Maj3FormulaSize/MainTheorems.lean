@@ -1,11 +1,8 @@
-import Maj3FormulaSize.XorMaj
+module
 
+public import Maj3FormulaSize.XorMaj
 
-
-
-
-
-
+@[expose] public section
 
 namespace Maj3FormulaSize
 

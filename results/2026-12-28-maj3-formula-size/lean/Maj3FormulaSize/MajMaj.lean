@@ -1,16 +1,8 @@
-import Maj3FormulaSize.PropAB
+module
 
+public import Maj3FormulaSize.PropAB
 
-
-
-
-
-
-
-
-
-
-
+@[expose] public section
 
 namespace Maj3FormulaSize
 

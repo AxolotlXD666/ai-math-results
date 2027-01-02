@@ -1,4 +1,8 @@
-import Maj3FormulaSize.Symmetry
+module
+
+public import Maj3FormulaSize.Symmetry
+
+@[expose] public section
 
 namespace Maj3FormulaSize
 

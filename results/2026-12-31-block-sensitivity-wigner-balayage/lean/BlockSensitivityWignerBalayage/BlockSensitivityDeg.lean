@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Formal Verification of Core Theorems for `bs(f) <= 0.55 * deg(f)^2`

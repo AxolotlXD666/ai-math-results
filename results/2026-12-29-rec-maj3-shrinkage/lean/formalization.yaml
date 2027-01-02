@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Super-Spectral Exponential De Morgan Formula Lower Bounds for Balanced Recursive Majority-of-3"
+  description: >-
+    Standalone zero-dependency Lean 4 formalization of a closed 5-type block-restriction
+    shrinkage calculus establishing the universal 9/2 MAJ_3-composition lower bound
+    L(f ∘ MAJ_3) >= (9/2) L(f) (both non-monotone and monotone), exact sharpness of
+    the 2/9 shrinkage constant via the witness family T_k, and unconditional super-spectral
+    exponential lower bounds L(BRecMAJ_3^h) >= 5 * (9/2)^(h-1) breaking the 4^h quantum
+    adversary barrier together with d(BRecMAJ_3^3) >= 7 and d(BRecMAJ_3^h) - 2h -> infinity.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "94C10", "06E30"]
+
+sources:
+  - title: "Super-Spectral Exponential De Morgan Formula Lower Bounds for Balanced Recursive Majority-of-3"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-rec-maj3-shrinkage"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/main/results/2026-12-29-rec-maj3-shrinkage"
+    relationship: "other"
+    note: "Companion manuscript, standalone verification script (verify.py), and original Lean 4 proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "The shrinkage exponent of De Morgan formulas is 2"
+    authors:
+      - "Johan Håstad"
+    id: "https://doi.org/10.1137/S0097539794261556"
+    type: "paper"
+    location: "https://doi.org/10.1137/S0097539794261556"
+    relationship: "background"
+    note: "Foundational shrinkage method for De Morgan formulas."
+  - title: "The quantum adversary method and classical formula size lower bounds"
+    authors:
+      - "Sophie Laplante"
+      - "Troy Lee"
+      - "Márió Szegedy"
+    id: "https://doi.org/10.1007/s00037-006-0212-7"
+    type: "paper"
+    location: "https://doi.org/10.1007/s00037-006-0212-7"
+    relationship: "background"
+    note: "Establishes the 4^h quantum adversary barrier for BRecMAJ_3^h."
+  - title: "Formula complexity of ternary majorities"
+    authors:
+      - "Kenya Ueno"
+    id: "https://doi.org/10.1007/978-3-642-32241-9_37"
+    type: "paper"
+    location: "https://doi.org/10.1007/978-3-642-32241-9_37"
+    relationship: "background"
+    note: "Prior formula complexity analysis of iterated ternary majorities."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All nine headline theorems in Challenge.lean (covering Theorems 1.1, 1.2(1),
+    1.3, and Remark 6.1 of the companion manuscript) are proved end-to-end in
+    Solution.lean and RecMaj3Shrinkage with zero external dependencies (no Mathlib):
+    the universal 9/2 MAJ_3-composition lower bounds (non-monotone and monotone),
+    exact 2/9 shrinkage sharpness on T_k, exponential lower bounds on BRecMAJ_3^h,
+    d(BRecMAJ_3^3) >= 7, super-spectral size growth, super-linear depth growth,
+    and the conditional sharpening seeded from L(BRecMAJ_3^2) >= 25.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof construction and standalone Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, audited the main proof arguments,
+    verified Lean 4 outputs, and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the shrinkage bounds and BRecMAJ_3^h size/depth
+    theorems directly in exact integer arithmetic over constant-free De Morgan formulas,
+    matching Theorems 1.1, 1.2(1), 1.3, and Remark 6.1 of the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by verify.py and Lean 4 axiom audit (Audit.lean).
+
+alignment:
+  namespace: "RecMaj3Shrinkage"
+  statements:
+    - source: "Theorem 1.1 (Universal 9/2 MAJ_3-Composition Lower Bound, Non-Monotone)"
+      lean: "RecMaj3Shrinkage.formulaSize_comp_maj3_ge_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 9 * L(f) <= 2 * L(f ∘ MAJ_3) for every non-constant f."
+    - source: "Theorem 1.1 (Universal 9/2 MAJ_3-Composition Lower Bound, Monotone)"
+      lean: "RecMaj3Shrinkage.monoFormulaSize_comp_maj3_ge_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 9 * L_m(f) <= 2 * L_m(f ∘ MAJ_3) for every non-constant monotone f."
+    - source: "Theorem 1.2(1) (Exact 2/9 Shrinkage Sharpness on T_k)"
+      lean: "RecMaj3Shrinkage.sharpness_Tk_exact_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 9 * sumRestrSize FULL (T_k) = 2 * 6^k * size(T_k) for all k >= 1."
+    - source: "Theorem 1.3 (Exponential Lower Bound on BRecMAJ_3^h)"
+      lean: "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 5 * 9^(h-1) <= 2^(h-1) * L(BRecMAJ_3^h) for all h >= 1."
+    - source: "Theorem 1.3 (Monotone Exponential Lower Bound on BRecMAJ_3^h)"
+      lean: "RecMaj3Shrinkage.brecMaj3_monoFormulaSize_ge_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 5 * 9^(h-1) <= 2^(h-1) * L_m(BRecMAJ_3^h) for all h >= 1."
+    - source: "Theorem 1.3 (Unconditional Depth at h = 3)"
+      lean: "RecMaj3Shrinkage.brecMaj3_3_depth_ge_7_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves d(BRecMAJ_3^3) >= 7."
+    - source: "Theorem 1.3 (Super-Spectral Growth)"
+      lean: "RecMaj3Shrinkage.brecMaj3_super_spectral_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves for every K there exists h with K * 4^h < L(BRecMAJ_3^h)."
+    - source: "Theorem 1.3 (Super-Linear Depth Growth)"
+      lean: "RecMaj3Shrinkage.brecMaj3_depth_super_linear_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves for every C there exists h with 2h + C < d(BRecMAJ_3^h)."
+    - source: "Remark 6.1 (Conditional Sharpening from h = 2)"
+      lean: "RecMaj3Shrinkage.brecMaj3_formulaSize_ge_from2_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 25 * 9^(h-2) <= 2^(h-2) * L(BRecMAJ_3^h) given L(BRecMAJ_3^2) >= 25."
+
+acknowledgements: "Built with standalone Lean 4."

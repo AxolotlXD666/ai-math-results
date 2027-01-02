@@ -1,7 +1,11 @@
-import NegationTightFormulas.Hypercube
-import NegationTightFormulas.DoubleShadow
-import NegationTightFormulas.Formulas
-import NegationTightFormulas.ChainTight
-import NegationTightFormulas.Khrapchenko
-import NegationTightFormulas.SymmetricParity
-import NegationTightFormulas.OneNegCircuit
+module
+
+public import NegationTightFormulas.Hypercube
+public import NegationTightFormulas.DoubleShadow
+public import NegationTightFormulas.Formulas
+public import NegationTightFormulas.ChainTight
+public import NegationTightFormulas.Khrapchenko
+public import NegationTightFormulas.SymmetricParity
+public import NegationTightFormulas.OneNegCircuit
+
+@[expose] public section

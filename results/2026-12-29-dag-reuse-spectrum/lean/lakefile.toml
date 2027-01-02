@@ -1,9 +1,17 @@
 name = "dag-reuse-spectrum"
 version = "0.1.0"
-defaultTargets = ["DagReuseSpectrum", "Audit"]
+defaultTargets = ["DagReuseSpectrum", "Audit", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "DagReuseSpectrum"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

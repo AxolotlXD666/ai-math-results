@@ -1,9 +1,17 @@
 name = "block-sensitivity-wigner-balayage"
 version = "0.1.0"
-defaultTargets = ["BlockSensitivityWignerBalayage"]
+defaultTargets = ["BlockSensitivityWignerBalayage", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "BlockSensitivityWignerBalayage"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"

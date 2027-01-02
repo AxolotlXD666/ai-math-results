@@ -1,4 +1,8 @@
-import KrwPolarityDepth.ReverseFamilies
+module
+
+public import KrwPolarityDepth.ReverseFamilies
+
+@[expose] public section
 
 namespace KrwPolarityDepth
 

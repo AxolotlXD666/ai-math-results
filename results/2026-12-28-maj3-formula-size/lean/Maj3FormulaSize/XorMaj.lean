@@ -1,11 +1,8 @@
-import Maj3FormulaSize.MajMaj
+module
 
+public import Maj3FormulaSize.MajMaj
 
-
-
-
-
-
+@[expose] public section
 
 namespace Maj3FormulaSize
 

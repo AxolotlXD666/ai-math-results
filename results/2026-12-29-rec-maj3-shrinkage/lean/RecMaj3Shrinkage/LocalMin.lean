@@ -1,4 +1,8 @@
-import RecMaj3Shrinkage.Defs
+module
+
+public import RecMaj3Shrinkage.Defs
+
+@[expose] public section
 
 namespace RecMaj3Shrinkage
 

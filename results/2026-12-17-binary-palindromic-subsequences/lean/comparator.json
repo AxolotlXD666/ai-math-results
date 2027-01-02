@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PalindromicSubsequences.main_bound_thm",
+    "PalindromicSubsequences.M_eq_thm",
+    "PalindromicSubsequences.attain_iff_thm",
+    "PalindromicSubsequences.C_sum_eq_SP_thm",
+    "PalindromicSubsequences.C_le_triangle_thm",
+    "PalindromicSubsequences.C_eq_triangle_iff_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

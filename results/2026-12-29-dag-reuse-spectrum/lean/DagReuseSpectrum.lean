@@ -1,2 +1,6 @@
-import DagReuseSpectrum.CircuitDefs
-import DagReuseSpectrum.CircuitSimplify
+module
+
+public import DagReuseSpectrum.CircuitDefs
+public import DagReuseSpectrum.CircuitSimplify
+
+@[expose] public section

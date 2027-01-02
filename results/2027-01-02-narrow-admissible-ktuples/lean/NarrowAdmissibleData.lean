@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # Explicit BitTree & Missing-Residue Certificates for Narrow Admissible Tuples
 

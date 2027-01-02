@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A half-quadratic upper bound bs(f) <= (1/2) deg(f)^2 via Fourier L1 granularity and degree-2 Balayage-Chebyshev interpolation"
+  description: >-
+    Machine-checked Lean 4 proofs of the core Boolean Fourier L1 granularity bound,
+    Krawtchouk complex unit-disk recurrence bound, exact rational spectral-L1 dual
+    refutations for degrees d = 4, 5, 6, 7, and the exact degree-2 Balayage-Chebyshev
+    identities and mixed real-complex Lagrange refutation principle underlying the
+    half-quadratic block sensitivity bound bs(f) <= (1/2) deg(f)^2.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.CC", "math.CO"]
+  msc2020: ["68Q17", "42C10", "06E30"]
+
+sources:
+  - title: "A half-quadratic upper bound bs(f) <= (1/2) deg(f)^2 via Fourier L1 granularity and degree-2 Balayage-Chebyshev interpolation"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-block-sensitivity-degree-balayage"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a8263a7901678a234c03332547c63dc5ec130702/results/2026-12-31-block-sensitivity-degree-balayage"
+    relationship: "other"
+    note: "Companion manuscript, interval-arithmetic certification scripts, and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "On the degree of Boolean functions as real polynomials"
+    authors:
+      - "Noam Nisan"
+      - "Mario Szegedy"
+    id: "https://doi.org/10.1007/BF01263419"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01263419"
+    relationship: "background"
+    note: "Establishes the classical quadratic bound bs(f) <= 2 deg(f)^2."
+  - title: "Properties and applications of Boolean function composition"
+    authors:
+      - "Avishay Tal"
+    id: "https://doi.org/10.1145/2422436.2422485"
+    type: "paper"
+    location: "https://doi.org/10.1145/2422436.2422485"
+    relationship: "background"
+    note: "Improves the quadratic upper bound to bs(f) <= deg(f)^2."
+  - title: "Sharp Bounds for Block Sensitivity versus Exact and Approximate Degree of Boolean Functions"
+    authors:
+      - "Tomas Correia"
+    id: "https://doi.org/10.5281/zenodo.25285613"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25285613"
+    relationship: "background"
+    note: "Improves the real-polynomial bound to bs(f) <= (3/5) deg(f)^2 for deg(f) >= 4."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 16 headline foundation theorems in Challenge.lean are proved end-to-end in
+    Solution.lean and BlockSensitivityDegreeBalayage (covering Fourier L1 granularity,
+    Krawtchouk disk bounds, exact rational spectral-L1 refutations for d = 4, 5, 6, 7,
+    and degree-2 Balayage-Chebyshev mixed Lagrange refutation). Finite-degree range
+    sweeps and the infinite tail d >= 5500 are certified separately in Python interval
+    arithmetic (mpmath.iv) under scripts/.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini Carbon"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted proof exploration, Lean 4 formalization, and interval-arithmetic verification under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, audited the proof ideas and mathematical
+    statements, and verified the Lean 4 formalization and Python certification outputs.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the 16 foundation theorems with the exact
+    definitions from BlockSensitivityDegreeBalayage; finite-degree numerical sweeps
+    and the analytic tail d >= 5500 are verified in Python interval arithmetic rather
+    than in Lean 4.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by standalone Python interval-arithmetic scripts (verify.py) and
+    axiom audit (Audit.lean).
+
+alignment:
+  namespace: "BlockSensitivityDegreeBalayage"
+  statements:
+    - source: "Boolean Fourier Granularity"
+      lean: "BooleanFourierL1.boolean_fourier_granularity_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves 2^(d-1) * fourierHat g S is an integer for any +-1 Boolean function of degree <= d."
+    - source: "Boolean Fourier L1 Bound"
+      lean: "BooleanFourierL1.boolean_fourier_l1_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the spectral L1 norm of a degree-<= d Boolean function is at most 2^(d-1)."
+    - source: "Symmetrized Krawtchouk Disk Bound"
+      lean: "BooleanFourierL1.boolean_symmetrized_poly_disk_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Bridges the Boolean Fourier L1 bound to the unit-disk bound on the symmetrized Krawtchouk polynomial."
+    - source: "Krawtchouk Unit-Disk Recurrence Bound"
+      lean: "BlockSensitivityDeg.krawtchouk_disk_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Bounds normalized Krawtchouk polynomials M_j(z) on |z| <= 1 by C(b, j)."
+    - source: "Global Polynomial Unit-Disk Bound"
+      lean: "BlockSensitivityDeg.poly_disk_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Bounds degree-d Krawtchouk expansions with L1 <= 2^(d-1) on |z| <= 1."
+    - source: "Mobius Quadruplet Weight Domination"
+      lean: "BlockSensitivityDeg.mobius_quadruplet_weight_domination_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Algebraic weight domination for symmetric complex quadruplet factors."
+    - source: "Spectral-L1 Dual Refutation Principle"
+      lean: "BlockSensitivityDeg.spectral_l1_refutation_thm"
+      module: "Solution"
+      status: "proved"
+      note: "General rational dual LP refutation principle for bounded Krawtchouk expansions."
+    - source: "Certified Refutation (d = 4, b = 10)"
+      lean: "BlockSensitivityDeg.refutation_d4_b10_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact rational refutation establishing bs(f) <= 9 for deg(f) = 4."
+    - source: "Certified Refutation (d = 5, b = 15)"
+      lean: "BlockSensitivityDeg.refutation_d5_b15_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact rational refutation establishing bs(f) <= 14 for deg(f) = 5."
+    - source: "Certified Refutation (d = 6, b = 21)"
+      lean: "BlockSensitivityDeg.refutation_d6_b21_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact rational refutation establishing bs(f) <= 20 for deg(f) = 6."
+    - source: "Certified Refutation (d = 7, b = 27)"
+      lean: "BlockSensitivityDeg.refutation_d7_b27_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact rational refutation establishing bs(f) <= 26 for deg(f) = 7."
+    - source: "Singularity-Free Degree-2 Balayage Factorization"
+      lean: "Balayage050.balayage_degree2_singularity_free_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact factorization eliminating the 0/0 singularity at z = i."
+    - source: "Degree-2 Unit-Circle Cancellation"
+      lean: "Balayage050.balayage_degree2_unit_circle_cancellation_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact cancellation |1 + alpha * exp(2 i theta)|^2 = 4 alpha (1 + cos^2 theta)."
+    - source: "Degree-2 Poisson Kernel Identity"
+      lean: "Balayage050.balayage_degree2_poisson_identity_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Exact phase-derivative Poisson kernel identity for alpha = 3 - 2 sqrt(2)."
+    - source: "Effective Spacing Beats Chebyshev Barrier"
+      lean: "Balayage050.balayage_050_ceff_beats_chebyshev_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves the effective spacing constant at c = 1/2 exceeds 0.5835 > 0.58206."
+    - source: "Mixed Real-Complex Lagrange Refutation Principle"
+      lean: "Balayage050.mixed_lagrange_refutation_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Combines the unit-disk bound with mixed real/complex Lagrange interpolation."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

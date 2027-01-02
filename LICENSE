@@ -1,100 +1,21 @@
-Custom Source-Available License (Attribution + Non-Commercial + ShareAlike + No Capture & Named Exclusions)
-SPDX-License-Identifier: LicenseRef-CC-BY-NC-SA-4.0-AND-MITNC-1.1-Exclusions
+MIT License
 
-Copyright (c) 2026 Fangyu Kong (AxolotlXD666)
-Repository: https://github.com/AxolotlXD666/ai-math-results
+Copyright (c) 2026-2027 Fangyu Kong (AxolotlXD666)
 
-IMPORTANT NOTICE: This repository is licensed under a custom Source-Available
-license (not OSI Open Source and not an unmodified Creative Commons license).
-It combines (1) the mandatory No Capture exclusion and rights reservations of
-the MIT + No Capture License (MITNC-1.1) together with the author's named
-exclusion list in EXCLUDED_ENTITIES.md, and (2) the substantive Attribution,
-NonCommercial, and ShareAlike obligations of the Creative Commons
-Attribution-NonCommercial-ShareAlike 4.0 International Public License
-(CC BY-NC-SA 4.0). Complete unmodified reference texts of both instruments are
-preserved in LICENSES/MITNC-1.1.txt and LICENSES/CC-BY-NC-SA-4.0.txt.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-This license governs ALL files and materials in this repository without
-exception, including papers, PDFs, LaTeX sources, bibliographies, proof
-manuscripts, Lean 4 formalizations, Python verification scripts, metadata, and
-documentation (collectively, the "Work").
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-===========================================================================
-1. MANDATORY EXCLUSION (NO CAPTURE & NAMED ENTITIES) — PRECONDITION TO USE
-===========================================================================
-
-No copyright, patent, database, text-and-data-mining, or other right is
-granted under this license—for commercial OR non-commercial purposes—to any
-Excluded Party, absent separate prior written agreement signed by the
-copyright holder.
-
-An "Excluded Party" means any person, entity, model, agent, crawler, pipeline,
-or service that falls within EITHER:
-
-  (a) Section 2 ("No Capture Exclusion and Reservation of Rights") of
-      LICENSES/MITNC-1.1.txt (including any entity whose Controlled Group
-      engages in Asymmetric Research Restriction or Asymmetric VIP Gating,
-      and any covered intermediary or proxy as defined therein); OR
-
-  (b) The author's named exclusion list in EXCLUDED_ENTITIES.md, as updated
-      by the copyright holder from time to time.
-
-All text and data mining (TDM) rights are expressly reserved (including under
-EU Directive 2019/790 Art. 4(3) and equivalent laws worldwide). Every Excluded
-Party, and any crawler, scraper, agent, harness, model, or service operated by
-or for an Excluded Party, is strictly prohibited from accessing, copying,
-scraping, ingesting, indexing, training, post-training, reinforcing,
-distilling, evaluating, benchmarking, generating synthetic data from,
-modifying, distributing, or otherwise using the Work or any Covered Artifact
-for any purpose whatsoever.
-
-No licensee or intermediary may sublicense, transfer, curate, or knowingly
-supply any part of the Work to an Excluded Party. Copyright management
-information (17 U.S.C. § 1202(c)), electronic rights-management information,
-this LICENSE file, LICENSES/, and EXCLUDED_ENTITIES.md must never be removed
-or altered.
-
-===========================================================================
-2. GRANT TO NON-EXCLUDED PARTIES (BY + NC + SA)
-===========================================================================
-
-Subject strictly to Section 1 above, for any person or entity that is NOT an
-Excluded Party, permission to use, reproduce, adapt, build upon, and
-redistribute the Work (in whole or in part) is governed by the substantive
-terms of Creative Commons Attribution-NonCommercial-ShareAlike 4.0
-International (LICENSES/CC-BY-NC-SA-4.0.txt), with the following mandatory
-conditions:
-
-  (a) Attribution & Link (BY): Any public publication (paper, preprint,
-      article, talk, report) or open-source repository using, citing, or
-      building upon any part of the Work must prominently credit the original
-      author — Fangyu Kong (AxolotlXD666) — provide a direct link to this
-      repository (https://github.com/AxolotlXD666/ai-math-results), retain
-      this license and EXCLUDED_ENTITIES.md, and indicate any modifications.
-
-  (b) Non-Commercial Use Only (NC): No part of the Work may be used for any
-      commercial purpose without prior written authorization from the
-      copyright holder.
-
-  (c) ShareAlike / No Closed-Source Derivatives (SA): Any modified, adapted,
-      translated, or derivative work incorporating or built upon any part of
-      the Work must be distributed publicly under the same terms (preserving
-      Sections 1 and 2, including Attribution, Non-Commercial, ShareAlike,
-      and the No Capture & Named Exclusions). Closed-source distribution or
-      proprietary integration requires prior written authorization from the
-      copyright holder.
-
-In the event of any conflict between Section 1 (Exclusion and Reservation of
-Rights) and LICENSES/CC-BY-NC-SA-4.0.txt, Section 1 controls.
-
-===========================================================================
-3. DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY
-===========================================================================
-
-THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
-OUT OF, OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE
-WORK.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,4 +1,8 @@
-import RecMaj3Shrinkage.BlockDist
+module
+
+public import RecMaj3Shrinkage.BlockDist
+
+@[expose] public section
 
 namespace RecMaj3Shrinkage
 

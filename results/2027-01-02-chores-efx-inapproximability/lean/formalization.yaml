@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Tighter alpha-EFX Inapproximability for Complement-Free Chores with Three Agents"
+  description: >-
+    Machine-checked Lean 4 proofs of three explicit three-agent finite counterexamples
+    tightening the alpha-EFX inapproximability lower bounds for indivisible chores under
+    monotone complement-free cost functions: sqrt(2) (8 chores, subadditive),
+    (1 + sqrt(37)) / 6 (9 chores, 6-atom weighted-coverage / submodular), and
+    2 / sqrt(3) (7 chores, 4-atom weighted-coverage / submodular), together with
+    strictly monotone linear perturbation transfer theorems for alpha-EFX and alpha-EFX+.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["cs.GT", "math.CO"]
+  msc2020: ["91B32", "91A80", "05A05"]
+
+sources:
+  - title: "Tighter alpha-EFX Inapproximability for Complement-Free Chores with Three Agents"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/5beff7780ccec4d99a178085f1845a9388f94676/results/2027-01-02-chores-efx-inapproximability"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/5beff7780ccec4d99a178085f1845a9388f94676/results/2027-01-02-chores-efx-inapproximability"
+    relationship: "other"
+    note: "Companion manuscript, standalone exact quadratic-field verifier, and original proof development for these three-agent counterexamples."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "A Note on EFX Inapproximability for Chores"
+    authors:
+      - "Vasilis Christoforidis"
+    id: "https://arxiv.org/abs/2605.21448"
+    type: "paper"
+    location: "https://arxiv.org/abs/2605.21448"
+    relationship: "background"
+    note: "Prior three-agent lower bounds: 2^(1/3) for monotone subadditive chores and 20/19 for monotone submodular chores."
+  - title: "Approximate EFX and Exact tEFX Allocations for Indivisible Chores: Improved Algorithms"
+    authors:
+      - "Mahyar Afshinmehr"
+      - "Matin Ansaripour"
+      - "Alireza Danaei"
+      - "Kurt Mehlhorn"
+    id: "https://arxiv.org/abs/2410.18655"
+    type: "paper"
+    location: "https://arxiv.org/abs/2410.18655"
+    relationship: "background"
+    note: "Establishes the 2-EFX upper bound for three-agent monotone subadditive chores (Section 3.1)."
+  - title: "Counterexamples to EFX for Submodular and Subadditive Valuations"
+    authors:
+      - "Simon Mackenzie"
+      - "Mashbat Suzuki"
+    id: "https://arxiv.org/abs/2605.06451"
+    type: "paper"
+    location: "https://arxiv.org/abs/2605.06451"
+    relationship: "background"
+    note: "Establishes non-existence of exact (1-)EFX for three-agent submodular and subadditive chores."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All five headline theorems in Challenge.lean are proved end-to-end in Solution.lean
+    and ChoresEfxInapprox.lean: the three explicit three-agent counterexamples (subadditive
+    sqrt(2) on 8 chores, submodular (1 + sqrt(37))/6 on 9 chores, and compact submodular
+    2/sqrt(3) on 7 chores) and the two strictly monotone linear perturbation transfer
+    theorems. Sharpness counts of tight allocations at alpha = alpha* (468, 2028, 276)
+    are verified separately in exact quadratic-field arithmetic by verify.py rather than
+    in Lean 4.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Antigravity)", "GPT (independent red-team review)"]
+      framework: "Antigravity"
+      tool_setup: "AI-assisted counterexample search, Lean 4 formalization, and independent red-team audit under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine and GitHub Actions"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, reviewed all cited literature, checked the
+    mathematical statements and Lean 4 CI outputs, and authorized submission. AI
+    assistants helped search for finite constructions, write the Lean 4 proofs, and
+    perform independent red-team verification.
+
+fidelity:
+  divergences: >-
+    None known. Challenge.lean states the three lower bounds existentially over
+    normalized, monotone, subadditive/submodular cost functions on Fin 3 -> Finset (Fin m) -> Real,
+    matching the companion manuscript. The 4-atom / 6-atom coverage structure is witnessed
+    explicitly by cost7 and cost9 in ChoresEfxInapprox.lean.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent zero-float quadratic-field Python verifier (verify.py)
+    and two rounds of independent AI red-team auditing prior to Palomar submission.
+
+alignment:
+  namespace: "ChoresEfxInapprox"
+  statements:
+    - source: "Theorem 1 (Subadditive sqrt(2) Inapproximability)"
+      lean: "ChoresEfxInapprox.exists_no_alphaEFX_subadditive_sqrt2"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a 3-agent, 8-chore normalized, monotone, subadditive instance with no alpha-EFX allocation for all alpha < sqrt(2)."
+    - source: "Theorem 2 (6-Atom Submodular (1 + sqrt(37))/6 Inapproximability)"
+      lean: "ChoresEfxInapprox.exists_no_alphaEFX_submodular_sqrt37"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a 3-agent, 9-chore normalized, monotone, submodular (and subadditive) instance with no alpha-EFX allocation for all alpha < (1 + sqrt(37)) / 6."
+    - source: "Theorem 3 (Compact 4-Atom Submodular 2/sqrt(3) Inapproximability)"
+      lean: "ChoresEfxInapprox.exists_no_alphaEFX_submodular_4atom_sqrt3"
+      module: "Solution"
+      status: "proved"
+      note: "Proves existence of a 3-agent, 7-chore normalized, monotone, submodular (and subadditive) instance with no alpha-EFX allocation for all alpha < 2 / sqrt(3)."
+    - source: "Theorem 4a (Strictly Monotone Linear Perturbation)"
+      lean: "ChoresEfxInapprox.strictly_monotone_perturbation_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves c(S) + eps * |S| preserves normalization, submodularity, and subadditivity while upgrading monotonicity to strict monotonicity."
+    - source: "Theorem 4b (Strictly Monotone alpha-EFX / alpha-EFX+ Transfer)"
+      lean: "ChoresEfxInapprox.strictly_monotone_alphaEFX_transfer_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves that for any fixed alpha >= 0 with no alpha-EFX allocation, sufficiently small eps > 0 yields strictly monotone instances with no alpha-EFX or alpha-EFX+ allocation."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

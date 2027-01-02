@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "NarrowAdmissible.narrow_admissible_1473_thm",
+    "NarrowAdmissible.narrow_admissible_3098_thm",
+    "NarrowAdmissible.narrow_admissible_3097_thm",
+    "NarrowAdmissible.narrow_admissible_3096_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

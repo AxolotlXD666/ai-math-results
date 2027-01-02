@@ -1,4 +1,8 @@
-import RecMaj3Shrinkage.Sharpness
+module
+
+public import RecMaj3Shrinkage.Sharpness
+
+@[expose] public section
 
 namespace RecMaj3Shrinkage
 

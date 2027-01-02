@@ -1,4 +1,8 @@
-import DagReuseSpectrum.CircuitDefs
+module
+
+public import DagReuseSpectrum.CircuitDefs
+
+@[expose] public section
 
 /-!
 # DAG Circuit Simplification, Wire-Reuse Potential, and Universal `R`-Reuse Projection Lifting

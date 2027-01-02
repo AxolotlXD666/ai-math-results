@@ -1,4 +1,9 @@
-import KrwPolarityDepth
+module
+
+public import KrwPolarityDepth
+public import Solution
+
+public section
 
 open KrwPolarityDepth
 
@@ -44,3 +49,13 @@ open KrwPolarityDepth
 #print axioms j6_monoFormulaDepth
 #print axioms j6_depth_lt_monoDepth
 #print axioms j6_complete_profile
+
+-- Solution headline wrappers
+#print axioms positive_leaf_ancestor_chain_thm
+#print axioms L_plus_maj3_thm
+#print axioms L_plus_t34_thm
+#print axioms formulaSize_xor_ge_two_L_plus_thm
+#print axioms revFamily_maj3_formula_size_thm
+#print axioms revFamily_thr3_4_formula_size_thm
+#print axioms revFamily_thr3_4_formula_depth_thm
+#print axioms j6_complete_profile_thm

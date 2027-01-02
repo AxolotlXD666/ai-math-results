@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ChoresEfxInapprox.exists_no_alphaEFX_subadditive_sqrt2",
+    "ChoresEfxInapprox.exists_no_alphaEFX_submodular_sqrt37",
+    "ChoresEfxInapprox.exists_no_alphaEFX_submodular_4atom_sqrt3",
+    "ChoresEfxInapprox.strictly_monotone_perturbation_thm",
+    "ChoresEfxInapprox.strictly_monotone_alphaEFX_transfer_thm"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

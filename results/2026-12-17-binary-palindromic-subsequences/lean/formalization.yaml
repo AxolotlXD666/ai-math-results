@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Maximum Number of Distinct Palindromic Subsequences of a Binary Word"
+  description: >-
+    Machine-checked Lean 4 proofs of the exact maximum M(n) = A(n-1) (OEIS A238374)
+    of distinct non-empty palindromic subsequences of a binary word of length n,
+    the complete classification of extremal words (alternating words and even-length
+    doubled-center alternating palindromes h h^R), and the pointwise anchor-count
+    refinement C_k(w) <= F_{min(k, n-1-k) + 2} (OEIS A204026) with equality iff w
+    is extremal.
+  authors:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Fangyu Kong"
+      github: "AxolotlXD666"
+
+classification:
+  arxiv: ["math.CO", "cs.FL"]
+  msc2020: ["68R15", "05A05", "11B39"]
+
+sources:
+  - title: "Maximum number of distinct palindromic subsequences of a binary word"
+    authors:
+      - "Fangyu Kong"
+    id: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-17-binary-palindromic-subsequences"
+    type: "original-proof"
+    location: "https://github.com/AxolotlXD666/ai-math-results/tree/a39dfad49e3f88649963756eac27333fb692352b/results/2026-12-17-binary-palindromic-subsequences"
+    relationship: "other"
+    note: "Companion manuscript (paper.tex / paper.pdf), standalone Python verifier (verify.py), and original proof development."
+    license: "MIT"
+    author_endorsement: "participated"
+  - title: "Counting scattered palindromes in a finite word"
+    authors:
+      - "Kalpana Mahalingam"
+      - "Palak Pandoh"
+    id: "https://arxiv.org/abs/2108.02729"
+    type: "paper"
+    location: "https://arxiv.org/abs/2108.02729"
+    relationship: "background"
+    note: "General upper bound and conjecture for the maximum number of scattered palindromes over an alphabet of size q; binary values given numerically to n = 10."
+  - title: "Entry A204026: Symmetric Fibonacci-min triangle"
+    authors:
+      - "OEIS Foundation Inc."
+    id: "https://oeis.org/A204026"
+    type: "other"
+    location: "https://oeis.org/A204026"
+    relationship: "background"
+    note: "Triangle T(r, k) = F_{min(k, r - k) + 2} giving the sharp pointwise upper bound for anchor counts."
+  - title: "Entry A238374: Row sums of triangle A204026"
+    authors:
+      - "OEIS Foundation Inc."
+    id: "https://oeis.org/A238374"
+    type: "other"
+    location: "https://oeis.org/A238374"
+    relationship: "background"
+    note: "Sequence A(n - 1) = M(n) of maximum distinct non-empty palindromic subsequences."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All six headline theorems in Challenge.lean are proved end-to-end in Solution.lean,
+    PalindromicSubsequences/Main.lean, and PalindromicSubsequences/Pointwise.lean:
+    the global upper bound, the exact maximum M(n) = A(n - 1), the full extremal word
+    classification (Alt or CDp), the anchor-count sum identity, the pointwise triangle
+    upper bound, and the pointwise equality characterization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["DeepSeek V4.1 Flash 1214", "Gemini 4 Carbon"]
+      framework: "reaslab-auto-research"
+      tool_setup: "AI-assisted proof construction, independent Python verification, and Lean 4 formalization under human direction."
+      cost:
+        wall_time: "approximately 1 day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Fangyu Kong directed the research, read and understood the proof, verified
+    alignment between the mathematical statements and the Lean 4 formalization,
+    and authorized submission.
+
+fidelity:
+  divergences: >-
+    None known. Binary words are represented as List Bool, matching the companion
+    manuscript verbatim; all six headline statements match Theorems 1-3 in README.md
+    and paper.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Fangyu Kong"
+  notes: >-
+    Cross-checked by an independent exhaustive Python verifier (verify.py) for all
+    binary words up to length 16 (and brute-force anchor sums to length 12) and
+    verified axiom-clean via Audit.lean.
+
+alignment:
+  namespace: "PalindromicSubsequences"
+  statements:
+    - source: "Theorem 1a (Global Upper Bound)"
+      lean: "PalindromicSubsequences.main_bound_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves SP(w) <= A(|w| - 1) for every binary word w."
+    - source: "Theorem 1b (Exact Maximum M(n) = A(n - 1))"
+      lean: "PalindromicSubsequences.M_eq_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves M(n) = A(n - 1) for every n >= 1."
+    - source: "Theorem 2 (Classification of Extremal Words)"
+      lean: "PalindromicSubsequences.attain_iff_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves SP(w) = A(|w| - 1) iff w is alternating (Alt) or doubled-center alternating (CDp)."
+    - source: "Lemma 2 / Theorem 3a (Anchor Sum Identity)"
+      lean: "PalindromicSubsequences.C_sum_eq_SP_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves sum_{k < |w|} C_k(w) = SP(w)."
+    - source: "Theorem 3b (Pointwise Fibonacci-Min Triangle Bound)"
+      lean: "PalindromicSubsequences.C_le_triangle_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves C_k(w) <= T(|w| - 1, k) = F_{min(k, |w| - 1 - k) + 2} for all k < |w|."
+    - source: "Theorem 3c (Pointwise Equality Characterization)"
+      lean: "PalindromicSubsequences.C_eq_triangle_iff_thm"
+      module: "Solution"
+      status: "proved"
+      note: "Proves C_k(w) = T(|w| - 1, k) for all k < |w| iff Alt(w) or CDp(w)."
+
+acknowledgements: "Built with Lean 4 and Mathlib."

@@ -1,9 +1,17 @@
 name = "block-sensitivity-degree-balayage"
 version = "0.1.0"
-defaultTargets = ["BlockSensitivityDegreeBalayage"]
+defaultTargets = ["BlockSensitivityDegreeBalayage", "Challenge", "Solution"]
 
 [[lean_lib]]
 name = "BlockSensitivityDegreeBalayage"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
 
 [[require]]
 name = "mathlib"

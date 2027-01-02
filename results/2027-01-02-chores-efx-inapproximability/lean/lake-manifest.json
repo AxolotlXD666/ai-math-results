@@ -111,6 +111,6 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "xor_logrank_ff_partition",
+  "name": "chores-efx-inapproximability",
   "lakeDir": ".lake"
 }

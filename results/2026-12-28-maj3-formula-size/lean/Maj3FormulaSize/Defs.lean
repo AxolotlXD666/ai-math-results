@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 namespace Maj3FormulaSize
 
 
@@ -453,7 +457,7 @@ end Formula
 
 
 
-private theorem exists_min_nat (P : Nat → Prop) :
+theorem exists_min_nat (P : Nat → Prop) :
     ∀ k, P k → ∃ m, P m ∧ ∀ j, P j → m ≤ j := by
   intro k
   induction k using Nat.strongRecOn with

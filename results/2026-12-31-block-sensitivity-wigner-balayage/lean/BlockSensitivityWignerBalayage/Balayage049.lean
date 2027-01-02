@@ -1,6 +1,10 @@
-import Mathlib
-import BlockSensitivityWignerBalayage.BlockSensitivityDeg
-import BlockSensitivityWignerBalayage.Balayage050
+module
+
+public import Mathlib
+public import BlockSensitivityWignerBalayage.BlockSensitivityDeg
+public import BlockSensitivityWignerBalayage.Balayage050
+
+@[expose] public section
 
 /-!
 # Formal Verification of the `0.49` Wigner-Semicircle Theorem & Exact Spectral-L1 Limit

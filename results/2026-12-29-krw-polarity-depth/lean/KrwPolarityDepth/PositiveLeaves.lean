@@ -1,4 +1,8 @@
-import KrwPolarityDepth.Symmetry
+module
+
+public import KrwPolarityDepth.Symmetry
+
+@[expose] public section
 
 namespace KrwPolarityDepth
 
