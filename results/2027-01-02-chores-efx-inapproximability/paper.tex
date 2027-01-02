@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\EFX}{\mathrm{EFX}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Tighter $\alpha$-EFX Inapproximability for Complement-Free Chores with Three Agents}
+\author{Automated Mathematical Discovery \& Formal Verification}
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish three explicit, strictly tighter inapproximability lower bounds for approximate envy-freeness up to any chore ($\alpha$-$\EFX$) in three-agent indivisible chore allocation under monotone complement-free (subadditive and submodular) cost functions, improving both three-agent records of Christoforidis~\cite{Chr26}.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Monotone subadditive chores (Theorem~\ref{thm:subadd}):} An explicit $3$-agent, $8$-chore instance whose non-zero costs take only the three values $\{1,\sqrt{2},2\}$ admits no $\alpha$-$\EFX$ allocation for any $\alpha < \sqrt{2} \approx 1.41421$, improving upon the prior three-agent bound $2^{1/3} \approx 1.25992$~\cite{Chr26} (increasing the gap $\alpha - 1$ by $+59.4\%$).
+  \item \textbf{Monotone weighted-coverage / submodular chores (Theorem~\ref{thm:submod9}):} An explicit $3$-agent, $9$-chore instance defined by $6$ weighted coverage atoms admits no $\alpha$-$\EFX$ allocation for any $\alpha < \frac{1+\sqrt{37}}{6} \approx 1.18046$, improving upon the prior bound $20/19 \approx 1.05263$~\cite{Chr26} (increasing $\alpha - 1$ by $3.43\times$).
+  \item \textbf{Compact $4$-atom weighted-coverage / submodular chores (Theorem~\ref{thm:submod7}):} An explicit $3$-agent, $7$-chore instance defined by only $4$ weighted coverage atoms admits no $\alpha$-$\EFX$ allocation for any $\alpha < \frac{2}{\sqrt{3}} \approx 1.15470$ (a compact $4$-atom construction already achieving $2.94\times$ the $\alpha - 1$ gap of the $6$-atom bound in~\cite{Chr26}).
+\end{enumerate}
+By a uniform linear perturbation $c_i^\varepsilon(S) = c_i(S) + \varepsilon |S|$ (Theorem~\ref{thm:strict}), for every fixed $\alpha < \alpha^*$ there exists $\varepsilon_0(\alpha) > 0$ such that for all $0 < \varepsilon < \varepsilon_0(\alpha)$ the strictly monotone perturbed instance admits no $\alpha$-$\EFX$ (equivalently, no $\alpha$-$\EFX_+$) allocation. All four main theorems are formally verified end-to-end in Lean~4 (\texttt{ChoresEfxInapprox.lean}) with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; the three explicit counterexamples and their exact threshold counts are independently cross-checked in $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{37})$, and $\mathbb{Q}(\sqrt{3})$ with zero floating-point arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+Fair division of indivisible chores asks for a partition $X = (X_1,\dots,X_n)$ of a finite set of chores $M$ among $n$ agents with monotone cost functions $c_i : 2^M \to \R_{\ge 0}$ satisfying $c_i(\emptyset) = 0$. The central fairness notion is \emph{envy-freeness up to any chore} ($\EFX$)~\cite{Caragiannis2019,PlautRoughgarden2020}, and its multiplicative relaxation $\alpha$-$\EFX$ ($\alpha \ge 1$): an allocation $X$ is $\alpha$-$\EFX$ if for all agents $i, j$ and every chore $e \in X_i$,
+\[
+  c_i(X_i \setminus \{e\}) \le \alpha \cdot c_i(X_j).
+\]
+(In the $\EFX_+$ variant, the condition is required for all $e \in X_i$ with $c_i(X_i) - c_i(X_i \setminus \{e\}) > 0$; when $c_i$ is strictly monotone, $\EFX_0$ and $\EFX_+$ coincide.)
+
+For goods, $\EFX$ exists for three agents with additive valuations~\cite{ChaudhuryGM2024}, whereas exact $\EFX$ fails for general monotone, submodular, and subadditive valuations already for three agents~\cite{Akrami2026,MackenzieSuzuki2026}. For chores, constant-factor $\EFX$ allocations exist under additive costs~\cite{GargMurhekarQin2025,GargMurhekar2026,ZhouWu2024}, and for three agents with monotone subadditive costs a $2$-$\EFX$ allocation is always guaranteed~\cite{Afshinmehr2024}. On the negative side, Christoforidis and Santorinaios~\cite{CS24} gave the first counterexample to exact $\EFX$ for three agents with monotone chore costs ($6$ chores), and Christoforidis~\cite{Chr26} subsequently established explicit multiplicative inapproximability bounds for complement-free chores:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item For $n = 255$ agents and $m = 764$ chores with binary XOS costs, no $\alpha$-$\EFX$ allocation exists for any $\alpha < 2$~\cite{Chr26};
+  \item For $n = 3$ agents and $m = 6$ chores with monotone \emph{subadditive} costs, no $\alpha$-$\EFX$ allocation exists for any $\alpha < 2^{1/3} \approx 1.25992$~\cite{Chr26};
+  \item For $n = 3$ agents and $m = 6$ chores with monotone \emph{submodular} (specifically, $6$-atom weighted-coverage) costs, no $\alpha$-$\EFX$ allocation exists for any $\alpha < 20/19 \approx 1.05263$~\cite{Chr26}.
+\end{itemize}
+Because the $255$-agent coding-theoretic construction of~\cite{Chr26} inherently requires a large number of agents, sharpening the three-agent lower bounds for subadditive and submodular chores remained open, with a wide gap between $2^{1/3}$ (respectively $20/19$) and the upper bound $2$ of~\cite{Afshinmehr2024}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Comparison of three-agent $\alpha$-$\EFX$ inapproximability bounds for complement-free chores.}
+\label{tab:comparison}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Cost Class & Reference & $n$ & $m$ & Lower Bound on $\alpha$ & Gap $\alpha - 1$ \\
+\midrule
+Subadditive & \cite{Chr26} & 3 & 6 & $2^{1/3} \approx 1.25992$ & $0.25992$ \\
+Subadditive & \textbf{Theorem~\ref{thm:subadd}} & 3 & 8 & $\mathbf{\sqrt{2} \approx 1.41421}$ & $\mathbf{0.41421}$ ($+59.4\%$) \\
+\midrule
+Submodular (coverage) & \cite{Chr26} (6 atoms) & 3 & 6 & $20/19 \approx 1.05263$ & $0.05263$ \\
+Submodular (coverage) & \textbf{Theorem~\ref{thm:submod7}} (4 atoms) & 3 & 7 & $\mathbf{2/\sqrt{3} \approx 1.15470}$ & $\mathbf{0.15470}$ ($2.94\times$) \\
+Submodular (coverage) & \textbf{Theorem~\ref{thm:submod9}} (6 atoms) & 3 & 9 & $\mathbf{(1+\sqrt{37})/6 \approx 1.18046}$ & $\mathbf{0.18046}$ ($3.43\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Our Contributions.}
+We introduce a cyclic $S_3$-symmetric chore architecture built from three agent-aligned pairs $\{A_1,A_2\}, \{B_1,B_2\}, \{C_1,C_2\}$ plus one to three shared heavy chores. Candidate structures were discovered via exploratory combinatorial search and LP feasibility analysis, then simplified into three compact closed-form instances whose thresholds are exact quadratic irrationals (Table~\ref{tab:comparison}). Every instance is self-contained and verified end-to-end in Lean~4 without \texttt{sorry} or \texttt{native\_decide}; our literature comparison is against Christoforidis~\cite{Chr26} (v2, October 2026) and public literature indexed through December 2026.
+
+\section{Preliminaries}
+
+Let $N = \{0,1,2\}$ denote the three agents and $M$ a finite set of $m$ chores. A \emph{complete allocation} is a map $X : N \to 2^M$ whose images $X_0, X_1, X_2$ are pairwise disjoint and satisfy $X_0 \cup X_1 \cup X_2 = M$.
+
+\begin{definition}[Complement-Free Cost Functions]
+A function $c : 2^M \to \R$ is:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{normalized} if $c(\emptyset) = 0$;
+  \item \emph{monotone} if $S \subseteq T \implies c(S) \le c(T)$ (and \emph{strictly monotone} if $S \subsetneq T \implies c(S) < c(T)$);
+  \item \emph{subadditive} if $c(S \cup T) \le c(S) + c(T)$ for all $S, T \subseteq M$;
+  \item \emph{submodular} if $c(S \cup T) + c(S \cap T) \le c(S) + c(T)$ for all $S, T \subseteq M$.
+\end{itemize}
+\end{definition}
+
+For a nonempty atom $A \subseteq M$, the \emph{hitting indicator} $\chi_A : 2^M \to \{0,1\}$ is defined by $\chi_A(S) = 1$ if $S \cap A \neq \emptyset$ and $0$ otherwise. A \emph{weighted coverage function} is a finite nonnegative linear combination $c(S) = \sum_{k=1}^r w_k \chi_{A_k}(S)$ with $w_k \ge 0$. Every weighted coverage function is normalized, monotone, and submodular (hence also XOS and subadditive).
+
+\begin{definition}[$\alpha$-$\EFX$ Allocation]
+For $\alpha \in \R$ (with $\alpha \ge 1$), an allocation $X = (X_0, X_1, X_2)$ is \emph{$\alpha$-$\EFX$} for cost profile $(c_0, c_1, c_2)$ if for all $i, j \in N$ and all $e \in X_i$,
+\[
+  c_i(X_i \setminus \{e\}) \le \alpha \cdot c_i(X_j).
+\]
+\end{definition}
+
+Notice that if for every complete allocation $X$ there exist $i, j \in N$ and $e \in X_i$ such that $c_i(X_i \setminus \{e\}) > 0$ and $c_i(X_i \setminus \{e\}) \ge \alpha^* \cdot c_i(X_j)$, then for every $\alpha < \alpha^*$ we have $c_i(X_i \setminus \{e\}) > \alpha \cdot c_i(X_j)$, so no $\alpha$-$\EFX$ allocation exists. In Section~\ref{sec:strict} we show that for any fixed $\alpha < \alpha^*$, a sufficiently small linear perturbation $c_i^\varepsilon(S) = c_i(S) + \varepsilon |S|$ transfers non-existence to strictly monotone cost functions (where $\EFX_0$ and $\EFX_+$ coincide).
+
+\section{Monotone Subadditive Chores: \texorpdfstring{$\alpha < \sqrt{2}$}{alpha < sqrt(2)}}
+
+\begin{theorem}[Subadditive $\sqrt{2}$ Inapproximability]
+\label{thm:subadd}
+There exists a $3$-agent, $8$-chore instance with normalized, monotone, subadditive cost functions taking only the three non-zero values $\{1, \sqrt{2}, 2\}$ that admits no $\alpha$-$\EFX$ allocation for any $\alpha < \sqrt{2}$.
+\end{theorem}
+
+\paragraph{Construction.}
+Let $M_8 = \{A_1, A_2, B_1, B_2, C_1, C_2, x, y\}$ be the $8$ chores, partitioned into three \emph{light pairs} $T_0 = \{A_1,A_2\}$, $T_1 = \{B_1,B_2\}$, $T_2 = \{C_1,C_2\}$ and two \emph{heavy chores} $\{x, y\}$. For agent $i \in \{0,1,2\}$, write $U_i = T_{(i+1)\bmod 3}$, $V_i = T_{(i+2)\bmod 3}$, and let $n_T = |S \cap T_i|$, $n_U = |S \cap U_i|$, $n_V = |S \cap V_i|$. Define $c_i(\emptyset) = 0$, and for $S \neq \emptyset$:
+\[
+  c_i(S) = \begin{cases}
+    \sqrt{2}, & \text{if } S = \{x\} \text{ or } S = \{y\}, \\
+    2, & \text{if } S \cap \{x,y\} \neq \emptyset \text{ and } |S| \ge 2, \\
+    2, & \text{if } S \cap \{x,y\} = \emptyset \text{ and } \bigl((n_U = 2 \land n_V = 2) \lor (n_T = 2 \land n_U \ge 1 \land n_V \ge 1)\bigr), \\
+    1, & \text{otherwise.}
+  \end{cases}
+\]
+
+\begin{proof}
+\emph{Normalization, monotonicity, and subadditivity.} Clearly $c_i(\emptyset) = 0$. Every nonempty set has cost in $\{1, \sqrt{2}, 2\}$.
+For monotonicity ($S \subseteq T$), if $S = \emptyset$ then $0 \le c_i(T)$. If $S \cap \{x,y\} \neq \emptyset$ and $S \subsetneq T$, then $|T| \ge 2$ and $T \cap \{x,y\} \neq \emptyset$, so $c_i(T) = 2 \ge c_i(S)$. If $S \cap \{x,y\} = \emptyset$ and $T \cap \{x,y\} \neq \emptyset$, then $|T| \ge 2$ (as $S \neq \emptyset$), so $c_i(T) = 2 \ge c_i(S)$. Finally, if both $S$ and $T$ are light-only, the predicate $(n_U = 2 \land n_V = 2) \lor (n_T = 2 \land n_U \ge 1 \land n_V \ge 1)$ is upward-closed in $(n_T, n_U, n_V)$, so $c_i(S) \le c_i(T)$.
+
+Subadditivity is immediate: for any nonempty $S, T \subseteq M_8$, we have $c_i(S) \ge 1$ and $c_i(T) \ge 1$, whereas $c_i(S \cup T) \le 2 \le c_i(S) + c_i(T)$.
+
+\emph{Nonexistence of $\alpha$-$\EFX$ for $\alpha < \sqrt{2}$.}
+Since the non-zero values are $\{1, \sqrt{2}, 2\}$, every strict increase in rank gives a ratio of at least $\min(\sqrt{2}/1,\, 2/\sqrt{2}) = \sqrt{2}$. Thus any allocation admitting a triple $(i, j, e \in X_i)$ with $c_i(X_i \setminus \{e\}) > c_i(X_j)$ satisfies $c_i(X_i \setminus \{e\}) \ge \sqrt{2} \cdot c_i(X_j)$ (and $c_i(X_i \setminus \{e\}) \ge 1 > 0$), refuting $\alpha$-$\EFX$ for all $\alpha < \sqrt{2}$.
+
+Heuristically, placing both heavy chores $x, y$ with a third chore in one bundle leaves a residual bundle of cost $2$ against a lower-cost bundle, whereas splitting $x, y$ across two agents constrains their light chores and pushes light chores onto the third agent where the level-$2$ condition triggers. The complete proof does not rely on this heuristic case split: exhaustive verification over all $3^8 = 6{,}561$ complete allocations confirms that every allocation has a witnessing triple $(i, j, e \in X_i)$ with $c_i(X_i \setminus \{e\}) > 0$ and $c_i(X_i \setminus \{e\}) \ge \sqrt{2} \cdot c_i(X_j)$ (note that $c_i(X_j) = 0$ is allowed when $X_j = \emptyset$). This exhaustive refutation is discharged inside the Lean~4 kernel (\texttt{no\_alphaEFX\_subadditive\_sqrt2}) and independently verified in $\mathbb{Q}(\sqrt{2})$ by \texttt{verify.py}, which additionally confirms sharpness at $\alpha = \sqrt{2}$ with $468$ tight allocations (e.g., $X_0 = \{x,y\}$, $X_1 = \{B_2,C_1,C_2\}$, $X_2 = \{A_1,A_2,B_1\}$).
+\end{proof}
+
+\section{Monotone Weighted-Coverage / Submodular Chores}
+
+We present two explicit weighted-coverage (hence monotone submodular) constructions: a $9$-chore, $6$-atom instance achieving $\alpha < (1+\sqrt{37})/6 \approx 1.18046$, and a minimal $7$-chore, $4$-atom instance achieving $\alpha < 2/\sqrt{3} \approx 1.15470$.
+
+\subsection{Six-Atom Construction: \texorpdfstring{$\alpha < \frac{1+\sqrt{37}}{6}$}{alpha < (1 + sqrt(37))/6}}
+
+\begin{theorem}[6-Atom Submodular Inapproximability]
+\label{thm:submod9}
+There exists a $3$-agent, $9$-chore instance with $6$-atom monotone weighted-coverage (hence submodular) cost functions that admits no $\alpha$-$\EFX$ allocation for any $\alpha < \frac{1+\sqrt{37}}{6} \approx 1.18046$.
+\end{theorem}
+
+\paragraph{Construction.}
+Let $M_9 = \{A_1, A_2, B_1, B_2, C_1, C_2, x_1, x_2, y\}$, with $T_0 = \{A_1,A_2\}$, $T_1 = \{B_1,B_2\}$, $T_2 = \{C_1,C_2\}$, $U_i = T_{(i+1)\bmod 3}$, and $V_i = T_{(i+2)\bmod 3}$. Set the two strictly positive weights
+\[
+  w_1 := \sqrt{37} - 5 \approx 1.08276, \qquad w_2 := 31 - 5\sqrt{37} \approx 0.58619,
+\]
+which satisfy $w_1 > 0$, $w_2 > 0$, $w_2 < w_1 < 2 w_2$, and $5 w_1 + w_2 = 6$. For each agent $i \in \{0,1,2\}$, define the $6$-atom weighted coverage function
+\[
+  c_i(S) := w_1 \Bigl(\chi_{\{y\}}(S) + \chi_{\{x_1\}}(S) + \chi_{\{x_2\}}(S) + \chi_{U_i \cup \{x_1,x_2\}}(S) + \chi_{V_i \cup \{x_1,x_2\}}(S)\Bigr) + w_2\,\chi_{T_i \cup \{y\}}(S).
+\]
+
+\begin{proof}
+Since $w_1, w_2 > 0$ (as $25 < 37$ and $25 \cdot 37 = 925 < 961 = 31^2$), each $c_i$ is a nonnegative linear combination of $6$ coverage indicators, hence normalized, monotone, and submodular.
+
+Observe that $c_i(S)$ depends only on the pair $(k_1, k_2) \in \{0,\dots,5\} \times \{0,1\}$ counting how many $w_1$-atoms and $w_2$-atoms are hit by $S$. Define the formal integer rank $r = 2 k_1 + k_2 \in \{0,1,\dots,11\}$ and $v(r) = \lfloor r/2 \rfloor w_1 + (r \bmod 2) w_2$. (Note that $r = 10$ is unreachable because $k_1 = 5$ forces $y \in S$ and hence $k_2 = 1$, giving $r = 11$; thus the reachable rank set is $\{0,\dots,9,11\}$, and verifying sufficient step inequalities on the enlarged domain $\{0,\dots,11\}$ is valid.) Because $0 < w_2 < w_1$, the sequence $v(0) < v(1) < \dots < v(11) = 6$ is strictly increasing. Let $\alpha^* := \frac{1+\sqrt{37}}{6}$ and note that $(\alpha^*)^2 = \frac{19+\sqrt{37}}{18}$ while $6\alpha^* - 1 = \sqrt{37}$. Direct quadratic-field arithmetic verifies the threshold step inequalities:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item For every $r \in \{0,1,\dots,6\}$, $v(r+1) \ge \alpha^* v(r)$, with exact equality at $r = 5$ ($v(6)/v(5) = \frac{3w_1}{2w_1+w_2} = \frac{3(\sqrt{37}-5)}{21-3\sqrt{37}} = \frac{\sqrt{37}-5}{7-\sqrt{37}} = \frac{1+\sqrt{37}}{6}$) and at $r = 6$ ($v(7)/v(6) = \frac{3w_1+w_2}{3w_1} = \frac{16-2\sqrt{37}}{3(\sqrt{37}-5)} = \frac{1+\sqrt{37}}{6}$).
+  \item For every $r \in \{7,8,9\}$, $v(r+2) > \alpha^* v(r)$ strictly: specifically, $v(9)/v(7) = \frac{4w_1+w_2}{3w_1+w_2} \approx 1.28238 > \alpha^*$, $v(10)/v(8) = \frac{5w_1}{4w_1} = \frac{5}{4} > \alpha^*$, and $v(11)/v(9) = \frac{6}{4w_1+w_2} = \frac{6}{11-\sqrt{37}} = \frac{11+\sqrt{37}}{14} \approx 1.22020 > \alpha^*$.
+\end{itemize}
+By cyclic symmetry of $(c_0, c_1, c_2)$ under $(T_0, T_1, T_2) \mapsto (T_1, T_2, T_0)$ fixing $x_1, x_2, y$, any $\alpha$-$\EFX$ allocation can be cyclically rotated so that $y \in X_0$, reducing the search to $3^8 = 6{,}561$ allocations (equivalently $3^9 = 19{,}683$ without symmetry reduction). Exhaustive verification confirms that every allocation contains a witnessing triple $(i, j, e \in X_i)$ whose ranks satisfy the threshold step above (with $c_i(X_i \setminus \{e\}) > 0$). This is formally certified in Lean~4 (\texttt{no\_alphaEFX\_submodular\_sqrt37}) and independently checked in $\mathbb{Q}(\sqrt{37})$ by \texttt{verify.py}, which also confirms sharpness at $\alpha = \frac{1+\sqrt{37}}{6}$ with $2{,}028$ tight allocations (e.g., $X_0 = \{B_2,C_2,y\}$, $X_1 = \{A_2,C_1,x_2\}$, $X_2 = \{A_1,B_1,x_1\}$).
+\end{proof}
+
+\subsection{Compact Four-Atom Construction: \texorpdfstring{$\alpha < \frac{2}{\sqrt{3}}$}{alpha < 2/sqrt(3)}}
+
+\begin{theorem}[4-Atom Submodular Inapproximability]
+\label{thm:submod7}
+There exists a $3$-agent, $7$-chore instance with $4$-atom monotone weighted-coverage (hence submodular) cost functions that admits no $\alpha$-$\EFX$ allocation for any $\alpha < \frac{2}{\sqrt{3}} \approx 1.15470$.
+\end{theorem}
+
+\paragraph{Construction.}
+Let $M_7 = \{A_1, A_2, B_1, B_2, C_1, C_2, x\}$, with $T_0 = \{A_1,A_2\}$, $T_1 = \{B_1,B_2\}$, $T_2 = \{C_1,C_2\}$, $U_i = T_{(i+1)\bmod 3}$, and $V_i = T_{(i+2)\bmod 3}$. Set the two strictly positive weights
+\[
+  w_1 := 2 - \sqrt{3} \approx 0.26795, \qquad w_2 := \sqrt{3} - 1 \approx 0.73205,
+\]
+and define for each agent $i \in \{0,1,2\}$ the $4$-atom weighted coverage function
+\[
+  c_i(S) := w_1\bigl(\chi_{U_i \cup \{x\}}(S) + \chi_{V_i \cup \{x\}}(S)\bigr) + w_2\bigl(\chi_{T_i \cup U_i}(S) + \chi_{T_i \cup V_i}(S)\bigr).
+\]
+
+\begin{proof}
+Since $1 < \sqrt{3} < 2$, both $w_1$ and $w_2$ are strictly positive, so each $c_i$ is normalized, monotone, and submodular. Let $k_1 \in \{0,1,2\}$ be the number of $w_1$-atoms hit by $S$ and $k_2 \in \{0,1,2\}$ be the number of $w_2$-atoms hit by $S$. Notice that $(k_1, k_2) = (1, 0)$ is impossible (if $S$ hits $U_i \cup \{x\}$ without hitting $T_i \cup U_i$, then $x \in S$, which hits both $w_1$-atoms), and $(k_1, k_2) = (0, 1)$ is impossible (if $S$ misses $U_i, V_i, x$, then $S \subseteq T_i$, which hits either $0$ or both $w_2$-atoms). Thus $c_i(S)$ takes only the $7$ strictly increasing values:
+\[
+  0 \;<\; 4 - 2\sqrt{3} \;<\; 1 \;<\; 3 - \sqrt{3} \;<\; 2\sqrt{3} - 2 \;<\; \sqrt{3} \;<\; 2,
+\]
+corresponding to $(k_1, k_2) \in \{(0,0),(2,0),(1,1),(2,1),(0,2),(1,2),(2,2)\}$. Remarkably, \emph{every} adjacent ratio among the six non-zero values is at least $\frac{2}{\sqrt{3}}$:
+\[
+  \frac{1}{4-2\sqrt{3}} = \frac{2+\sqrt{3}}{2} > \frac{2}{\sqrt{3}}, \quad
+  \frac{3-\sqrt{3}}{1} > \frac{2}{\sqrt{3}}, \quad
+  \frac{2\sqrt{3}-2}{3-\sqrt{3}} = \frac{2}{\sqrt{3}}, \quad
+  \frac{\sqrt{3}}{2\sqrt{3}-2} > \frac{2}{\sqrt{3}}, \quad
+  \frac{2}{\sqrt{3}} = \frac{2}{\sqrt{3}}.
+\]
+Hence any witnessing triple $(i, j, e \in X_i)$ with strictly higher rank for $X_i \setminus \{e\}$ than $X_j$ certifies $c_i(X_i \setminus \{e\}) > 0$ and $c_i(X_i \setminus \{e\}) \ge \frac{2}{\sqrt{3}} c_i(X_j)$. Exhaustive verification over all $3^7 = 2{,}187$ allocations confirms that no allocation escapes this obstruction. This is formally certified in Lean~4 (\texttt{no\_alphaEFX\_submodular\_4atom\_sqrt3}) and independently checked in $\mathbb{Q}(\sqrt{3})$ by \texttt{verify.py}, which also confirms sharpness at $\alpha = \frac{2}{\sqrt{3}}$ with $276$ tight allocations (e.g., $X_0 = \{C_1,C_2,x\}$, $X_1 = \{A_2,B_2\}$, $X_2 = \{A_1,B_1\}$).
+\end{proof}
+
+\section{Extension to Strictly Monotone Costs and Formal Verification}
+\label{sec:strict}
+
+\begin{theorem}[Strict Monotonicity Perturbation and Transfer]
+\label{thm:strict}
+Let $c : 2^M \to \R$ be normalized, monotone, and submodular (respectively subadditive), and let $\varepsilon > 0$. Define $c^\varepsilon(S) := c(S) + \varepsilon |S|$. Then $c^\varepsilon$ is normalized, \emph{strictly} monotone, and submodular (respectively subadditive). Moreover, if a finite $n$-agent, $m$-chore instance with monotone costs $(c_i)$ admits no $\alpha$-$\EFX$ allocation for a given $\alpha \ge 0$, then there exists $\varepsilon_0 > 0$ such that for all $0 < \varepsilon < \varepsilon_0$, the strictly monotone instance $(c_i^\varepsilon)$ admits no $\alpha$-$\EFX$ (equivalently, no $\alpha$-$\EFX_+$) allocation.
+\end{theorem}
+
+\begin{proof}
+Since $S \mapsto \varepsilon |S|$ is normalized, strictly monotone, and modular ($|S \cup T| + |S \cap T| = |S| + |T|$), adding it preserves normalization, submodularity, and subadditivity while upgrading monotonicity to strict monotonicity. For any fixed $\alpha \ge 0$ and each of the finitely many complete allocations $X$, choose a witnessing triple $(i, j, e \in X_i)$ with $c_i(X_i \setminus \{e\}) - \alpha c_i(X_j) > 0$, and let $\delta > 0$ be the minimum of this gap over all complete allocations. For any $0 < \varepsilon < \delta / (\alpha m + 1)$, we have
+\[
+  c_i^\varepsilon(X_i \setminus \{e\}) - \alpha c_i^\varepsilon(X_j)
+  \ge \delta - \varepsilon \alpha |X_j|
+  \ge \delta - \varepsilon \alpha m > 0.
+\]
+Thus $X$ is not $\alpha$-$\EFX$ under $(c_i^\varepsilon)$, and strict monotonicity implies $c_i^\varepsilon(X_i) - c_i^\varepsilon(X_i \setminus \{e\}) \ge \varepsilon > 0$, so $X$ is not $\alpha$-$\EFX_+$ either.
+\end{proof}
+
+\begin{remark}[Quantifier Order and Coverage Atoms under Perturbation]
+In Theorem~\ref{thm:strict}, the perturbation threshold $\varepsilon_0(\alpha)$ depends on the fixed $\alpha < \alpha^*$; no single fixed $\varepsilon > 0$ preserves non-existence simultaneously for all $\alpha < \alpha^*$ on our three instances (for each instance, the tight balanced allocation cited above satisfies $|X_i| - 1 \le |X_j|$ with nonempty $X_j$, so adding $\varepsilon |S|$ strictly relaxes every tight inequality at $\alpha^*$). Moreover, adding $\varepsilon |S| = \sum_{e \in M} \varepsilon \chi_{\{e\}}(S)$ preserves membership in weighted-coverage / submodular costs, but introduces singleton atoms and therefore does not preserve the $4$-atom or $6$-atom count.
+\end{remark}
+
+Every main non-existence and transfer theorem in this paper is formally verified end-to-end in Lean~4 (\texttt{v4.37.0-rc1} with Mathlib); the complete source resides in \texttt{lean/ChoresEfxInapprox.lean}, and Table~\ref{tab:lean} summarizes the verified declarations. (The sharpness counts of $468$, $2{,}028$, and $276$ tight allocations at $\alpha = \alpha^*$ are verified by \texttt{verify.py} rather than Lean~4.) Crucially, the exhaustive allocation checks use pure natural-number rank reductions discharged directly by the Lean~4 kernel via \texttt{decide}, with \textbf{zero \texttt{sorry}} and \textbf{zero \texttt{native\_decide}} (no \texttt{Lean.ofReduceBool} trust assumption). Running \texttt{lean/Audit.lean} confirms that all six audited theorems depend solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{End-to-end Lean~4 formalization map (\texttt{lean/ChoresEfxInapprox.lean}).}
+\label{tab:lean}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Declaration (in \texttt{ChoresEfxInapprox}) & Axioms \\
+\midrule
+Theorem~\ref{thm:subadd} ($\sqrt{2}$) & \texttt{no\_alphaEFX\_subadditive\_sqrt2} & Standard 3 only \\
+Theorem~\ref{thm:submod9} ($\frac{1+\sqrt{37}}{6}$) & \texttt{no\_alphaEFX\_submodular\_sqrt37} & Standard 3 only \\
+Theorem~\ref{thm:submod7} ($\frac{2}{\sqrt{3}}$) & \texttt{no\_alphaEFX\_submodular\_4atom\_sqrt3} & Standard 3 only \\
+Theorem~\ref{thm:strict} (part 1: structure) & \texttt{strictly\_monotone\_perturbation} & Standard 3 only \\
+Theorem~\ref{thm:strict} (part 2: transfer) & \texttt{strictly\_monotone\_alphaEFX\_transfer} & Standard 3 only \\
+Coverage $\Rightarrow$ Submodular & \texttt{weightedCoverage\_submodular} & Standard 3 only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently of Lean~4, the standalone zero-dependency Python script \texttt{verify.py} implements exact arithmetic in $\mathbb{Q}(\sqrt{D})$ ($D \in \{2, 37, 3\}$) using Python's \texttt{fractions.Fraction} (zero floating-point operations), verifying normalization, monotonicity, subadditivity/submodularity, and all $3^7$, $3^8$, and $3^9$ complete allocations in under two seconds.
+
+\begin{remark}[Open Gap for Three Agents]
+For three agents with monotone subadditive chores, the best known lower and upper bounds are now $\sqrt{2} \approx 1.41421$ (Theorem~\ref{thm:subadd}) and $2$~\cite{Afshinmehr2024}. For three agents with monotone submodular chores, the gap stands between $\frac{1+\sqrt{37}}{6} \approx 1.18046$ (Theorem~\ref{thm:submod9}) and $2$. Closing either gap remains an intriguing open problem.
+\end{remark}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

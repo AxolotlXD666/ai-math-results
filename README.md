@@ -8,10 +8,22 @@ This repository is intended as an open archive for independent inspection rather
 
 ## Navigating the collection
 
-The current catalogue contains 14 self-contained results organized into two research families (`Boolean Function & Circuit Complexity` and `Combinatorics on Words`):
+The current catalogue contains 16 self-contained results organized into four research families (`Number Theory`, `Algorithmic Game Theory & Fair Division`, `Boolean Function & Circuit Complexity`, and `Combinatorics on Words`):
 
 - Each entry lives under [`results/<date>-<slug>/`](results/) with a uniform layout: `paper.pdf`, `paper.tex`, and `references.bib` (English manuscript), `PROOF.md` (detailed Chinese proof manuscript, where provided), `verify.py` (standalone Python 3 check), `result.json` (machine-readable metadata), and `lean/` (standalone Lean 4 project with `Audit.lean`).
 - Every `results/*/lean` project and accompanying `verify.py` script is built and audited automatically by [GitHub Actions](.github/workflows/lean.yml).
+
+### Number Theory
+
+| ID | Result | Main Statement | AI Models | Artifacts |
+| :--- | :--- | :--- | :--- | :--- |
+| **M11** | [Four New Narrow Admissible `k`-Tuple Upper Bounds (`k = 1473, 3096, 3097, 3098`)](results/2027-01-02-narrow-admissible-ktuples/) | Two base constructions yielding four explicit admissible `k`-tuples strictly improving MIT Polymath8 database entries (Engelsma, entry date 2013-06-27): `H(1473) ≤ 12060` (`-6`), `H(3096) ≤ 27562` (`-4`), `H(3097) ≤ 27570` (`-4`), and `H(3098) ≤ 27578` (`-2`), formally verified end-to-end in pure Lean 4 (`8` theorems, zero Mathlib, zero `sorry` / `native_decide`). | Gemini Carbon | [Paper](results/2027-01-02-narrow-admissible-ktuples/paper.pdf) · [Lean 4](results/2027-01-02-narrow-admissible-ktuples/lean/) |
+
+### Algorithmic Game Theory & Fair Division
+
+| ID | Result | Main Statement | AI Models | Artifacts |
+| :--- | :--- | :--- | :--- | :--- |
+| **M10** | [Tighter `α`-EFX Inapproximability for Complement-Free Chores with Three Agents](results/2027-01-02-chores-efx-inapproximability/) | Explicit 3-agent counterexamples breaking both three-agent bounds of Christoforidis (`arXiv:2605.21448`): monotone subadditive `α < √2 ≈ 1.41421` (`m = 8`, 3 non-zero levels `{1, √2, 2}`, `+59.4%` gap over `2^(1/3)`), 6-atom weighted-coverage / submodular `α < (1 + √37)/6 ≈ 1.18046` (`m = 9`, `3.43×` gap over `20/19`), compact 4-atom submodular `α < 2/√3 ≈ 1.15470` (`m = 7`), plus fixed-`α` strictly monotone `EFX₀ = EFX₊` perturbation transfer (`6` Lean theorems, zero `sorry` / `native_decide`). | Gemini Carbon | [Paper](results/2027-01-02-chores-efx-inapproximability/paper.pdf) · [Lean 4](results/2027-01-02-chores-efx-inapproximability/lean/) |
 
 ### Boolean Function & Circuit Complexity
 
@@ -41,7 +53,7 @@ The current catalogue contains 14 self-contained results organized into two rese
 
 The collection originates from two complementary AI-assisted mathematical workflows:
 
-- **Boolean Function & Circuit Complexity (`M01`–`M09`)**: developed through interactive problem formulation, parallel proof search, independent red-team auditing, and Lean 4 formalization (`v4.37.0-rc1`; standalone zero-dependency for `M01`–`M05`, with Mathlib for `M06`–`M09`), followed by structured mathematical prose revision. Each paper records the exact models involved.
+- **Number Theory / Boolean Function & Circuit Complexity / Algorithmic Game Theory (`M01`–`M11`)**: developed through interactive problem formulation, parallel proof search, independent red-team auditing, and Lean 4 formalization (`v4.37.0-rc1`; standalone zero-dependency for `M01`–`M05` and `M11`, with Mathlib for `M06`–`M10`), followed by structured mathematical prose revision. Each paper records the exact models involved.
 - **Combinatorics on Words (`P70`, `P87`, `P93`, `P94`, `P95`)**: discovered, proved, and formalized in Lean 4/Mathlib through an automated research pipeline (`ReasLab`), then independently audited for logical completeness, boundary cases, and literature alignment before being written up in the unified manuscript template.
 
 ## Versions, verification, and license

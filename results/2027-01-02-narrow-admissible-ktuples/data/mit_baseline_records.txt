@@ -1,0 +1,9 @@
+# MIT Polymath8 Narrow Admissible Tuples Baseline (direct --mit input format: k H author)
+# Source: https://math.mit.edu/~primegaps/ (entry date 2013-06-27; page updated 2019-02-05)
+1473 12066 Engelsma
+1474 12072 Sutherland
+3096 27566 Engelsma
+3097 27574 Engelsma
+3098 27580 Engelsma
+3099 27588 Engelsma
+3100 27608 Engelsma

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "M11",
+  "result_dir": "2027-01-02-narrow-admissible-ktuples",
+  "title": "Four New Narrow Admissible k-Tuple Upper Bounds Improving the MIT Polymath8 Database",
+  "field": "number-theory",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M11",
+  "date": "2027-01-02",
+  "theorems": [
+    "NarrowAdmissible.admissible_of_gt_length",
+    "NarrowAdmissible.IsAdmissible.of_subset",
+    "NarrowAdmissible.IsAdmissible.shift_sub",
+    "NarrowAdmissible.admissible_of_bitTree_cert",
+    "NarrowAdmissible.narrow_admissible_1473",
+    "NarrowAdmissible.narrow_admissible_3098",
+    "NarrowAdmissible.narrow_admissible_3097",
+    "NarrowAdmissible.narrow_admissible_3096"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "NarrowAdmissibleData",
+      "NarrowAdmissible"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

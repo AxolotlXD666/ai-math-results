@@ -1,0 +1,13 @@
+# MIT Polymath8 Narrow Admissible Tuples Database Baseline Snapshot
+# Source: https://math.mit.edu/~primegaps/
+# Retrieved: 2027-01-02 (database page last updated: 2019-02-05)
+# Format below: raw JavaScript table rows for k in {1473, 1474, 3096, 3097, 3098, 3099, 3100}
+# Columns: [k, diameter, tuple_link, entry_date, author, notes]
+
+[1473, 12066, "tuples/admissible_1473_12066.txt", "2013-06-27", "Engelsma", ""]
+[1474, 12072, "tuples/admissible_1474_12072.txt", "2013-06-27", "Sutherland", ""]
+[3096, 27566, "tuples/admissible_3096_27566.txt", "2013-06-27", "Engelsma", ""]
+[3097, 27574, "tuples/admissible_3097_27574.txt", "2013-06-27", "Engelsma", ""]
+[3098, 27580, "tuples/admissible_3098_27580.txt", "2013-06-27", "Engelsma", ""]
+[3099, 27588, "tuples/admissible_3099_27588.txt", "2013-06-27", "Engelsma", ""]
+[3100, 27608, "tuples/admissible_3100_27608.txt", "2013-06-27", "Engelsma", ""]

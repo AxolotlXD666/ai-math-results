@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\title{Four New Narrow Admissible $k$-Tuple Upper Bounds\\Improving the MIT Polymath8 Database ($k = 1473, 3096, 3097, 3098$)}
+\author{Autonomous Mathematical Discovery Project (M11)}
+\date{January 2, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite set $\mathcal{H} = \{h_1 < h_2 < \dots < h_k\} \subset \mathbb{Z}_{\ge 0}$ is \emph{admissible} if for every prime $p$, its elements do not cover all $p$ residue classes modulo $p$. Let $H(k)$ denote the minimum diameter $h_k - h_1$ over all admissible $k$-tuples, a central combinatorial parameter in the Hardy--Littlewood prime $k$-tuples conjecture and the Zhang--Maynard--Polymath8 bounds on prime gaps. Building on hybrid Schinzel--Sutherland sieves, we apply \emph{Selective-Schinzel Active-Band Simulated Annealing}, relaxing the contiguous prime prefix $p \le y$ while retaining $0 \pmod p$ as an explicit candidate residue. From two base constructions we obtain four explicit admissible $k$-tuples strictly improving records attributed to Engelsma (MIT database entry date 2013-06-27) in the MIT Polymath8 Narrow Admissible Tuples database:
+\[
+H(1473) \le 12060 \text{ (vs.\ } 12066\text{)}, \quad
+H(3096) \le 27562 \text{ (vs.\ } 27566\text{)}, \quad
+H(3097) \le 27570 \text{ (vs.\ } 27574\text{)}, \quad
+H(3098) \le 27578 \text{ (vs.\ } 27580\text{)}.
+\]
+The $k = 3097$ and $k = 3096$ tuples are nested sub-tuples derived from our $k = 3098$ construction, and sliding-window checks confirm that none of the four diameters can be obtained by sub-tuple extraction from adjacent larger MIT records ($1474 \le K \le 1483$ and $3097 \le K \le 3110$). All four upper bounds are formally verified end-to-end in pure Lean~4 (zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}) via a \texttt{BitTree} arithmetic-progression-skip reflection theorem.
+\end{abstract}
+
+\section{Introduction}
+For each integer $k \ge 2$, the Hardy--Littlewood prime $k$-tuples conjecture asserts that an integer tuple $\mathcal{H} = \{h_1 < \dots < h_k\}$ admits infinitely many translations $n + \mathcal{H}$ consisting entirely of primes whenever $\mathcal{H}$ is \emph{admissible}:
+\[
+\forall p \text{ prime}, \quad \#\{h \bmod p : h \in \mathcal{H}\} < p.
+\]
+Following the breakthroughs of Zhang~\cite{Zhang2014}, Maynard~\cite{Maynard2015}, and the Polymath8 project~\cite{Polymath8a,Polymath8b}, minimizing the diameter $H(k) = \min_{\mathcal{H}} (h_k - h_1)$ sharpens explicit constants in bounded-gaps estimates, although individual finite-$k$ record improvements represent computational number-theory refinements rather than new asymptotic prime-gap theorems. The primary public registry of narrowest known admissible $k$-tuples for $2 \le k \le 5000$ is maintained by A.~V.~Sutherland at MIT~\cite{SutherlandDB} (last recorded update February~5, 2019; snapshot excerpt archived in \texttt{data/mit\_baseline\_excerpt.txt}). For $k \ge 343$, exact optimality remains open; the four baseline entries targeted here are attributed to Engelsma with MIT database entry date \texttt{2013-06-27}. To the best of our search of public registries and literature as of January~2, 2027, no narrower tuples have been reported for these four values of $k$.
+
+\begin{theorem}[Main Result]\label{thm:main}
+There exist explicit admissible $k$-tuples establishing the following upper bounds:
+\begin{align*}
+H(1473) &\le 12060 \quad (\text{improving MIT baseline } 12066 \text{ by } -6),\\
+H(3096) &\le 27562 \quad (\text{improving MIT baseline } 27566 \text{ by } -4),\\
+H(3097) &\le 27570 \quad (\text{improving MIT baseline } 27574 \text{ by } -4),\\
+H(3098) &\le 27578 \quad (\text{improving MIT baseline } 27580 \text{ by } -2).
+\end{align*}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$k$ & MIT Baseline (Author, Entry Date) & New $H(k)$ & Improvement & Primes $\le k$ & Certificate File \\
+\midrule
+1473 & 12066 (Engelsma, 2013-06-27) & \textbf{12060} & $-6$ & 233 & \texttt{admissible\_1473\_12060.txt} \\
+3096 & 27566 (Engelsma, 2013-06-27) & \textbf{27562} & $-4$ & 442 & \texttt{admissible\_3096\_27562.txt} \\
+3097 & 27574 (Engelsma, 2013-06-27) & \textbf{27570} & $-4$ & 442 & \texttt{admissible\_3097\_27570.txt} \\
+3098 & 27580 (Engelsma, 2013-06-27) & \textbf{27578} & $-2$ & 442 & \texttt{admissible\_3098\_27578.txt} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of new narrow admissible $k$-tuple bounds verified in Lean~4 ($\pi(1473) = 233$, $\pi(3096) = \pi(3097) = \pi(3098) = 442$ with largest prime $3089$).}
+\label{tab:records}
+\end{table}
+
+\section{Selective-Schinzel Active-Band Simulated Annealing}
+Every known narrowest admissible $k$-tuple for $k \ge 2$ consists of integers of uniform parity; by translation, we restrict to even tuples $\mathcal{H} = \{2(m - m_0) : m \in M\}$ where $M \subset [a_0, a_0 + L]$. Modulo $2$, $\mathcal{H}$ automatically avoids $1 \pmod 2$. For any odd prime $p$, $2(m - m_0)$ avoids $2(r - m_0) \pmod p$ if and only if $m$ avoids $r \pmod p$. For any prime $p > k$, the pigeonhole principle guarantees at least one avoided residue class automatically.
+
+As surveyed by Sutherland~\cite{SutherlandNotes}, hybrid Schinzel--greedy sieves fix a contiguous prefix $r_p = 0$ for odd primes $3 \le p \le y$ (retaining $y$-rough integers $S_0 \subset [a_0, a_0 + L]$) and then choose low-occupancy residues for larger primes $y < p \le k$. Our solver (\texttt{scripts/selective\_schinzel\_sa.cpp}) combines two engineering refinements:
+\begin{enumerate}
+\item \textbf{Active-Band Compression.} For $y \approx k/14$, most primes $p \in (y, k]$ already have an empty residue class in $S_0$ (zero cost). Only a compact active band $V$ of primes requires residue selection; for each $p \in V$ we retain residue buckets $B_{p,r} = \{m \in S_0 : m \equiv r \pmod p\}$ of size at most $\min_{r'} |B_{p,r'}| + 6$ together with $r = 0$. (For instance, on $k = 1473, a_0 = 346, y = 105$, the initial sieve leaves $1{,}584$ survivors and $54$ active primes with maximum candidate bucket size $11$.) Incremental updates to the kill count $|\bigcup_{p \in V} B_{p,r_p}|$ achieve $\sim 2.4 \times 10^7$ simulated annealing moves per second per CPU thread.
+\item \textbf{Non-Contiguous Borderline Relaxation.} Lowering the hard prefix threshold to $y \approx k/14$ while explicitly retaining $r_p = 0$ among each active prime's candidate buckets allows joint simulated annealing to selectively displace individual borderline primes off $0 \pmod p$ while keeping others at $0 \pmod p$. For example, our $k = 1473$ base tuple in half-coordinates $346 + \mathcal{H}_{1473}/2 \subset [346, 6376]$ retains $r_p = 0$ for $p \in \{151, 167\}$ while shifting $p \in \{149, 157, 163\}$ to non-zero residues ($30, 112, 34$, respectively), packing $1473$ admissible points into $[0, 12060]$.
+\end{enumerate}
+
+\paragraph{Two Base Constructions and Nested Derivation.}
+Our four upper bounds arise from two independent base constructions:
+\begin{itemize}
+\item \textbf{Base 1 ($k = 1473$):} Discovered on search window $[a_0, a_0 + L) = [346, 6379)$ with $y = 105$, yielding $\mathcal{H}_{1473}$ of diameter $12060$ (half-coordinate shift $b = 346$).
+\item \textbf{Base 2 ($k = 3098$, deriving $k = 3097, 3096$):} Extracted from a wider active-band search with $y = 221$ and verified to be reconstructible on the half-coordinate window $[1423, 15213)$ ($3{,}258$ initial sieve survivors, $87$ active primes, maximum candidate bucket size $10$; all $3{,}098$ half-coordinates lie in $[1423, 15212]$ and survive the hard sieve). Shifting by $h = 2(m - 1423)$ gives $\mathcal{H}_{3098} \subset [0, 27578]$. Dropping the final element $27578$ yields $\mathcal{H}_{3097} = \mathcal{H}_{3098}[:-1]$ of diameter $27570$, and dropping both endpoints $0$ and $27578$ and shifting by $-8$ yields $\mathcal{H}_{3096} = \{h - 8 : h \in \mathcal{H}_{3098}[1:-1]\}$ of diameter $27562$.
+\end{itemize}
+Sliding-window checks over MIT's adjacent larger records ($1474 \le K \le 1483$ for $k = 1473$, and $3097 \le K \le 3110$ for $k \in \{3096, 3097, 3098\}$) confirm that none of these four diameters can be extracted from those larger tuples.
+
+\section{End-to-End Formal Verification in Pure Lean~4}
+To eliminate any reliance on unverified search code or external libraries, we formalize the four upper bounds of Theorem~\ref{thm:main} end-to-end in pure Lean~4 (\texttt{leanprover/lean4:v4.37.0-rc1}, zero Mathlib dependencies). The Lean theorems establish the existence of strictly increasing admissible tuples with the exact stated lengths and diameters (historical attribution and database priority are external to Lean). Rather than naively checking $3098 \times 442 \approx 1.37 \times 10^6$ modular reductions in the Lean kernel, we prove a general reflection theorem (\texttt{NarrowAdmissible.admissible\_of\_bitTree\_cert}):
+\begin{itemize}
+\item Each half-coordinate set $M \subset [0, L]$ is encoded as a balanced binary tree \texttt{BitTree} of 64-bit natural numbers: \texttt{tree1473} has depth~$7$ ($128$ leaves, capacity $8{,}192$) and \texttt{tree3098} has depth~$8$ ($256$ leaves, capacity $16{,}384$). Collecting set bits in descending tail-recursive order yields a provably strictly increasing list.
+\item For every prime $p > k$, our pure-Lean pigeonhole theorem \texttt{admissible\_of\_gt\_length} supplies an avoided residue automatically.
+\item For $0 \le n \le k$, a flat certificate list \texttt{cert} of length $k + 1$ indexed by $n$ supplies $(0, 0)$ for $n < 2$, $(1, 1)$ for $n = 2$, a nontrivial divisor witness $(0, d)$ with $2 \le d < n$ and $d \mid n$ for composite $n$, and an avoided residue $(1, r)$ with $r < n$ for each odd prime $p = n \le k$. Each odd prime witness is verified by an arithmetic-progression-skip scan \texttt{checkSkip} visiting $r, r + p, r + 2p, \dots \le L$: this performs exactly $\lfloor (L - r)/p \rfloor + 1$ bit lookups per prime (bounded above by the recursion fuel $\lfloor L/p \rfloor + 1$), totaling $10{,}623$ lookups for $k = 1473$ and $25{,}609$ for $k = 3098$.
+\item All concrete certificate checks close by definitional equality (\texttt{rfl}) inside the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and only standard Lean~4 axioms, audited in \texttt{lean/Audit.lean}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Engelsma2006} T.~J.~Engelsma, \emph{$k$-tuple permissible patterns}, archived in~\cite{SutherlandDB} (entry date 2013-06-27).
+\bibitem{Zhang2014} Y.~Zhang, \emph{Bounded gaps between primes}, Annals of Mathematics \textbf{179} (2014), 1121--1174.
+\bibitem{Maynard2015} J.~Maynard, \emph{Small gaps between primes}, Annals of Mathematics \textbf{181} (2015), 383--413.
+\bibitem{Polymath8a} D.~H.~J.~Polymath, \emph{New equidistribution estimates of Zhang type}, Algebra \& Number Theory \textbf{8} (2014), 2067--2199.
+\bibitem{Polymath8b} D.~H.~J.~Polymath, \emph{Variants of the Selberg sieve, and bounded intervals containing many primes}, Research in the Mathematical Sciences \textbf{1}:12 (2014).
+\bibitem{SutherlandNotes} A.~V.~Sutherland, \emph{Narrow Admissible Tuples}, Oberwolfach Lecture Notes, \url{https://math.mit.edu/~drew/PrimeGapsOberwolfach3.pdf}.
+\bibitem{SutherlandDB} A.~V.~Sutherland, \emph{Narrow Admissible Tuples Database}, MIT, \url{https://math.mit.edu/~primegaps/}.
+\end{thebibliography}
+
+\end{document}

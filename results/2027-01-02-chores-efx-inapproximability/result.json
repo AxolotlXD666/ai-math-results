@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "M10",
+  "result_dir": "2027-01-02-chores-efx-inapproximability",
+  "title": "Tighter alpha-EFX inapproximability for complement-free chores with three agents",
+  "field": "algorithmic-game-theory",
+  "status": "SOLVED_E4",
+  "level": "E4",
+  "originality": "UNKNOWN",
+  "source": "standalone:M10",
+  "date": "2027-01-02",
+  "theorems": [
+    "ChoresEfxInapprox.strictly_monotone_perturbation",
+    "ChoresEfxInapprox.strictly_monotone_alphaEFX_transfer",
+    "ChoresEfxInapprox.weightedCoverage_submodular",
+    "ChoresEfxInapprox.no_alphaEFX_subadditive_sqrt2",
+    "ChoresEfxInapprox.no_alphaEFX_submodular_sqrt37",
+    "ChoresEfxInapprox.no_alphaEFX_submodular_4atom_sqrt3"
+  ],
+  "lean": {
+    "dir": "lean",
+    "targets": [
+      "ChoresEfxInapprox"
+    ],
+    "audit": "Audit.lean"
+  },
+  "verify": {
+    "command": "python3 verify.py"
+  }
+}

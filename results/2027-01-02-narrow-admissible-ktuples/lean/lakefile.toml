@@ -1,0 +1,9 @@
+name = "narrow-admissible-ktuples"
+version = "0.1.0"
+defaultTargets = ["NarrowAdmissible"]
+
+[[lean_lib]]
+name = "NarrowAdmissibleData"
+
+[[lean_lib]]
+name = "NarrowAdmissible"
