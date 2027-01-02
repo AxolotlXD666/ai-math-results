@@ -111,6 +111,6 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "chores-efx-inapproximability",
+  "name": "chores_efx_inapproximability",
   "lakeDir": ".lake"
 }

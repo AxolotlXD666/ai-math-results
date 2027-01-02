@@ -151,12 +151,14 @@ def verify_lean_data(tuples: dict[int, list[int]]) -> None:
 
 def verify_lean_hygiene() -> None:
     for p in sorted((ROOT / "lean").glob("*.lean")):
+        if p.name == "Challenge.lean":
+            continue  # Palomar Challenge specification intentionally uses `sorry` placeholders
         txt = p.read_text(encoding="utf-8")
         clean = re.sub(r"/-.*?-/", "", txt, flags=re.S)
         clean = re.sub(r"--.*", "", clean)
         for bad in ("sorry", "admit", "native_decide"):
             assert not re.search(rf"\b{bad}\b", clean), f"Forbidden token `{bad}` in {p.name}"
-    print("  [OK] Lean hygiene passed (zero sorry / admit / native_decide).")
+    print("  [OK] Lean hygiene passed (zero sorry / admit / native_decide in proof modules).")
 
 
 def verify_reconstruction_windows(tuples: dict[int, list[int]]) -> None:

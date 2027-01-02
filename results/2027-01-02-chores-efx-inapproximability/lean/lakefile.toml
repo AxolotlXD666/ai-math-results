@@ -1,4 +1,4 @@
-name = "chores-efx-inapproximability"
+name = "chores_efx_inapproximability"
 version = "0.1.0"
 defaultTargets = ["ChoresEfxInapprox", "Challenge", "Solution"]
 

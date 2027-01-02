@@ -79,7 +79,7 @@ theorem exists_mpath_from_zero {n : Nat} (v : Vert n) : Nonempty (MPath (zeroVer
           · funext i
             simp only [w, setBit, u, idx]
             by_cases hi : i = ⟨k, hk⟩
-            · subst hi; simp [hv]
+            · subst hi; simpa [idx] using hv
             · have hne : i.val ≠ k := fun h => hi (Fin.ext h)
               have hlt : (i.val < k + 1) ↔ (i.val < k) := by omega
               simp [hi, hlt]
@@ -94,6 +94,7 @@ theorem exists_mpath_from_zero {n : Nat} (v : Vert n) : Nonempty (MPath (zeroVer
             simp [idx, hvf]
           · have hlt : (i.val < k + 1) ↔ (i.val < k) := by omega
             simp [hlt]
+        change Nonempty (MPath (zeroVert n) w)
         rw [heq]; exact ⟨p⟩
   rcases step n (Nat.le_refl n) with ⟨p⟩
   have heq : (fun i : Fin n => if i.val < n then v i else false) = v := by
