@@ -1,20 +1,19 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,a4paper]{article}
 
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!60!black
-}
-
-\newtheorem{theorem}{Theorem}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -23,11 +22,14 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
 \newcommand{\EFX}{\mathrm{EFX}}
 \newcommand{\R}{\mathbb{R}}
 
-\title{Tighter $\alpha$-EFX Inapproximability for Complement-Free Chores with Three Agents}
-\author{Automated Mathematical Discovery \& Formal Verification}
+\title{\textbf{Tighter $\alpha$-EFX Inapproximability for Complement-Free Chores with Three Agents}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
 \date{January 2027}
 
 \begin{document}
@@ -61,7 +63,8 @@ Because the $255$-agent coding-theoretic construction of~\cite{Chr26} inherently
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \caption{Comparison of three-agent $\alpha$-$\EFX$ inapproximability bounds for complement-free chores.}
 \label{tab:comparison}
 \begin{tabular}{@{}llllll@{}}
@@ -223,7 +226,7 @@ Thus $X$ is not $\alpha$-$\EFX$ under $(c_i^\varepsilon)$, and strict monotonici
 In Theorem~\ref{thm:strict}, the perturbation threshold $\varepsilon_0(\alpha)$ depends on the fixed $\alpha < \alpha^*$; no single fixed $\varepsilon > 0$ preserves non-existence simultaneously for all $\alpha < \alpha^*$ on our three instances (for each instance, the tight balanced allocation cited above satisfies $|X_i| - 1 \le |X_j|$ with nonempty $X_j$, so adding $\varepsilon |S|$ strictly relaxes every tight inequality at $\alpha^*$). Moreover, adding $\varepsilon |S| = \sum_{e \in M} \varepsilon \chi_{\{e\}}(S)$ preserves membership in weighted-coverage / submodular costs, but introduces singleton atoms and therefore does not preserve the $4$-atom or $6$-atom count.
 \end{remark}
 
-Every main non-existence and transfer theorem in this paper is formally verified end-to-end in Lean~4 (\texttt{v4.37.0-rc1} with Mathlib); the complete source resides in \texttt{lean/ChoresEfxInapprox.lean}, and Table~\ref{tab:lean} summarizes the verified declarations. (The sharpness counts of $468$, $2{,}028$, and $276$ tight allocations at $\alpha = \alpha^*$ are verified by \texttt{verify.py} rather than Lean~4.) Crucially, the exhaustive allocation checks use pure natural-number rank reductions discharged directly by the Lean~4 kernel via \texttt{decide}, with \textbf{zero \texttt{sorry}} and \textbf{zero \texttt{native\_decide}} (no \texttt{Lean.ofReduceBool} trust assumption). Running \texttt{lean/Audit.lean} confirms that all six audited theorems depend solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Every main non-existence and transfer theorem in this paper is formally verified end-to-end in Lean~4 (\texttt{v4.37.0-rc1} with Mathlib); the complete source resides in \texttt{lean/\allowbreak ChoresEfxInapprox.lean}, and Table~\ref{tab:lean} summarizes the verified declarations. (The sharpness counts of $468$, $2{,}028$, and $276$ tight allocations at $\alpha = \alpha^*$ are verified by \texttt{verify.py} rather than Lean~4.) Crucially, the exhaustive allocation checks use pure natural-number rank reductions discharged directly by the Lean~4 kernel via \texttt{decide}, with \textbf{zero \texttt{sorry}} and \textbf{zero \texttt{native\_decide}} (no \texttt{Lean.\allowbreak ofReduceBool} trust assumption). Running \texttt{lean/Audit.lean} confirms that all six audited theorems depend solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 \begin{table}[t]
 \centering

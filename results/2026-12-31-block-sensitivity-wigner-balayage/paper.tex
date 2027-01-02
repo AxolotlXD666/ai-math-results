@@ -292,11 +292,12 @@ Since the semicircle density satisfies $\rho(u) \le \frac{2}{\pi}$, consecutive 
 
 \paragraph{Certification summary for Theorem~\ref{thm:049}.}
 Evaluating Lemma~\ref{lem:049-bounds} together with the exact product-form real-node gap bound and unconditional global gap bound (with regression checks at $d = 7000, n_c = 824$: $686.803959 \in [685.836086, 691.552494]$ at $r = 239, s = 240$, and global lower bound $22{,}139{,}307.8 \le b = 24{,}010{,}001$ at $r = 6176, s = 21$), subinterval hybrid grids across $24$ subintervals of $c_{\mathrm{eff}}(d) \in [0.583904, 0.584644]$, per-node complex rounding perturbations, per-subinterval $\max \log(u_{0,\mathrm{hi}}/(L_{\mathrm{lb}} - R_{\mathrm{ub}})) \le 7.0840$, and derived real/complex tail bounds ($\mathrm{err}_{5001} \le 0.08073$, $\mathrm{err}_{\mathrm{end,edge}} \le 4.62627$, $\mathrm{max\_sum\_ks\_ts\_ub} \le 0.07387$, $\mathrm{disc\_pref\_ub} \le 0.000348$) in 30-digit \texttt{mpmath.iv} (\texttt{scripts/prove\_049\_all\_d\_iv\_strict.py}) certifies uniformly for all $d \ge 7000$:
-\begin{align*}
-  L_{\mathrm{lb}} &= 1.502496 \;>\; 1.502194 = R_{\mathrm{ub}} \quad (\text{worst real-node margin } +0.000302 \text{ on subinterval } 0), \\
-  \min_{\theta \in [\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]} G(\theta) &\ge +0.002064, \qquad
+\begin{gather*}
+  L_{\mathrm{lb}} = 1.502496 \;>\; 1.502194 = R_{\mathrm{ub}}
+    \quad (\text{worst real-node margin } +0.000302 \text{ on subinterval } 0), \\
+  \min_{\theta \in [\frac{\pi}{2}-\Delta, \frac{\pi}{2}+\Delta]} G(\theta) \ge +0.002064, \qquad
   \log(\mathrm{LHS}/\mathrm{RHS}) \ge +0.83 \quad (\text{strictly increasing in } d).
-\end{align*}
+\end{gather*}
 For the finite range $398 \le d \le 6999$, \texttt{scripts/certify\_049\_range.py} executes an IEEE-754 error-bounded check over all $6{,}602$ integer degrees, with zero failures, $\min\log(\mathrm{LHS}/\mathrm{RHS})_{\mathrm{lb}} = +0.000784$, $\min(L/R)_{\mathrm{lb}} = 1.001162$, and maximum accumulated rounding bound $\max\varepsilon_d = 1.185 \times 10^{-4}$.
 The tightest boundary degrees $d = 398, 399, 400, 405$ are independently cross-checked in pure 25-digit \texttt{mpmath.iv} interval arithmetic (\texttt{scripts/verify\_tight\_points\_iv.py}).
 Finally, for $1 \le d \le 397$, combining our certified $0.50\,d^2$ ($d \ge 128$), $0.53\,d^2$ ($d \ge 10$), $0.5625\,d^2$ ($d \ge 4$), and Tal's $d^2$ ($d \le 3$) bounds shows $\bs(f) - 0.49\,d^2 \le 0.01 \cdot 397^2 = 1576.09$ (with $\lfloor 0.50 \cdot 397^2 \rfloor - 0.49 \cdot 397^2 = 1575.59 < 1576$), completing Theorem~\ref{thm:049}.

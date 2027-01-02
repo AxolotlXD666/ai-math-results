@@ -1,28 +1,40 @@
-\documentclass[11pt]{article}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
 \usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 
-\title{Four New Narrow Admissible $k$-Tuple Upper Bounds\\Improving the MIT Polymath8 Database ($k = 1473, 3096, 3097, 3098$)}
-\author{Autonomous Mathematical Discovery Project (M11)}
-\date{January 2, 2027}
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\title{\textbf{Four New Narrow Admissible $k$-Tuple Upper Bounds Improving the MIT Polymath8 Database ($k = 1473, 3096, 3097, 3098$)}}
+\author{Fangyu Kong\thanks{During the research and preparation of this work, the author used AI assistance (Gemini Carbon). The human author has read and understood the proof ideas, audited the main arguments, and takes full responsibility for all mathematical claims and verification artifacts.}}
+\date{January 2027}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 A finite set $\mathcal{H} = \{h_1 < h_2 < \dots < h_k\} \subset \mathbb{Z}_{\ge 0}$ is \emph{admissible} if for every prime $p$, its elements do not cover all $p$ residue classes modulo $p$. Let $H(k)$ denote the minimum diameter $h_k - h_1$ over all admissible $k$-tuples, a central combinatorial parameter in the Hardy--Littlewood prime $k$-tuples conjecture and the Zhang--Maynard--Polymath8 bounds on prime gaps. Building on hybrid Schinzel--Sutherland sieves, we apply \emph{Selective-Schinzel Active-Band Simulated Annealing}, relaxing the contiguous prime prefix $p \le y$ while retaining $0 \pmod p$ as an explicit candidate residue. From two base constructions we obtain four explicit admissible $k$-tuples strictly improving records attributed to Engelsma (MIT database entry date 2013-06-27) in the MIT Polymath8 Narrow Admissible Tuples database:
-\[
-H(1473) \le 12060 \text{ (vs.\ } 12066\text{)}, \quad
-H(3096) \le 27562 \text{ (vs.\ } 27566\text{)}, \quad
-H(3097) \le 27570 \text{ (vs.\ } 27574\text{)}, \quad
-H(3098) \le 27578 \text{ (vs.\ } 27580\text{)}.
-\]
+\begin{align*}
+  H(1473) &\le 12060 \text{ (vs.\ } 12066\text{)}, &
+  H(3096) &\le 27562 \text{ (vs.\ } 27566\text{)}, \\
+  H(3097) &\le 27570 \text{ (vs.\ } 27574\text{)}, &
+  H(3098) &\le 27578 \text{ (vs.\ } 27580\text{)}.
+\end{align*}
 The $k = 3097$ and $k = 3096$ tuples are nested sub-tuples derived from our $k = 3098$ construction, and sliding-window checks confirm that none of the four diameters can be obtained by sub-tuple extraction from adjacent larger MIT records ($1474 \le K \le 1483$ and $3097 \le K \le 3110$). All four upper bounds are formally verified end-to-end in pure Lean~4 (zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}) via a \texttt{BitTree} arithmetic-progression-skip reflection theorem.
 \end{abstract}
 
@@ -43,20 +55,22 @@ H(3098) &\le 27578 \quad (\text{improving MIT baseline } 27580 \text{ by } -2).
 \end{align*}
 \end{theorem}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
-\begin{tabular}{rrrrrr}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Summary of new narrow admissible $k$-tuple bounds verified in Lean~4 ($\pi(1473) = 233$, $\pi(3096) = \pi(3097) = \pi(3098) = 442$ with largest prime $3089$). All four MIT baselines are attributed to Engelsma (entry date 2013-06-27).}
+\label{tab:records}
+\begin{tabular}{@{}rrrrrl@{}}
 \toprule
-$k$ & MIT Baseline (Author, Entry Date) & New $H(k)$ & Improvement & Primes $\le k$ & Certificate File \\
+$k$ & MIT Baseline & New $H(k)$ & $\Delta$ & Primes $\le k$ & Certificate File \\
 \midrule
-1473 & 12066 (Engelsma, 2013-06-27) & \textbf{12060} & $-6$ & 233 & \texttt{admissible\_1473\_12060.txt} \\
-3096 & 27566 (Engelsma, 2013-06-27) & \textbf{27562} & $-4$ & 442 & \texttt{admissible\_3096\_27562.txt} \\
-3097 & 27574 (Engelsma, 2013-06-27) & \textbf{27570} & $-4$ & 442 & \texttt{admissible\_3097\_27570.txt} \\
-3098 & 27580 (Engelsma, 2013-06-27) & \textbf{27578} & $-2$ & 442 & \texttt{admissible\_3098\_27578.txt} \\
+1473 & 12066 & \textbf{12060} & $-6$ & 233 & \texttt{admissible\_1473\_12060.txt} \\
+3096 & 27566 & \textbf{27562} & $-4$ & 442 & \texttt{admissible\_3096\_27562.txt} \\
+3097 & 27574 & \textbf{27570} & $-4$ & 442 & \texttt{admissible\_3097\_27570.txt} \\
+3098 & 27580 & \textbf{27578} & $-2$ & 442 & \texttt{admissible\_3098\_27578.txt} \\
 \bottomrule
 \end{tabular}
-\caption{Summary of new narrow admissible $k$-tuple bounds verified in Lean~4 ($\pi(1473) = 233$, $\pi(3096) = \pi(3097) = \pi(3098) = 442$ with largest prime $3089$).}
-\label{tab:records}
 \end{table}
 
 \section{Selective-Schinzel Active-Band Simulated Annealing}
@@ -85,14 +99,7 @@ To eliminate any reliance on unverified search code or external libraries, we fo
 \item All concrete certificate checks close by definitional equality (\texttt{rfl}) inside the Lean~4 kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, and only standard Lean~4 axioms, audited in \texttt{lean/Audit.lean}.
 \end{itemize}
 
-\begin{thebibliography}{9}
-\bibitem{Engelsma2006} T.~J.~Engelsma, \emph{$k$-tuple permissible patterns}, archived in~\cite{SutherlandDB} (entry date 2013-06-27).
-\bibitem{Zhang2014} Y.~Zhang, \emph{Bounded gaps between primes}, Annals of Mathematics \textbf{179} (2014), 1121--1174.
-\bibitem{Maynard2015} J.~Maynard, \emph{Small gaps between primes}, Annals of Mathematics \textbf{181} (2015), 383--413.
-\bibitem{Polymath8a} D.~H.~J.~Polymath, \emph{New equidistribution estimates of Zhang type}, Algebra \& Number Theory \textbf{8} (2014), 2067--2199.
-\bibitem{Polymath8b} D.~H.~J.~Polymath, \emph{Variants of the Selberg sieve, and bounded intervals containing many primes}, Research in the Mathematical Sciences \textbf{1}:12 (2014).
-\bibitem{SutherlandNotes} A.~V.~Sutherland, \emph{Narrow Admissible Tuples}, Oberwolfach Lecture Notes, \url{https://math.mit.edu/~drew/PrimeGapsOberwolfach3.pdf}.
-\bibitem{SutherlandDB} A.~V.~Sutherland, \emph{Narrow Admissible Tuples Database}, MIT, \url{https://math.mit.edu/~primegaps/}.
-\end{thebibliography}
+\bibliographystyle{plain}
+\bibliography{references}
 
 \end{document}
